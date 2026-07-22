@@ -180,6 +180,8 @@ abstract class ServicesAbstract
 
     public const POST_QUERY_STEP_PROCESSOR_FACTORY = 'future.free/workflows/post-query-step-processor-factory';
 
+    public const USER_STEP_PROCESSOR_FACTORY = 'future.free/workflows/user-step-processor-factory';
+
     /**
      * @deprecated 4.4.1 User CRON_STEP_PROCESSOR_FACTORY instead.
      */
