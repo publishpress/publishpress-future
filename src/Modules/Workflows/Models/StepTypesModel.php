@@ -51,6 +51,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCa
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooChangeSubscriptionStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddMembership;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooRemoveMembership;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostAuthors;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostAuthor;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostAuthor;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnAdminInit;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCustomAction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnTermsAdded;
@@ -82,6 +85,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWo
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooCouponApplied;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooSubscriptionStatusChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooMembershipStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostAuthorsChanged;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 
@@ -233,6 +237,18 @@ class StepTypesModel implements StepTypesModelInterface
             ];
         }
 
+        if (class_exists('MultipleAuthors\\Classes\\Utils')) {
+            $categories[] = [
+                "name" => "authors",
+                "label" => __("Authors", "post-expirator"),
+                "icon" => [
+                    "src" => "groups",
+                    "background" => self::DEFAULT_ICON_BACKGROUND,
+                    "foreground" => self::DEFAULT_ICON_FOREGROUND,
+                ],
+            ];
+        }
+
         return $categories;
     }
 
@@ -328,6 +344,10 @@ class StepTypesModel implements StepTypesModelInterface
             }
         }
 
+        if (class_exists('MultipleAuthors\\Classes\\Utils')) {
+            $nodesInstances[OnPostAuthorsChanged::getNodeTypeName()] = new OnPostAuthorsChanged();
+        }
+
         if ($this->settingsFacade->getExperimentalFeaturesStatus()) {
             $nodesInstances[OnInit::getNodeTypeName()] = new OnInit();
             $nodesInstances[OnAdminInit::getNodeTypeName()] = new OnAdminInit();
@@ -395,6 +415,12 @@ class StepTypesModel implements StepTypesModelInterface
                 $nodesInstances[WooAddMembership::getNodeTypeName()] = new WooAddMembership();
                 $nodesInstances[WooRemoveMembership::getNodeTypeName()] = new WooRemoveMembership();
             }
+        }
+
+        if (class_exists('MultipleAuthors\\Classes\\Utils')) {
+            $nodesInstances[SetPostAuthors::getNodeTypeName()] = new SetPostAuthors();
+            $nodesInstances[AddPostAuthor::getNodeTypeName()] = new AddPostAuthor();
+            $nodesInstances[RemovePostAuthor::getNodeTypeName()] = new RemovePostAuthor();
         }
 
         return $nodesInstances;
