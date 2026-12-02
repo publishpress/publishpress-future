@@ -5,11 +5,11 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
-class NcsCartChangeOrderStatus implements StepTypeInterface
+class PpCartRefundOrder implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
     {
-        return "action/core.ncscart-order-change-status";
+        return "action/core.ppcart-order-refund";
     }
 
     public function getElementaryType(): string
@@ -24,17 +24,17 @@ class NcsCartChangeOrderStatus implements StepTypeInterface
 
     public function getBaseSlug(): string
     {
-        return "ncsCartChangeOrderStatus";
+        return "ppcartRefundOrder";
     }
 
     public function getLabel(): string
     {
-        return __("Change Cart order status", "post-expirator");
+        return __("Refund Cart order", "post-expirator");
     }
 
     public function getDescription(): string
     {
-        return __("This step changes the status of a PublishPress Cart order.", "post-expirator");
+        return __("This step refunds a PublishPress Cart order, fully or partially.", "post-expirator");
     }
 
     public function getIcon(): string
@@ -62,28 +62,35 @@ class NcsCartChangeOrderStatus implements StepTypeInterface
         return [
             [
                 "label" => __("Order", "post-expirator"),
-                "description" => __("The order to update.", "post-expirator"),
+                "description" => __("The order to refund.", "post-expirator"),
                 "fields" => [
                     [
                         "name" => "orderId",
                         "type" => "expression",
                         "label" => __("Order ID", "post-expirator"),
-                        "description" => __("The ID of the Cart order to update.", "post-expirator"),
+                        "description" => __("The ID of the Cart order to refund.", "post-expirator"),
                     ],
                     [
-                        "name" => "status",
+                        "name" => "refundAmount",
+                        "type" => "expression",
+                        "label" => __("Refund amount (optional)", "post-expirator"),
+                        "description" => __(
+                            "The amount to refund. Leave empty to refund the full order amount.",
+                            "post-expirator"
+                        ),
+                    ],
+                    [
+                        "name" => "restock",
                         "type" => "select",
-                        "label" => __("New status", "post-expirator"),
+                        "label" => __("Restock", "post-expirator"),
+                        "description" => __("Whether to restock the product on refund.", "post-expirator"),
                         "settings" => [
                             "options" => [
-                                ["value" => "pending-payment", "label" => __("Pending", "post-expirator")],
-                                ["value" => "paid", "label" => __("Paid", "post-expirator")],
-                                ["value" => "completed", "label" => __("Completed", "post-expirator")],
-                                ["value" => "refunded", "label" => __("Refunded", "post-expirator")],
-                                ["value" => "failed", "label" => __("Failed", "post-expirator")],
+                                ["value" => "NO", "label" => __("Do not restock", "post-expirator")],
+                                ["value" => "YES", "label" => __("Restock product", "post-expirator")],
                             ],
                         ],
-                        "default" => "completed",
+                        "default" => "NO",
                     ],
                 ],
             ],
@@ -101,7 +108,6 @@ class NcsCartChangeOrderStatus implements StepTypeInterface
             "settings" => [
                 "rules" => [
                     ["rule" => "required", "field" => "orderId"],
-                    ["rule" => "required", "field" => "status"],
                 ],
             ],
         ];

@@ -27,10 +27,10 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Unsti
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartChangeOrderStatus;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartCancelSubscription;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartDuplicateProduct;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartRefundOrder;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartRefundOrder;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnAdminInit;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCustomAction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnTermsAdded;
@@ -173,7 +173,7 @@ class StepTypesModel implements StepTypesModelInterface
             ]
         ];
 
-        if (function_exists('ppcart_setup_order')) {
+        if (class_exists('PPCart_Order')) {
             $categories[] = [
                 "name" => "publishpress-cart",
                 "label" => __("PublishPress Cart", "post-expirator"),
@@ -277,11 +277,11 @@ class StepTypesModel implements StepTypesModelInterface
             DuplicatePost::getNodeTypeName() => new DuplicatePost(),
         ];
 
-        if (function_exists('ppcart_setup_order')) {
-            $nodesInstances[NcsCartChangeOrderStatus::getNodeTypeName()] = new NcsCartChangeOrderStatus();
-            $nodesInstances[NcsCartCancelSubscription::getNodeTypeName()] = new NcsCartCancelSubscription();
-            $nodesInstances[NcsCartDuplicateProduct::getNodeTypeName()] = new NcsCartDuplicateProduct();
-            $nodesInstances[NcsCartRefundOrder::getNodeTypeName()] = new NcsCartRefundOrder();
+        if (class_exists('PPCart_Order')) {
+            $nodesInstances[PpCartChangeOrderStatus::getNodeTypeName()] = new PpCartChangeOrderStatus();
+            $nodesInstances[PpCartCancelSubscription::getNodeTypeName()] = new PpCartCancelSubscription();
+            $nodesInstances[PpCartDuplicateProduct::getNodeTypeName()] = new PpCartDuplicateProduct();
+            $nodesInstances[PpCartRefundOrder::getNodeTypeName()] = new PpCartRefundOrder();
         }
 
         return $nodesInstances;

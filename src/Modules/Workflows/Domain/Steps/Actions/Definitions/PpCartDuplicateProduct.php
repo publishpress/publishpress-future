@@ -5,11 +5,11 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
-class NcsCartCancelSubscription implements StepTypeInterface
+class PpCartDuplicateProduct implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
     {
-        return "action/core.ncscart-subscription-cancel";
+        return "action/core.ppcart-product-duplicate";
     }
 
     public function getElementaryType(): string
@@ -24,17 +24,17 @@ class NcsCartCancelSubscription implements StepTypeInterface
 
     public function getBaseSlug(): string
     {
-        return "ncsCartCancelSubscription";
+        return "ppcartDuplicateProduct";
     }
 
     public function getLabel(): string
     {
-        return __("Cancel Cart subscription", "post-expirator");
+        return __("Duplicate Cart product", "post-expirator");
     }
 
     public function getDescription(): string
     {
-        return __("This step cancels a PublishPress Cart subscription.", "post-expirator");
+        return __("This step duplicates a PublishPress Cart product.", "post-expirator");
     }
 
     public function getIcon(): string
@@ -61,30 +61,14 @@ class NcsCartCancelSubscription implements StepTypeInterface
     {
         return [
             [
-                "label" => __("Subscription", "post-expirator"),
-                "description" => __("The subscription to cancel.", "post-expirator"),
+                "label" => __("Product", "post-expirator"),
+                "description" => __("The product to duplicate.", "post-expirator"),
                 "fields" => [
                     [
-                        "name" => "subscriptionId",
+                        "name" => "productId",
                         "type" => "expression",
-                        "label" => __("Subscription ID", "post-expirator"),
-                        "description" => __("The ID of the Cart subscription to cancel.", "post-expirator"),
-                    ],
-                    [
-                        "name" => "when",
-                        "type" => "select",
-                        "label" => __("Cancel", "post-expirator"),
-                        "description" => __(
-                            "Cancel immediately, or at the end of the current billing period.",
-                            "post-expirator"
-                        ),
-                        "settings" => [
-                            "options" => [
-                                ["value" => "now", "label" => __("Immediately", "post-expirator")],
-                                ["value" => "period_end", "label" => __("At period end", "post-expirator")],
-                            ],
-                        ],
-                        "default" => "now",
+                        "label" => __("Product ID", "post-expirator"),
+                        "description" => __("The ID of the Cart product to duplicate.", "post-expirator"),
                     ],
                 ],
             ],
@@ -101,7 +85,7 @@ class NcsCartCancelSubscription implements StepTypeInterface
             ],
             "settings" => [
                 "rules" => [
-                    ["rule" => "required", "field" => "subscriptionId"],
+                    ["rule" => "required", "field" => "productId"],
                 ],
             ],
         ];
@@ -109,19 +93,29 @@ class NcsCartCancelSubscription implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [];
+        return [
+            [
+                "name" => "productId",
+                "type" => "integer",
+                "label" => __("Duplicated product ID", "post-expirator"),
+                "description" => __("The ID of the newly created product.", "post-expirator"),
+            ],
+        ];
     }
 
     public function getOutputSchema(): array
     {
-        return [
+        return array_merge(
             [
-                "name" => "input",
-                "type" => "input",
-                "label" => __("Step input", "post-expirator"),
-                "description" => __("The input data for this step.", "post-expirator"),
+                [
+                    "name" => "input",
+                    "type" => "input",
+                    "label" => __("Step input", "post-expirator"),
+                    "description" => __("The input data for this step.", "post-expirator"),
+                ],
             ],
-        ];
+            $this->getStepScopedVariablesSchema()
+        );
     }
 
     public function getCSSClass(): string
