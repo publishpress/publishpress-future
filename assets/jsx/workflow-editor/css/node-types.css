@@ -378,32 +378,41 @@
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header {
     display: flex;
     align-items: center;
+    gap: 8px;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon {
     color: #fff;
     background-color: #646970;
-    padding: 2px;
-    display: inline-block;
-    width: 12px;
-    height: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
     box-sizing: border-box;
-    position: relative;
-    border-radius: 1px;
-    margin-right: 6px;
+    position: static;
+    border-radius: 2px;
+    overflow: hidden;
 }
 
+.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon,
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon svg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    display: block;
     width: 12px;
     height: 12px;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .react-flow__node-label {
     color: #646970;
+    margin-left: 0;
+    margin-right: 0;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header {
