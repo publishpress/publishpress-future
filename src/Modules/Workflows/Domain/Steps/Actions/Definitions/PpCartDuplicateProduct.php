@@ -85,7 +85,7 @@ class PpCartDuplicateProduct implements StepTypeInterface
             ],
             "settings" => [
                 "rules" => [
-                    ["rule" => "required", "field" => "productId"],
+                    ["rule" => "required", "field" => "productId.expression"],
                 ],
             ],
         ];

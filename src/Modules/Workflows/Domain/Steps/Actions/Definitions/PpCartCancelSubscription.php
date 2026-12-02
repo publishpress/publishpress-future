@@ -101,7 +101,7 @@ class PpCartCancelSubscription implements StepTypeInterface
             ],
             "settings" => [
                 "rules" => [
-                    ["rule" => "required", "field" => "subscriptionId"],
+                    ["rule" => "required", "field" => "subscriptionId.expression"],
                 ],
             ],
         ];
