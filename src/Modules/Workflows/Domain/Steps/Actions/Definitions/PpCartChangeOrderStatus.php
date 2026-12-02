@@ -100,7 +100,7 @@ class PpCartChangeOrderStatus implements StepTypeInterface
             ],
             "settings" => [
                 "rules" => [
-                    ["rule" => "required", "field" => "orderId"],
+                    ["rule" => "required", "field" => "orderId.expression"],
                     ["rule" => "required", "field" => "status"],
                 ],
             ],

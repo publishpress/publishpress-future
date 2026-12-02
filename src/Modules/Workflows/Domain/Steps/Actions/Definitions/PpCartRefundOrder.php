@@ -107,7 +107,7 @@ class PpCartRefundOrder implements StepTypeInterface
             ],
             "settings" => [
                 "rules" => [
-                    ["rule" => "required", "field" => "orderId"],
+                    ["rule" => "required", "field" => "orderId.expression"],
                 ],
             ],
         ];
