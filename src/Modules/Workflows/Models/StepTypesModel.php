@@ -32,6 +32,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCar
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartRefundOrder;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartPauseResumeSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnAdminInit;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCustomAction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnTermsAdded;
@@ -52,6 +53,8 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUs
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderRefunded;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCheckoutComplete;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 
@@ -260,6 +263,8 @@ class StepTypesModel implements StepTypesModelInterface
             $nodesInstances[OnCartOrderRefunded::getNodeTypeName()] = new OnCartOrderRefunded();
             $nodesInstances[OnCartSubscriptionStatusChanged::getNodeTypeName()] =
                 new OnCartSubscriptionStatusChanged();
+            $nodesInstances[OnCartSubscriptionCreated::getNodeTypeName()] = new OnCartSubscriptionCreated();
+            $nodesInstances[OnCartCheckoutComplete::getNodeTypeName()] = new OnCartCheckoutComplete();
         }
 
         if ($this->settingsFacade->getExperimentalFeaturesStatus()) {
@@ -296,6 +301,7 @@ class StepTypesModel implements StepTypesModelInterface
             $nodesInstances[PpCartCancelSubscription::getNodeTypeName()] = new PpCartCancelSubscription();
             $nodesInstances[PpCartDuplicateProduct::getNodeTypeName()] = new PpCartDuplicateProduct();
             $nodesInstances[PpCartRefundOrder::getNodeTypeName()] = new PpCartRefundOrder();
+            $nodesInstances[PpCartPauseResumeSubscription::getNodeTypeName()] = new PpCartPauseResumeSubscription();
         }
 
         return $nodesInstances;

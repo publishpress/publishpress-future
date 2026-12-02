@@ -84,6 +84,11 @@ abstract class HooksAbstract
     public const ACTION_PPCART_SUBSCRIPTION_UPDATED = 'ppcart_subscription_updated';
 
     /**
+     * Fired by PublishPress Cart when a checkout is completed.
+     */
+    public const ACTION_PPCART_CHECKOUT_COMPLETE = 'ppcart_checkout_complete';
+
+    /**
      * @deprecated 4.3.2 Use ACTION_EXECUTE_STEP instead.
      */
     public const ACTION_EXECUTE_NODE = 'publishpressfuture_workflow_execute_node';
