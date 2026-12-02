@@ -45,11 +45,6 @@ class PpCartDuplicateProductRunner implements StepRunnerInterface
 
     public function setup(array $step): void
     {
-        $this->stepProcessor->setup($step, [$this, 'setupCallback']);
-    }
-
-    public function setupCallback(array $step)
-    {
         $this->stepProcessor->executeSafelyWithErrorHandling(
             $step,
             function ($step) {
@@ -92,6 +87,8 @@ class PpCartDuplicateProductRunner implements StepRunnerInterface
                     (int) $newProductId,
                     $nodeSlug
                 );
+
+                $this->stepProcessor->runNextSteps($step);
             }
         );
     }

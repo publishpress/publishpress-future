@@ -160,6 +160,14 @@ class PpCartRefundOrderRunner implements StepRunnerInterface
         $orderAmount = isset($order->amount) ? (float) $order->amount : 0.0;
         $refundLog = isset($order->refund_log) ? $order->refund_log : null;
 
+        if (class_exists('PPCart_Order_Refunds') && ! empty($order->id)) {
+            return (float) \PPCart_Order_Refunds::get_net_amount(
+                (int) $order->id,
+                $orderAmount,
+                is_array($refundLog) ? $refundLog : null
+            );
+        }
+
         if (! is_array($refundLog)) {
             return $orderAmount;
         }
