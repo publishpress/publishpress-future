@@ -27,6 +27,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Unsti
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartAddOrderNote;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
@@ -290,6 +291,7 @@ class StepTypesModel implements StepTypesModelInterface
         ];
 
         if (class_exists('PPCart_Order')) {
+            $nodesInstances[PpCartAddOrderNote::getNodeTypeName()] = new PpCartAddOrderNote();
             $nodesInstances[PpCartChangeOrderStatus::getNodeTypeName()] = new PpCartChangeOrderStatus();
             $nodesInstances[PpCartCancelSubscription::getNodeTypeName()] = new PpCartCancelSubscription();
             $nodesInstances[PpCartDuplicateProduct::getNodeTypeName()] = new PpCartDuplicateProduct();
