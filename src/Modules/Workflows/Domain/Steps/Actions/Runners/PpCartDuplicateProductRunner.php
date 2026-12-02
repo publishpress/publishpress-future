@@ -3,14 +3,15 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\IntegerResolver;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
-class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
+class PpCartDuplicateProductRunner implements StepRunnerInterface
 {
-    use NcsCartResolverTrait;
+    use PpCartResolverTrait;
 
     /**
      * @var StepProcessorInterface
@@ -39,7 +40,7 @@ class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
 
     public static function getNodeTypeName(): string
     {
-        return NcsCartCancelSubscription::getNodeTypeName();
+        return PpCartDuplicateProduct::getNodeTypeName();
     }
 
     public function setup(array $step): void
@@ -54,7 +55,7 @@ class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
             function ($step) {
                 $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
 
-                if (! function_exists('ppcart_do_cancel_subscription')) {
+                if (! class_exists('PPCart_Product_Duplicator')) {
                     $this->logger->debugWithArgs('PublishPress Cart not active, skipping | Slug: %1$s', $nodeSlug);
                     return;
                 }
@@ -63,37 +64,32 @@ class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
                     $this->stepProcessor->getNodeFromStep($step)
                 );
 
-                $subscriptionId = $this->resolveExpressionField($nodeSettings, 'subscriptionId');
-                if ($subscriptionId === '' || ! ctype_digit($subscriptionId)) {
-                    $this->logger->debugWithArgs('No valid subscription ID, skipping | Slug: %1$s', $nodeSlug);
+                $productId = $this->resolveExpressionField($nodeSettings, 'productId');
+                if ($productId === '' || ! ctype_digit($productId)) {
+                    $this->logger->debugWithArgs('No valid product ID, skipping | Slug: %1$s', $nodeSlug);
                     return;
                 }
-                $subscriptionId = (int) $subscriptionId;
+                $productId = (int) $productId;
 
-                if (get_post_type($subscriptionId) !== 'ppcart_subscription') {
+                $newProductId = \PPCart_Product_Duplicator::duplicate($productId);
+
+                if (! is_numeric($newProductId) || (int) $newProductId <= 0) {
                     $this->logger->debugWithArgs(
-                        'Post %1$s is not a Cart subscription, skipping | Slug: %2$s',
-                        $subscriptionId,
+                        'Failed to duplicate product %1$s | Slug: %2$s',
+                        $productId,
                         $nodeSlug
                     );
                     return;
                 }
 
-                $when = $nodeSettings['when'] ?? 'now';
-                if (is_array($when)) {
-                    $when = $when['value'] ?? 'now';
-                }
-                $cancelNow = ($when !== 'period_end');
-
-                // ppcart_do_cancel_subscription($sub, $sub_id, $now, $echo, $options)
-                // A numeric first arg is turned into a PPCart_Subscription internally.
-                // $echo = false so nothing is printed during workflow execution.
-                ppcart_do_cancel_subscription($subscriptionId, false, $cancelNow, false);
+                $this->executionContext->setVariable($nodeSlug, [
+                    'productId' => new IntegerResolver((int) $newProductId),
+                ]);
 
                 $this->logger->debugWithArgs(
-                    'Cart subscription %1$s cancelled (%2$s) | Slug: %3$s',
-                    $subscriptionId,
-                    $cancelNow ? 'immediately' : 'at period end',
+                    'Cart product %1$s duplicated to %2$s | Slug: %3$s',
+                    $productId,
+                    (int) $newProductId,
                     $nodeSlug
                 );
             }

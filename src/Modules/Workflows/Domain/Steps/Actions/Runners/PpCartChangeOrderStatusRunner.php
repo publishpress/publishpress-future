@@ -3,14 +3,14 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartChangeOrderStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
-class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
+class PpCartChangeOrderStatusRunner implements StepRunnerInterface
 {
-    use NcsCartResolverTrait;
+    use PpCartResolverTrait;
 
     private const VALID_STATUSES = ['pending-payment', 'paid', 'completed', 'refunded', 'failed'];
 
@@ -41,22 +41,17 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
 
     public static function getNodeTypeName(): string
     {
-        return NcsCartChangeOrderStatus::getNodeTypeName();
+        return PpCartChangeOrderStatus::getNodeTypeName();
     }
 
     public function setup(array $step): void
-    {
-        $this->stepProcessor->setup($step, [$this, 'setupCallback']);
-    }
-
-    public function setupCallback(array $step)
     {
         $this->stepProcessor->executeSafelyWithErrorHandling(
             $step,
             function ($step) {
                 $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
 
-                if (! function_exists('ppcart_setup_order')) {
+                if (! class_exists('PPCart_Order')) {
                     $this->logger->debugWithArgs('PublishPress Cart not active, skipping | Slug: %1$s', $nodeSlug);
                     return;
                 }
@@ -72,7 +67,7 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
                 }
                 $orderId = (int) $orderId;
 
-                if (get_post_type($orderId) !== 'ppcart_order') {
+                if (! $this->isCartOrderPostType($orderId)) {
                     $this->logger->debugWithArgs(
                         'Post %1$s is not a Cart order, skipping | Slug: %2$s',
                         $orderId,
@@ -92,7 +87,39 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
                     return;
                 }
 
-                update_post_meta($orderId, '_ppcart_status', $status);
+                $order = new \PPCart_Order($orderId);
+                if (empty($order->id)) {
+                    $this->logger->debugWithArgs(
+                        'Cart order %1$s could not be loaded, skipping | Slug: %2$s',
+                        $orderId,
+                        $nodeSlug
+                    );
+                    return;
+                }
+
+                $order->status = $status;
+                $order->payment_status = $status;
+                $stored = $order->store();
+
+                if (empty($stored)) {
+                    $this->logger->errorWithArgs(
+                        'Cart order %1$s status update failed | Slug: %2$s',
+                        $orderId,
+                        $nodeSlug
+                    );
+                    return;
+                }
+
+                $saved = new \PPCart_Order($orderId);
+                if (! is_object($saved) || (string) $saved->status !== $status) {
+                    $this->logger->errorWithArgs(
+                        'Cart kept order %1$s at status %2$s | Slug: %3$s',
+                        $orderId,
+                        is_object($saved) ? (string) $saved->status : '',
+                        $nodeSlug
+                    );
+                    return;
+                }
 
                 $this->logger->debugWithArgs(
                     'Cart order %1$s status set to %2$s | Slug: %3$s',
@@ -100,6 +127,8 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
                     $status,
                     $nodeSlug
                 );
+
+                $this->stepProcessor->runNextSteps($step);
             }
         );
     }

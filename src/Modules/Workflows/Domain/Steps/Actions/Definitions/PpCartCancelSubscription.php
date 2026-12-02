@@ -5,11 +5,11 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
-class NcsCartChangeOrderStatus implements StepTypeInterface
+class PpCartCancelSubscription implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
     {
-        return "action/core.ncscart-order-change-status";
+        return "action/core.ppcart-subscription-cancel";
     }
 
     public function getElementaryType(): string
@@ -24,17 +24,17 @@ class NcsCartChangeOrderStatus implements StepTypeInterface
 
     public function getBaseSlug(): string
     {
-        return "ncsCartChangeOrderStatus";
+        return "ppcartCancelSubscription";
     }
 
     public function getLabel(): string
     {
-        return __("Change Cart order status", "post-expirator");
+        return __("Cancel Cart subscription", "post-expirator");
     }
 
     public function getDescription(): string
     {
-        return __("This step changes the status of a PublishPress Cart order.", "post-expirator");
+        return __("This step cancels a PublishPress Cart subscription.", "post-expirator");
     }
 
     public function getIcon(): string
@@ -61,29 +61,30 @@ class NcsCartChangeOrderStatus implements StepTypeInterface
     {
         return [
             [
-                "label" => __("Order", "post-expirator"),
-                "description" => __("The order to update.", "post-expirator"),
+                "label" => __("Subscription", "post-expirator"),
+                "description" => __("The subscription to cancel.", "post-expirator"),
                 "fields" => [
                     [
-                        "name" => "orderId",
+                        "name" => "subscriptionId",
                         "type" => "expression",
-                        "label" => __("Order ID", "post-expirator"),
-                        "description" => __("The ID of the Cart order to update.", "post-expirator"),
+                        "label" => __("Subscription ID", "post-expirator"),
+                        "description" => __("The ID of the Cart subscription to cancel.", "post-expirator"),
                     ],
                     [
-                        "name" => "status",
+                        "name" => "when",
                         "type" => "select",
-                        "label" => __("New status", "post-expirator"),
+                        "label" => __("Cancel", "post-expirator"),
+                        "description" => __(
+                            "Cancel immediately, or at the end of the current billing period.",
+                            "post-expirator"
+                        ),
                         "settings" => [
                             "options" => [
-                                ["value" => "pending-payment", "label" => __("Pending", "post-expirator")],
-                                ["value" => "paid", "label" => __("Paid", "post-expirator")],
-                                ["value" => "completed", "label" => __("Completed", "post-expirator")],
-                                ["value" => "refunded", "label" => __("Refunded", "post-expirator")],
-                                ["value" => "failed", "label" => __("Failed", "post-expirator")],
+                                ["value" => "now", "label" => __("Immediately", "post-expirator")],
+                                ["value" => "period_end", "label" => __("At period end", "post-expirator")],
                             ],
                         ],
-                        "default" => "completed",
+                        "default" => "now",
                     ],
                 ],
             ],
@@ -100,8 +101,7 @@ class NcsCartChangeOrderStatus implements StepTypeInterface
             ],
             "settings" => [
                 "rules" => [
-                    ["rule" => "required", "field" => "orderId"],
-                    ["rule" => "required", "field" => "status"],
+                    ["rule" => "required", "field" => "subscriptionId"],
                 ],
             ],
         ];
