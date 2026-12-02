@@ -104,6 +104,19 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartCan
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartDuplicateProductRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartRefundOrderRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartPauseResumeSubscriptionRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooExpireCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooSetProductSalePriceRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooSetProductStockRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooChangeOrderStatusRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooAddOrderNoteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCreateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooGenerateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCreateProductRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCreateOrderRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCancelSubscriptionRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooChangeSubscriptionStatusRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooAddMembershipRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooRemoveMembershipRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnAdminInitRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnInitRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnLegacyActionTriggerRunner;
@@ -124,6 +137,12 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartOr
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartSubscriptionStatusChangedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartSubscriptionCreatedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartCheckoutCompleteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooProductPriceChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooProductStockChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooOrderStatusChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooCouponAppliedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooSubscriptionStatusChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooMembershipStatusChangedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnTermsAddedRunner;
 use PublishPress\Future\Modules\Workflows\HooksAbstract as WorkflowsHooksAbstract;
 use PublishPress\Future\Modules\Workflows\Logger\WorkflowLogger;
@@ -1197,6 +1216,62 @@ return [
                     );
                     break;
 
+                case OnWooProductPriceChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooProductPriceChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooProductStockChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooProductStockChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooOrderStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooOrderStatusChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooCouponAppliedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooCouponAppliedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooSubscriptionStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooSubscriptionStatusChangedRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case OnWooMembershipStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooMembershipStatusChangedRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
                 case OnCustomActionRunner::getNodeTypeName():
                     $stepRunner = new OnCustomActionRunner(
                         $generalStepProcessor,
@@ -1360,6 +1435,107 @@ return [
                     $stepRunner = new PpCartPauseResumeSubscriptionRunner(
                         $generalStepProcessor,
                         $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooExpireCouponRunner::getNodeTypeName():
+                    $stepRunner = new WooExpireCouponRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooSetProductSalePriceRunner::getNodeTypeName():
+                    $stepRunner = new WooSetProductSalePriceRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooSetProductStockRunner::getNodeTypeName():
+                    $stepRunner = new WooSetProductStockRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooChangeOrderStatusRunner::getNodeTypeName():
+                    $stepRunner = new WooChangeOrderStatusRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooAddOrderNoteRunner::getNodeTypeName():
+                    $stepRunner = new WooAddOrderNoteRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCreateCouponRunner::getNodeTypeName():
+                    $stepRunner = new WooCreateCouponRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooGenerateCouponRunner::getNodeTypeName():
+                    $stepRunner = new WooGenerateCouponRunner(
+                        $generalStepProcessor,
+                        $container->get(ServicesAbstract::EMAIL),
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCreateProductRunner::getNodeTypeName():
+                    $stepRunner = new WooCreateProductRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCreateOrderRunner::getNodeTypeName():
+                    $stepRunner = new WooCreateOrderRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCancelSubscriptionRunner::getNodeTypeName():
+                    $stepRunner = new WooCancelSubscriptionRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooChangeSubscriptionStatusRunner::getNodeTypeName():
+                    $stepRunner = new WooChangeSubscriptionStatusRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooAddMembershipRunner::getNodeTypeName():
+                    $stepRunner = new WooAddMembershipRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooRemoveMembershipRunner::getNodeTypeName():
+                    $stepRunner = new WooRemoveMembershipRunner(
+                        $generalStepProcessor,
                         $workflowLogger
                     );
                     break;
