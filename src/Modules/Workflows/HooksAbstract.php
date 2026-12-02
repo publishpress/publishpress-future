@@ -57,14 +57,29 @@ abstract class HooksAbstract
     public const ACTION_TRIGGER_FIRED = 'publishpressfuture_workflow_trigger_fired_';
 
     /**
-     * Fired by PublishPress Cart (Studio Cart) after an order or subscription is created/saved.
+     * Fired by PublishPress Cart after an order or subscription is created/saved.
      */
-    public const ACTION_PPCART_AFTER_ORDER_CREATED = 'ppcart_fter_order_created';
+    public const ACTION_PPCART_AFTER_ORDER_CREATED = 'ppcart_after_order_created';
 
     /**
-     * Fired by PublishPress Cart (Studio Cart) before an order refund is processed.
+     * Fired by PublishPress Cart when a new order record is created.
      */
-    public const ACTION_PPCART_BEFORE_ORDER_REFUND = 'ppcart_before_order_refund';
+    public const ACTION_PPCART_ORDER_CREATED = 'ppcart_order_created';
+
+    /**
+     * Fired by PublishPress Cart when an existing order is updated.
+     */
+    public const ACTION_PPCART_ORDER_UPDATED = 'ppcart_order_updated';
+
+    /**
+     * Fired by PublishPress Cart when a subscription record is created.
+     */
+    public const ACTION_PPCART_SUBSCRIPTION_CREATED = 'ppcart_subscription_created';
+
+    /**
+     * Fired by PublishPress Cart when a subscription is updated.
+     */
+    public const ACTION_PPCART_SUBSCRIPTION_UPDATED = 'ppcart_subscription_updated';
 
     /**
      * @deprecated 4.3.2 Use ACTION_EXECUTE_STEP instead.

@@ -9,7 +9,7 @@ class OnCartSubscriptionStatusChanged implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
     {
-        return "trigger/core.ncscart-subscription-status-changed";
+        return "trigger/core.ppcart-subscription-status-changed";
     }
 
     public function getElementaryType(): string

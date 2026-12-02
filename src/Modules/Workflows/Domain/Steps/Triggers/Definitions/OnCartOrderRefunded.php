@@ -9,7 +9,7 @@ class OnCartOrderRefunded implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
     {
-        return "trigger/core.ncscart-order-refunded";
+        return "trigger/core.ppcart-order-refunded";
     }
 
     public function getElementaryType(): string

@@ -94,14 +94,44 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
             20,
             3
         );
+
+        $this->hooks->addAction(
+            HooksAbstract::ACTION_PPCART_ORDER_CREATED,
+            [$this, 'onOrderObjectCreated'],
+            20,
+            1
+        );
     }
 
     public function onOrderCreatedCallback($postId, $status = '', $order = null): void
     {
         $postId = (int) $postId;
 
-        // ppcart_fter_order_created fires for both ppcart_order and ppcart_subscription posts.
-        if (get_post_type($postId) !== 'ppcart_order') {
+        $this->dispatchOrderCreated($postId, (string) $status);
+    }
+
+    /**
+     * @param object $order
+     */
+    public function onOrderObjectCreated($order): void
+    {
+        if (! is_object($order)) {
+            return;
+        }
+
+        $postId = isset($order->id) ? (int) $order->id : 0;
+        if ($postId <= 0) {
+            return;
+        }
+
+        $status = isset($order->status) ? (string) $order->status : '';
+
+        $this->dispatchOrderCreated($postId, $status);
+    }
+
+    private function dispatchOrderCreated(int $postId, string $status): void
+    {
+        if (! $this->isCartOrderPostType($postId)) {
             return;
         }
 
@@ -113,7 +143,7 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
         $this->executionContext->setVariable($this->stepSlug, [
             'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
             'orderId' => new IntegerResolver($postId),
-            'status' => new StringResolver((string) $status),
+            'status' => new StringResolver($status),
         ]);
 
         $this->executionContext->setVariable('global.trigger.postId', $postId);
@@ -127,6 +157,17 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
             [$this, 'processTriggerExecution'],
             $postId
         );
+    }
+
+    private function isCartOrderPostType(int $postId): bool
+    {
+        $postType = get_post_type($postId);
+
+        if (function_exists('ppcart_is_order_post_type')) {
+            return ppcart_is_order_post_type($postType);
+        }
+
+        return $postType === 'ppcart_order';
     }
 
     private function shouldAbortExecution(int $postId): bool

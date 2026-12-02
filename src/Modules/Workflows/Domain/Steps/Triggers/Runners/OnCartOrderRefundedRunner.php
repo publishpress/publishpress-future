@@ -16,50 +16,21 @@ use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardI
 
 class OnCartOrderRefundedRunner implements TriggerRunnerInterface
 {
-    /**
-     * @var HookableInterface
-     */
     private $hooks;
-
-    /**
-     * @var StepProcessorInterface
-     */
     private $stepProcessor;
-
-    /**
-     * @var LoggerInterface
-     */
     private $logger;
-
-    /**
-     * @var \Closure
-     */
     private $expirablePostModelFactory;
-
-    /**
-     * @var WorkflowExecutionSafeguardInterface
-     */
     private $executionSafeguard;
-
-    /**
-     * @var ExecutionContextInterface
-     */
     private $executionContext;
-
-    /**
-     * @var array
-     */
     private $step;
-
-    /**
-     * @var string
-     */
     private $stepSlug;
-
-    /**
-     * @var int
-     */
     private $workflowId;
+
+    /** @var array<int, string> */
+    private $postStatusBefore = [];
+
+    /** @var array<int, array<string, mixed>> */
+    private $refundMetaBefore = [];
 
     public function __construct(
         HookableInterface $hooks,
@@ -88,25 +59,94 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
         $this->stepSlug = $this->stepProcessor->getSlugFromStep($this->step);
         $this->workflowId = $workflowId;
 
+        $this->hooks->addFilter(
+            'update_post_metadata',
+            [$this, 'onUpdatePostMetadata'],
+            10,
+            4
+        );
+
         $this->hooks->addAction(
-            HooksAbstract::ACTION_PPCART_BEFORE_ORDER_REFUND,
-            [$this, 'onOrderRefundCallback'],
+            HooksAbstract::ACTION_POST_UPDATED,
+            [$this, 'onPostUpdated'],
+            10,
+            3
+        );
+
+        $this->hooks->addAction(
+            HooksAbstract::ACTION_PPCART_ORDER_UPDATED,
+            [$this, 'onOrderUpdated'],
             20,
             1
         );
     }
 
-    /**
-     * Fires on `ppcart_before_order_refund`. $data['id'] is the order post ID.
-     *
-     * @param array $data
-     */
-    public function onOrderRefundCallback($data): void
+    public function onUpdatePostMetadata($check, $postId, $metaKey, $metaValue)
     {
-        $data = is_array($data) ? $data : [];
-        $orderId = (int) ($data['id'] ?? 0);
+        if ($metaKey !== '_ppcart_refund_amount' && $metaKey !== '_ppcart_refund_log') {
+            return $check;
+        }
 
+        $postId = (int) $postId;
+        if ($postId <= 0 || ! $this->isCartOrderPostType($postId)) {
+            return $check;
+        }
+
+        if (! isset($this->refundMetaBefore[$postId][$metaKey])) {
+            $this->refundMetaBefore[$postId][$metaKey] = get_post_meta($postId, $metaKey, true);
+        }
+
+        return $check;
+    }
+
+    public function onPostUpdated($postId, $postAfter, $postBefore): void
+    {
+        $postId = (int) $postId;
+
+        if (isset($this->postStatusBefore[$postId])) {
+            return;
+        }
+
+        if ($postBefore instanceof \WP_Post && isset($postBefore->post_status)) {
+            $this->postStatusBefore[$postId] = (string) $postBefore->post_status;
+        }
+    }
+
+    public function onOrderUpdated($order): void
+    {
+        if (! is_object($order)) {
+            return;
+        }
+
+        $orderId = isset($order->id) ? (int) $order->id : 0;
         if ($orderId <= 0) {
+            return;
+        }
+
+        if (! $this->isCartOrderPostType($orderId)) {
+            return;
+        }
+
+        $newStatus = isset($order->status) ? (string) $order->status : '';
+        $previousStatus = $this->postStatusBefore[$orderId] ?? '';
+        $becameRefunded = $newStatus === 'refunded'
+            && $previousStatus !== ''
+            && $previousStatus !== 'refunded';
+
+        $refundChanged = false;
+        if (isset($this->refundMetaBefore[$orderId])) {
+            foreach ($this->refundMetaBefore[$orderId] as $metaKey => $oldValue) {
+                $newValue = get_post_meta($orderId, $metaKey, true);
+                if ($newValue != $oldValue && $newValue !== '' && $newValue !== []) {
+                    $refundChanged = true;
+                }
+            }
+            unset($this->refundMetaBefore[$orderId]);
+        }
+
+        unset($this->postStatusBefore[$orderId]);
+
+        if (! $becameRefunded && ! $refundChanged) {
             return;
         }
 
@@ -115,7 +155,11 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
             return;
         }
 
-        $refundAmount = isset($data['refund_amount']) ? (string) $data['refund_amount'] : '';
+        if (isset($order->refund_amount)) {
+            $refundAmount = (string) $order->refund_amount;
+        } else {
+            $refundAmount = (string) get_post_meta($orderId, '_ppcart_refund_amount', true);
+        }
 
         $this->executionContext->setVariable($this->stepSlug, [
             'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
@@ -125,7 +169,7 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
 
         $this->executionContext->setVariable('global.trigger.postId', $orderId);
 
-        if ($this->shouldAbortExecution($orderId)) {
+        if ($this->shouldAbortExecution($orderId, $refundAmount)) {
             return;
         }
 
@@ -136,12 +180,13 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
         );
     }
 
-    private function shouldAbortExecution(int $orderId): bool
+    private function shouldAbortExecution(int $orderId, string $refundAmount): bool
     {
         $uniqueId = $this->executionSafeguard->generateUniqueExecutionIdentifier([
             $this->workflowId,
             $this->step['node']['id'],
             $orderId,
+            $refundAmount,
         ]);
 
         if ($this->executionSafeguard->preventDuplicateExecution($uniqueId)) {
@@ -170,5 +215,16 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
         );
 
         $this->stepProcessor->runNextSteps($this->step);
+    }
+
+    private function isCartOrderPostType(int $postId): bool
+    {
+        $postType = get_post_type($postId);
+
+        if (function_exists('ppcart_is_order_post_type')) {
+            return ppcart_is_order_post_type($postType);
+        }
+
+        return $postType === 'ppcart_order';
     }
 }

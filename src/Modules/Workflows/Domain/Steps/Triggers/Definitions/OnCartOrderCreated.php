@@ -9,7 +9,7 @@ class OnCartOrderCreated implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
     {
-        return "trigger/core.ncscart-order-created";
+        return "trigger/core.ppcart-order-created";
     }
 
     public function getElementaryType(): string

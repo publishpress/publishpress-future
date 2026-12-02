@@ -16,50 +16,21 @@ use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardI
 
 class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
 {
-    /**
-     * @var HookableInterface
-     */
     private $hooks;
-
-    /**
-     * @var StepProcessorInterface
-     */
     private $stepProcessor;
-
-    /**
-     * @var LoggerInterface
-     */
     private $logger;
-
-    /**
-     * @var \Closure
-     */
     private $expirablePostModelFactory;
-
-    /**
-     * @var WorkflowExecutionSafeguardInterface
-     */
     private $executionSafeguard;
-
-    /**
-     * @var ExecutionContextInterface
-     */
     private $executionContext;
-
-    /**
-     * @var array
-     */
     private $step;
-
-    /**
-     * @var string
-     */
     private $stepSlug;
-
-    /**
-     * @var int
-     */
     private $workflowId;
+
+    /** @var array<int, string> */
+    private $postStatusBefore = [];
+
+    /** @var int */
+    private $latestCreatedSubscriptionId = 0;
 
     public function __construct(
         HookableInterface $hooks,
@@ -89,20 +60,129 @@ class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
         $this->workflowId = $workflowId;
 
         $this->hooks->addAction(
+            HooksAbstract::ACTION_POST_UPDATED,
+            [$this, 'onPostUpdated'],
+            10,
+            3
+        );
+
+        $this->hooks->addAction(
+            'wp_insert_post',
+            [$this, 'onWpInsertPost'],
+            10,
+            3
+        );
+
+        $this->hooks->addAction(
             HooksAbstract::ACTION_PPCART_AFTER_ORDER_CREATED,
-            [$this, 'onSubscriptionSavedCallback'],
+            [$this, 'onAfterOrderCreated'],
             20,
             3
         );
+
+        $this->hooks->addAction(
+            HooksAbstract::ACTION_PPCART_SUBSCRIPTION_CREATED,
+            [$this, 'onSubscriptionCreated'],
+            20,
+            1
+        );
+
+        $this->hooks->addAction(
+            HooksAbstract::ACTION_PPCART_SUBSCRIPTION_UPDATED,
+            [$this, 'onSubscriptionUpdated'],
+            20,
+            1
+        );
     }
 
-    public function onSubscriptionSavedCallback($postId, $status = '', $order = null): void
+    public function onPostUpdated($postId, $postAfter, $postBefore): void
     {
         $postId = (int) $postId;
 
-        // ppcart_fter_order_created fires for both ppcart_order and ppcart_subscription posts.
-        if (get_post_type($postId) !== 'ppcart_subscription') {
+        if (isset($this->postStatusBefore[$postId])) {
             return;
+        }
+
+        if ($postBefore instanceof \WP_Post && isset($postBefore->post_status)) {
+            $this->postStatusBefore[$postId] = (string) $postBefore->post_status;
+        }
+    }
+
+    public function onWpInsertPost($postId, $post, $update): void
+    {
+        if ($update) {
+            return;
+        }
+
+        $postId = (int) $postId;
+        if ($postId > 0 && $this->isCartSubscriptionPostType($postId)) {
+            $this->latestCreatedSubscriptionId = $postId;
+        }
+    }
+
+    public function onAfterOrderCreated($postId, $status = '', $order = null): void
+    {
+        $postId = (int) $postId;
+        if ($postId <= 0 || ! $this->isCartSubscriptionPostType($postId)) {
+            return;
+        }
+
+        $subscription = new \stdClass();
+        $subscription->id = $postId;
+        $subscription->status = (string) $status;
+
+        $this->dispatchSubscriptionStatus($subscription, true);
+    }
+
+    public function onSubscriptionCreated($subscription): void
+    {
+        if (
+            is_object($subscription)
+            && (int) ($subscription->id ?? 0) <= 0
+            && $this->latestCreatedSubscriptionId > 0
+        ) {
+            $subscription->id = $this->latestCreatedSubscriptionId;
+        }
+
+        $this->dispatchSubscriptionStatus($subscription, true);
+    }
+
+    public function onSubscriptionUpdated($subscription): void
+    {
+        $this->dispatchSubscriptionStatus($subscription, false);
+    }
+
+    private function dispatchSubscriptionStatus($subscription, $created): void
+    {
+        if (! is_object($subscription)) {
+            return;
+        }
+
+        $postId = isset($subscription->id) ? (int) $subscription->id : 0;
+        if ($postId <= 0) {
+            return;
+        }
+
+        if (! $this->isCartSubscriptionPostType($postId)) {
+            return;
+        }
+
+        $newStatus = isset($subscription->status) ? (string) $subscription->status : '';
+        if ($newStatus === '') {
+            return;
+        }
+
+        if (! $created) {
+            if (! array_key_exists($postId, $this->postStatusBefore)) {
+                return;
+            }
+
+            $previousStatus = $this->postStatusBefore[$postId];
+            unset($this->postStatusBefore[$postId]);
+
+            if ($previousStatus === $newStatus) {
+                return;
+            }
         }
 
         $post = get_post($postId);
@@ -110,19 +190,15 @@ class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
             return;
         }
 
-        if ($status === '' || $status === null) {
-            $status = (string) get_post_meta($postId, '_ppcart_status', true);
-        }
-
         $this->executionContext->setVariable($this->stepSlug, [
             'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
             'subscriptionId' => new IntegerResolver($postId),
-            'status' => new StringResolver((string) $status),
+            'status' => new StringResolver($newStatus),
         ]);
 
         $this->executionContext->setVariable('global.trigger.postId', $postId);
 
-        if ($this->shouldAbortExecution($postId, (string) $status)) {
+        if ($this->shouldAbortExecution($postId, $newStatus)) {
             return;
         }
 
@@ -135,7 +211,6 @@ class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
 
     private function shouldAbortExecution(int $postId, string $status): bool
     {
-        // Key on status too, so distinct status transitions of the same subscription are not deduped.
         $uniqueId = $this->executionSafeguard->generateUniqueExecutionIdentifier([
             $this->workflowId,
             $this->step['node']['id'],
@@ -169,5 +244,16 @@ class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
         );
 
         $this->stepProcessor->runNextSteps($this->step);
+    }
+
+    private function isCartSubscriptionPostType(int $postId): bool
+    {
+        $postType = get_post_type($postId);
+
+        if (function_exists('ppcart_is_subscription_post_type')) {
+            return ppcart_is_subscription_post_type($postType);
+        }
+
+        return $postType === 'ppcart_subscription';
     }
 }

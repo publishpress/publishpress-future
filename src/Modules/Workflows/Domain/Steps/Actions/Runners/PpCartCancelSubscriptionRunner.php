@@ -3,14 +3,14 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
-class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
+class PpCartCancelSubscriptionRunner implements StepRunnerInterface
 {
-    use NcsCartResolverTrait;
+    use PpCartResolverTrait;
 
     /**
      * @var StepProcessorInterface
@@ -39,15 +39,10 @@ class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
 
     public static function getNodeTypeName(): string
     {
-        return NcsCartCancelSubscription::getNodeTypeName();
+        return PpCartCancelSubscription::getNodeTypeName();
     }
 
     public function setup(array $step): void
-    {
-        $this->stepProcessor->setup($step, [$this, 'setupCallback']);
-    }
-
-    public function setupCallback(array $step)
     {
         $this->stepProcessor->executeSafelyWithErrorHandling(
             $step,
@@ -70,7 +65,7 @@ class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
                 }
                 $subscriptionId = (int) $subscriptionId;
 
-                if (get_post_type($subscriptionId) !== 'ppcart_subscription') {
+                if (! $this->isCartSubscriptionPostType($subscriptionId)) {
                     $this->logger->debugWithArgs(
                         'Post %1$s is not a Cart subscription, skipping | Slug: %2$s',
                         $subscriptionId,
@@ -81,19 +76,51 @@ class NcsCartCancelSubscriptionRunner implements StepRunnerInterface
 
                 $when = $nodeSettings['when'] ?? 'now';
                 if (is_array($when)) {
-                    $when = $when['value'] ?? 'now';
+                    $when = $when['value'] ?? '';
                 }
-                $cancelNow = ($when !== 'period_end');
+                $when = is_string($when) ? trim($when) : '';
 
-                // ppcart_do_cancel_subscription($sub, $sub_id, $now, $echo, $options)
-                // A numeric first arg is turned into an PPCart_Subscription internally.
-                // $echo = false so nothing is printed during workflow execution.
-                ppcart_do_cancel_subscription($subscriptionId, false, $cancelNow, false);
+                if ($when !== 'now' && $when !== 'period_end') {
+                    $this->logger->debugWithArgs(
+                        'Invalid cancel timing "%1$s", skipping | Slug: %2$s',
+                        $when,
+                        $nodeSlug
+                    );
+                    return;
+                }
 
-                $this->logger->debugWithArgs(
-                    'Cart subscription %1$s cancelled (%2$s) | Slug: %3$s',
+                ob_start();
+                try {
+                    $result = ppcart_do_cancel_subscription($subscriptionId, false, $when === 'now', false);
+                } finally {
+                    ob_end_clean();
+                }
+
+                if ($result === 'OK') {
+                    $this->logger->debugWithArgs(
+                        'Cart subscription %1$s cancelled (%2$s) | Slug: %3$s',
+                        $subscriptionId,
+                        $when === 'now' ? 'immediately' : 'at period end',
+                        $nodeSlug
+                    );
+                    $this->stepProcessor->runNextSteps($step);
+                    return;
+                }
+
+                if (is_string($result) && substr($result, 0, 17) === 'OK_REFUND_FAILED|') {
+                    $this->logger->debugWithArgs(
+                        'Cart subscription %1$s cancelled; refund part failed | Slug: %2$s',
+                        $subscriptionId,
+                        $nodeSlug
+                    );
+                    $this->stepProcessor->runNextSteps($step);
+                    return;
+                }
+
+                $this->logger->errorWithArgs(
+                    'Cart subscription %1$s cancel failed: %2$s | Slug: %3$s',
                     $subscriptionId,
-                    $cancelNow ? 'immediately' : 'at period end',
+                    is_string($result) ? $result : 'cancel failed',
                     $nodeSlug
                 );
             }

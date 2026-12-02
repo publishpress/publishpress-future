@@ -3,16 +3,15 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\NcsCartChangeOrderStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\IntegerResolver;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
-class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
+class PpCartDuplicateProductRunner implements StepRunnerInterface
 {
-    use NcsCartResolverTrait;
-
-    private const VALID_STATUSES = ['pending-payment', 'paid', 'completed', 'refunded', 'failed'];
+    use PpCartResolverTrait;
 
     /**
      * @var StepProcessorInterface
@@ -41,7 +40,7 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
 
     public static function getNodeTypeName(): string
     {
-        return NcsCartChangeOrderStatus::getNodeTypeName();
+        return PpCartDuplicateProduct::getNodeTypeName();
     }
 
     public function setup(array $step): void
@@ -56,7 +55,7 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
             function ($step) {
                 $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
 
-                if (! function_exists('ppcart_setup_order')) {
+                if (! class_exists('PPCart_Product_Duplicator')) {
                     $this->logger->debugWithArgs('PublishPress Cart not active, skipping | Slug: %1$s', $nodeSlug);
                     return;
                 }
@@ -65,39 +64,32 @@ class NcsCartChangeOrderStatusRunner implements StepRunnerInterface
                     $this->stepProcessor->getNodeFromStep($step)
                 );
 
-                $orderId = $this->resolveExpressionField($nodeSettings, 'orderId');
-                if ($orderId === '' || ! ctype_digit($orderId)) {
-                    $this->logger->debugWithArgs('No valid order ID, skipping | Slug: %1$s', $nodeSlug);
+                $productId = $this->resolveExpressionField($nodeSettings, 'productId');
+                if ($productId === '' || ! ctype_digit($productId)) {
+                    $this->logger->debugWithArgs('No valid product ID, skipping | Slug: %1$s', $nodeSlug);
                     return;
                 }
-                $orderId = (int) $orderId;
+                $productId = (int) $productId;
 
-                if (get_post_type($orderId) !== 'ppcart_order') {
+                $newProductId = \PPCart_Product_Duplicator::duplicate($productId);
+
+                if (! is_numeric($newProductId) || (int) $newProductId <= 0) {
                     $this->logger->debugWithArgs(
-                        'Post %1$s is not a Cart order, skipping | Slug: %2$s',
-                        $orderId,
+                        'Failed to duplicate product %1$s | Slug: %2$s',
+                        $productId,
                         $nodeSlug
                     );
                     return;
                 }
 
-                $status = $nodeSettings['status'] ?? '';
-                if (is_array($status)) {
-                    $status = $status['value'] ?? '';
-                }
-                $status = is_string($status) ? trim($status) : '';
-
-                if (! in_array($status, self::VALID_STATUSES, true)) {
-                    $this->logger->debugWithArgs('Invalid status "%1$s", skipping | Slug: %2$s', $status, $nodeSlug);
-                    return;
-                }
-
-                update_post_meta($orderId, '_ppcart_status', $status);
+                $this->executionContext->setVariable($nodeSlug, [
+                    'productId' => new IntegerResolver((int) $newProductId),
+                ]);
 
                 $this->logger->debugWithArgs(
-                    'Cart order %1$s status set to %2$s | Slug: %3$s',
-                    $orderId,
-                    $status,
+                    'Cart product %1$s duplicated to %2$s | Slug: %3$s',
+                    $productId,
+                    (int) $newProductId,
                     $nodeSlug
                 );
             }
