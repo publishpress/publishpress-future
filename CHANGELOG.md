@@ -2,7 +2,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
-- Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", and "Cart subscription status changes". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", and "Duplicate Cart product".
+- Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
 
 [4.12.0] - 24 Nov, 2026
