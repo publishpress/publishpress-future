@@ -2,6 +2,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).
 - Added: Workflow trigger "User is deleted". The trigger runs when a user is deleted, or when a user is removed from a site on multisite.
 - Added: WooCommerce workflow steps. Triggers: "Product price is changed", "Product stock is changed", "Order status is changed", and "Coupon is applied". Actions: "Expire a coupon", "Set product price", "Set product stock", "Change order status", "Add order note", "Create a coupon", "Generate a coupon code", "Create a product", and "Create an order". Pro steps for WooCommerce Subscriptions and Memberships: "Subscription status is changed", "Membership status is changed", "Change subscription status", "Cancel a subscription", "Add user to a membership", and "Remove user from a membership".
 - Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
