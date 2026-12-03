@@ -384,8 +384,53 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
             $runner->onDeletedUser(4, null, $user);
 
             $this->assertCount(1, $this->nextStepRuns);
-            $this->assertSame(2, $this->duplicateChecks);
+            $this->assertSame(1, $this->duplicateChecks);
             $this->assertCount(1, $this->variableSets);
+        }
+
+        /**
+         * @throws Exception
+         *
+         * @since 4.13.0
+         */
+        public function test_should_run_once_when_site_removal_is_followed_by_deleted_user(): void
+        {
+            $GLOBALS['ppf_test_blog_id'] = 1;
+            $user = $this->makeUser(8, 'site@example.com', 'siteuser', 'Site User', ['editor']);
+            $GLOBALS['ppf_test_userdata'][8] = $user;
+
+            $runner = $this->createRunner([
+                'userRole' => [],
+                'userId' => [],
+            ]);
+
+            $runner->onRemoveUserFromBlog(8, 1, null);
+            $runner->onDeletedUser(8, null, $user);
+
+            $this->assertCount(1, $this->nextStepRuns);
+            $this->assertSame(1, $this->duplicateChecks);
+        }
+
+        /**
+         * @throws Exception
+         *
+         * @since 4.13.0
+         */
+        public function test_should_not_run_deleted_user_for_a_different_blog(): void
+        {
+            $GLOBALS['ppf_test_blog_id'] = 1;
+
+            $runner = $this->createRunner([
+                'userRole' => [],
+                'userId' => [],
+            ]);
+
+            $GLOBALS['ppf_test_blog_id'] = 2;
+
+            $runner->onDeletedUser(8, null, $this->makeUser(8, 'other@example.com', 'other', 'Other', ['editor']));
+
+            $this->assertSame([], $this->nextStepRuns);
+            $this->assertSame(0, $this->duplicateChecks);
         }
 
         /**

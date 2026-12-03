@@ -86,6 +86,16 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
     private $networkDeleteUserIds = [];
 
     /**
+     * User ids already handled in this request.
+     *
+     * Multisite `wp_delete_user()` fires `remove_user_from_blog` and then
+     * `deleted_user`. The duplicate guard expires after 2 seconds.
+     *
+     * @var array<int, true>
+     */
+    private $handledUserIds = [];
+
+    /**
      * @since 4.13.0
      */
     public function __construct(
@@ -179,6 +189,10 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
 
         unset($this->networkDeleteUserIds[(int) $userId]);
 
+        if (! $this->isCurrentWorkflowBlog()) {
+            return;
+        }
+
         if (! ($user instanceof \WP_User)) {
             return;
         }
@@ -230,6 +244,12 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
 
         $userId = (int) $user->ID;
 
+        if (isset($this->handledUserIds[$userId])) {
+            return;
+        }
+
+        $this->handledUserIds[$userId] = true;
+
         if ($this->shouldAbortExecution($userId)) {
             return;
         }
@@ -247,6 +267,20 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
             [$this, 'processTriggerExecution'],
             $userId
         );
+    }
+
+    /**
+     * A site deletion belongs to the blog that loaded this workflow.
+     *
+     * @since 4.13.0
+     */
+    private function isCurrentWorkflowBlog(): bool
+    {
+        if ($this->workflowBlogId <= 0 || ! function_exists('get_current_blog_id')) {
+            return true;
+        }
+
+        return (int) get_current_blog_id() === $this->workflowBlogId;
     }
 
     /**
