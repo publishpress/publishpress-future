@@ -7,6 +7,10 @@ use PublishPress\Future\Modules\Workflows\Module;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowsModelInterface;
 use WP_Query;
 
+use function _prime_post_caches;
+
+\defined('ABSPATH') || exit;
+
 class WorkflowsModel implements WorkflowsModelInterface
 {
     public const OPTION_SAMPLE_WORKFLOWS_CREATED = 'publishpress_future_workflow_samples_created';
@@ -18,11 +22,18 @@ class WorkflowsModel implements WorkflowsModelInterface
             'post_status' => 'publish',
             'posts_per_page' => $limit,
             'fields' => 'ids',
+            'no_found_rows' => true,
         ];
 
         $query = new WP_Query($args);
 
-        return $query->posts;
+        /** @var int[] $ids */
+        $ids = $query->posts;
+
+        // Batch the reads the engine needs without rebuilding already cached posts.
+        _prime_post_caches($ids, false, true);
+
+        return $ids;
     }
 
     public function getAllWorkflowsIds(): array
@@ -99,7 +110,7 @@ class WorkflowsModel implements WorkflowsModelInterface
             'meta_query' => [
                 [
                     'key' => sanitize_key($metaKey),
-                    'value' => (int)$metaValue,
+                    'value' => (int) $metaValue,
                 ],
             ],
         ];
@@ -111,7 +122,7 @@ class WorkflowsModel implements WorkflowsModelInterface
         foreach ($query->posts as $workflow) {
             $workflows[] = [
                 'value' => $workflow->ID,
-                'label' => $workflow->post_title
+                'label' => $workflow->post_title,
             ];
         }
 

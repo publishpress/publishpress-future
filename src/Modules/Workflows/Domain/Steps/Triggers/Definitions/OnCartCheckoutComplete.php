@@ -1,0 +1,118 @@
+<?php
+
+namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
+
+use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
+
+class OnCartCheckoutComplete implements StepTypeInterface
+{
+    public static function getNodeTypeName(): string
+    {
+        return "trigger/core.ppcart-checkout-complete";
+    }
+
+    public function getElementaryType(): string
+    {
+        return StepTypesModel::STEP_TYPE_TRIGGER;
+    }
+
+    public function getReactFlowNodeType(): string
+    {
+        return "trigger";
+    }
+
+    public function getBaseSlug(): string
+    {
+        return "onCartCheckoutComplete";
+    }
+
+    public function getLabel(): string
+    {
+        return __("Cart checkout is completed", "post-expirator");
+    }
+
+    public function getDescription(): string
+    {
+        return __("This trigger activates when a PublishPress Cart checkout is completed.", "post-expirator");
+    }
+
+    public function getIcon(): string
+    {
+        return "cart";
+    }
+
+    public function getFrecency(): int
+    {
+        return 1;
+    }
+
+    public function getVersion(): int
+    {
+        return 1;
+    }
+
+    public function getCategory(): string
+    {
+        return "publishpress-cart";
+    }
+
+    public function getSettingsSchema(): array
+    {
+        return [];
+    }
+
+    public function getValidationSchema(): array
+    {
+        return [
+            "connections" => [
+                "rules" => [
+                    ["rule" => "hasOutgoingConnection"],
+                ],
+            ],
+        ];
+    }
+
+    public function getStepScopedVariablesSchema(): array
+    {
+        return [
+            [
+                "name" => "post",
+                "type" => "post",
+                "label" => __("Order post", "post-expirator"),
+                "description" => __("The completed order.", "post-expirator"),
+            ],
+            [
+                "name" => "orderId",
+                "type" => "integer",
+                "label" => __("Order ID", "post-expirator"),
+                "description" => __("The ID of the completed order.", "post-expirator"),
+            ],
+        ];
+    }
+
+    public function getOutputSchema(): array
+    {
+        return $this->getStepScopedVariablesSchema();
+    }
+
+    public function getCSSClass(): string
+    {
+        return "react-flow__node-genericTrigger";
+    }
+
+    public function getHandleSchema(): array
+    {
+        return [
+            "target" => [],
+            "source" => [
+                ["id" => "output", "label" => __("Next", "post-expirator")],
+            ],
+        ];
+    }
+
+    public function isProFeature(): bool
+    {
+        return false;
+    }
+}

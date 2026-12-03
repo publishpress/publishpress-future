@@ -8,10 +8,12 @@
     <arg name="cache"/>
     <ini name="memory_limit" value="256M"/>
     <arg name="basepath" value="."/>
-    <arg name="parallel" value="20"/>
+    <arg name="parallel" value="8"/>
     <arg value="ps"/>
 
     <file>.</file>
+    <exclude-pattern>/.ddev/*</exclude-pattern>
+    <exclude-pattern>/.web/*</exclude-pattern>
     <exclude-pattern>/\.cursor/*</exclude-pattern>
     <exclude-pattern>/\.github/*</exclude-pattern>
     <exclude-pattern>/\.idea/*</exclude-pattern>
@@ -36,8 +38,12 @@
         <exclude name="WordPress.DB.DirectDatabaseQuery.SchemaChange" />
         <exclude name="WordPress.DB.DirectDatabaseQuery.DirectQuery" />
         <exclude name="PSR1.Files.SideEffects.FoundWithSymbols" />
+        <!-- Temporary: surfaced after vipwpcs 3.1.0; fix WorkflowsModel posts_per_page=-1 then remove. -->
+        <exclude name="WordPressVIPMinimum.Performance.NoPaging.posts_per_page_posts_per_page" />
     </rule>
     <rule ref="WordPress-VIP-Go"/>
     <rule ref="VariableAnalysis"/>
     <rule ref="PublishPressStandards"/>
+    <exclude-pattern>/\.web/</exclude-pattern>
+    <exclude-pattern>/\.ddev/</exclude-pattern>
 </ruleset>

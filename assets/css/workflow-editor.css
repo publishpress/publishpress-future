@@ -87,6 +87,43 @@ body.admin_page_future_workflow_editor .components-form-token-field {
     display: none;
 }
 
+/* Keep the empty-flow plus inside the dashed control. The bundled node CSS
+   still offsets the label and absolutely positions the icon. */
+.workflow-editor .components-button.react-flow__node-placeholder-button .react-flow__node-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.workflow-editor .components-button.react-flow__node-placeholder-button .react-flow__node-header .icon {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.workflow-editor .components-button.react-flow__node-placeholder-button .react-flow__node-header .icon .publishpress-icon,
+.workflow-editor .components-button.react-flow__node-placeholder-button .react-flow__node-header .icon svg {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    display: block;
+    width: 12px;
+    height: 12px;
+}
+
+.workflow-editor .components-button.react-flow__node-placeholder-button .react-flow__node-label {
+    margin-left: 0;
+    margin-right: 0;
+}
+
 .workflow-editor-modal .workflow-editor-modal-footer {
     align-items: center;
     box-sizing: border-box;

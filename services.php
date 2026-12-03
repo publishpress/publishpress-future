@@ -9,8 +9,6 @@
  * @license     GPLv2 or later
  */
 
-defined("ABSPATH") or die("Direct access not allowed.");
-
 use PublishPress\Future\Core\DI\ServicesAbstract;
 use PublishPress\Future\Core\HooksAbstract;
 use PublishPress\Future\Core\Paths;
@@ -100,6 +98,28 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendRayRu
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SetPostTermRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdatePostMetaRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdatePostRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartAddOrderNoteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartCreateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartExpireCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartGenerateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartChangeOrderStatusRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartCancelSubscriptionRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartDuplicateProductRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartRefundOrderRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartPauseResumeSubscriptionRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooExpireCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooSetProductSalePriceRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooSetProductStockRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooChangeOrderStatusRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooAddOrderNoteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCreateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooGenerateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCreateProductRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCreateOrderRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooCancelSubscriptionRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooChangeSubscriptionStatusRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooAddMembershipRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\WooRemoveMembershipRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnAdminInitRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnInitRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnLegacyActionTriggerRunner;
@@ -116,6 +136,18 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnPostWo
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnScheduleRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnUserRoleChangeRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnUserCreateRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartOrderCreatedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartOrderRefundedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartSubscriptionStatusChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartSubscriptionCreatedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartCheckoutCompleteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartCouponAppliedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooProductPriceChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooProductStockChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooOrderStatusChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooCouponAppliedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooSubscriptionStatusChangedRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooMembershipStatusChangedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnTermsAddedRunner;
 use PublishPress\Future\Modules\Workflows\HooksAbstract as WorkflowsHooksAbstract;
 use PublishPress\Future\Modules\Workflows\Logger\WorkflowLogger;
@@ -140,13 +172,27 @@ use PublishPress\Future\Modules\Workflows\Migrations\V040500OnScheduledStepsSche
 use PublishPress\Future\Modules\Debug\Migrations\V04905DebugLogRequestId;
 use PublishPress\Future\Modules\Debug\Migrations\V04906DebugLogTimestampMilliseconds;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
+use PublishPress\Future\Framework\WordPress\Facade\McpFacade;
+use PublishPress\Future\Modules\Mcp\Module as ModuleMcp;
+use PublishPress\Future\Modules\Mcp\Registry as McpRegistry;
+use PublishPress\Future\Modules\Mcp\Services\SchedulesService as McpSchedules;
+use PublishPress\Future\Modules\Mcp\Services\SettingsService as McpSettings;
+use PublishPress\Future\Modules\Mcp\Services\PostTypeSettingsService as McpPostTypes;
+use PublishPress\Future\Modules\Mcp\Services\WorkflowGraph as McpGraph;
+use PublishPress\Future\Modules\Mcp\Services\WorkflowsService as McpWorkflows;
+use PublishPress\Future\Modules\Mcp\Services\PostWorkflowsService as McpPostWorkflows;
+use PublishPress\Future\Modules\Mcp\Services\RuntimeService as McpRuntime;
+use PublishPress\Future\Modules\Mcp\Services\ConfigurationService as McpConfiguration;
+
+defined("ABSPATH") || exit;
 
 return [
     ServicesAbstract::PLUGIN_VERSION => PUBLISHPRESS_FUTURE_VERSION,
 
     ServicesAbstract::PLUGIN_SLUG => 'post-expirator',
 
-    ServicesAbstract::PLUGIN_NAME => "PublishPress Future",
+    // Must match "Plugin Name" in post-expirator.php: instance protection finds copies by that header.
+    ServicesAbstract::PLUGIN_NAME => "PublishPress Future Free",
 
     ServicesAbstract::DEFAULT_DATA => [
         ServicesAbstract::DEFAULT_DATE_FORMAT => __(
@@ -371,7 +417,8 @@ return [
             $container->get(ServicesAbstract::DATETIME),
             $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
             $container->get(ServicesAbstract::ACTION_ARGS_MODEL_FACTORY),
-            $container->get(ServicesAbstract::EXPIRATION_ACTIONS_MODEL)
+            $container->get(ServicesAbstract::EXPIRATION_ACTIONS_MODEL),
+            $container->get(ServicesAbstract::CURRENT_USER_MODEL_FACTORY)
         );
     },
 
@@ -824,7 +871,7 @@ return [
         return new ExecutionContextProcessorInitializer(
             $container->get(ServicesAbstract::EXECUTION_CONTEXT_PROCESSOR_REGISTRY),
             [
-                $container->get(ServicesAbstract::EXECUTION_CONTEXT_DATE_PROCESSOR)
+                $container->get(ServicesAbstract::EXECUTION_CONTEXT_DATE_PROCESSOR),
             ]
         );
     },
@@ -846,8 +893,8 @@ return [
         );
     },
 
-    ServicesAbstract::GENERAL_STEP_PROCESSOR_FACTORY =>
-    static function (ContainerInterface $container): \Closure {
+    ServicesAbstract::GENERAL_STEP_PROCESSOR_FACTORY
+    => static function (ContainerInterface $container): \Closure {
         return static function (string $workflowExecutionId) use ($container): StepProcessorInterface {
             $executionContext = $container->get(ServicesAbstract::EXECUTION_CONTEXT_REGISTRY)
                 ->getExecutionContext($workflowExecutionId);
@@ -860,8 +907,8 @@ return [
         };
     },
 
-    ServicesAbstract::POST_STEP_PROCESSOR_FACTORY =>
-    static function (ContainerInterface $container): \Closure {
+    ServicesAbstract::POST_STEP_PROCESSOR_FACTORY
+    => static function (ContainerInterface $container): \Closure {
         return static function (
             StepProcessorInterface $generalProcessor,
             string $workflowExecutionId
@@ -878,8 +925,8 @@ return [
         };
     },
 
-    ServicesAbstract::CRON_STEP_PROCESSOR_FACTORY =>
-    static function (ContainerInterface $container): \Closure {
+    ServicesAbstract::CRON_STEP_PROCESSOR_FACTORY
+    => static function (ContainerInterface $container): \Closure {
         return static function (
             StepProcessorInterface $generalProcessor,
             string $workflowExecutionId
@@ -927,14 +974,14 @@ return [
                 return $stepRunner;
             }
 
-            $workflowLogger = call_user_func(
-                $container->get(ServicesAbstract::WORKFLOW_LOGGER_FACTORY),
+            $workflowLogger = $container->build(
+                ServicesAbstract::WORKFLOW_LOGGER_FACTORY,
                 $executionContext
             );
             $settingsModel = $container->get(ServicesAbstract::SETTINGS);
 
-            $generalStepProcessor = call_user_func(
-                $container->get(ServicesAbstract::GENERAL_STEP_PROCESSOR_FACTORY),
+            $generalStepProcessor = $container->build(
+                ServicesAbstract::GENERAL_STEP_PROCESSOR_FACTORY,
                 $workflowExecutionId
             );
 
@@ -960,8 +1007,8 @@ return [
                     break;
 
                 case OnPostSaveRunner::getNodeTypeName():
-                    $inputValidatorPostQuery = call_user_func(
-                        $container->get(ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY),
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
                         $workflowExecutionId
                     );
 
@@ -977,8 +1024,8 @@ return [
                     break;
 
                 case OnPostUpdateRunner::getNodeTypeName():
-                    $inputValidatorPostQuery = call_user_func(
-                        $container->get(ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY),
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
                         $workflowExecutionId
                     );
 
@@ -995,8 +1042,8 @@ return [
                     break;
 
                 case OnPostPublishRunner::getNodeTypeName():
-                    $inputValidatorPostQuery = call_user_func(
-                        $container->get(ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY),
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
                         $workflowExecutionId
                     );
 
@@ -1034,32 +1081,32 @@ return [
                     break;
 
                 case OnTermsAddedRunner::getNodeTypeName():
-                        $inputValidatorPostQuery = call_user_func(
-                            $container->get(ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY),
+                        $inputValidatorPostQuery = $container->build(
+                            ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
                             $workflowExecutionId
                         );
 
-                        $stepRunner = new OnTermsAddedRunner(
-                            $container->get(ServicesAbstract::HOOKS),
-                            $generalStepProcessor,
-                            $inputValidatorPostQuery,
-                            $workflowLogger,
-                            $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
-                            $container->get(ServicesAbstract::POST_CACHE),
-                            $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
-                            $executionContext
-                        );
+                    $stepRunner = new OnTermsAddedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $inputValidatorPostQuery,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::POST_CACHE),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
                     break;
 
                 case OnPostWorkflowEnableRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
 
-                    $inputValidatorPostQuery = call_user_func(
-                        $container->get(ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY),
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
                         $workflowExecutionId
                     );
 
@@ -1129,6 +1176,130 @@ return [
                     );
                     break;
 
+                case OnCartOrderCreatedRunner::getNodeTypeName():
+                    $stepRunner = new OnCartOrderCreatedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnCartOrderRefundedRunner::getNodeTypeName():
+                    $stepRunner = new OnCartOrderRefundedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnCartSubscriptionStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnCartSubscriptionStatusChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnCartSubscriptionCreatedRunner::getNodeTypeName():
+                    $stepRunner = new OnCartSubscriptionCreatedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnCartCheckoutCompleteRunner::getNodeTypeName():
+                    $stepRunner = new OnCartCheckoutCompleteRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnCartCouponAppliedRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Order')) {
+                        $stepRunner = new OnCartCouponAppliedRunner(
+                            $container->get(ServicesAbstract::HOOKS),
+                            $generalStepProcessor,
+                            $workflowLogger,
+                            $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                            $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                            $executionContext
+                        );
+                    }
+                    break;
+
+                case OnWooProductPriceChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooProductPriceChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooProductStockChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooProductStockChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooOrderStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooOrderStatusChangedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooCouponAppliedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooCouponAppliedRunner(
+                        $container->get(ServicesAbstract::HOOKS),
+                        $generalStepProcessor,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                        $executionContext
+                    );
+                    break;
+
+                case OnWooSubscriptionStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooSubscriptionStatusChangedRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case OnWooMembershipStatusChangedRunner::getNodeTypeName():
+                    $stepRunner = new OnWooMembershipStatusChangedRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
                 case OnCustomActionRunner::getNodeTypeName():
                     $stepRunner = new OnCustomActionRunner(
                         $generalStepProcessor,
@@ -1136,10 +1307,10 @@ return [
                     );
                     break;
 
-                // Actions
+                    // Actions
                 case DeletePostRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1152,8 +1323,8 @@ return [
                     break;
 
                 case StickPostRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1166,8 +1337,8 @@ return [
                     break;
 
                 case UnstickPostRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1180,8 +1351,8 @@ return [
                     break;
 
                 case AddPostTermRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1195,8 +1366,8 @@ return [
                     break;
 
                 case SetPostTermRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1210,8 +1381,8 @@ return [
                     break;
 
                 case RemovePostTermRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1225,8 +1396,8 @@ return [
                     break;
 
                 case ChangePostStatusRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1248,9 +1419,188 @@ return [
                     );
                     break;
 
+                case PpCartAddOrderNoteRunner::getNodeTypeName():
+                    $stepRunner = new PpCartAddOrderNoteRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case PpCartChangeOrderStatusRunner::getNodeTypeName():
+                    $stepRunner = new PpCartChangeOrderStatusRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case PpCartCancelSubscriptionRunner::getNodeTypeName():
+                    $stepRunner = new PpCartCancelSubscriptionRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case PpCartDuplicateProductRunner::getNodeTypeName():
+                    $stepRunner = new PpCartDuplicateProductRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case PpCartRefundOrderRunner::getNodeTypeName():
+                    $stepRunner = new PpCartRefundOrderRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case PpCartPauseResumeSubscriptionRunner::getNodeTypeName():
+                    $stepRunner = new PpCartPauseResumeSubscriptionRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case PpCartCreateCouponRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Pro_Global_Coupons')) {
+                        $stepRunner = new PpCartCreateCouponRunner(
+                            $generalStepProcessor,
+                            $executionContext,
+                            $workflowLogger
+                        );
+                    }
+                    break;
+
+                case PpCartGenerateCouponRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Pro_Global_Coupons')) {
+                        $stepRunner = new PpCartGenerateCouponRunner(
+                            $generalStepProcessor,
+                            $executionContext,
+                            $workflowLogger
+                        );
+                    }
+                    break;
+
+                case PpCartExpireCouponRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Pro_Global_Coupons')) {
+                        $stepRunner = new PpCartExpireCouponRunner(
+                            $generalStepProcessor,
+                            $executionContext,
+                            $workflowLogger
+                        );
+                    }
+                    break;
+
+                case WooExpireCouponRunner::getNodeTypeName():
+                    $stepRunner = new WooExpireCouponRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooSetProductSalePriceRunner::getNodeTypeName():
+                    $stepRunner = new WooSetProductSalePriceRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooSetProductStockRunner::getNodeTypeName():
+                    $stepRunner = new WooSetProductStockRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooChangeOrderStatusRunner::getNodeTypeName():
+                    $stepRunner = new WooChangeOrderStatusRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooAddOrderNoteRunner::getNodeTypeName():
+                    $stepRunner = new WooAddOrderNoteRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCreateCouponRunner::getNodeTypeName():
+                    $stepRunner = new WooCreateCouponRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooGenerateCouponRunner::getNodeTypeName():
+                    $stepRunner = new WooGenerateCouponRunner(
+                        $generalStepProcessor,
+                        $container->get(ServicesAbstract::EMAIL),
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCreateProductRunner::getNodeTypeName():
+                    $stepRunner = new WooCreateProductRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCreateOrderRunner::getNodeTypeName():
+                    $stepRunner = new WooCreateOrderRunner(
+                        $generalStepProcessor,
+                        $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooCancelSubscriptionRunner::getNodeTypeName():
+                    $stepRunner = new WooCancelSubscriptionRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooChangeSubscriptionStatusRunner::getNodeTypeName():
+                    $stepRunner = new WooChangeSubscriptionStatusRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooAddMembershipRunner::getNodeTypeName():
+                    $stepRunner = new WooAddMembershipRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
+                case WooRemoveMembershipRunner::getNodeTypeName():
+                    $stepRunner = new WooRemoveMembershipRunner(
+                        $generalStepProcessor,
+                        $workflowLogger
+                    );
+                    break;
+
                 case DeactivatePostWorkflowRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1263,8 +1613,8 @@ return [
                     break;
 
                 case AddPostMetaRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1276,8 +1626,8 @@ return [
                     break;
 
                 case DeletePostMetaRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1289,8 +1639,8 @@ return [
                     break;
 
                 case UpdatePostMetaRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1302,8 +1652,8 @@ return [
                     break;
 
                 case UpdatePostRunner::getNodeTypeName():
-                    $postStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::POST_STEP_PROCESSOR_FACTORY),
+                    $postStepProcessor = $container->build(
+                        ServicesAbstract::POST_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1314,10 +1664,10 @@ return [
                     );
                     break;
 
-                // Advanced
+                    // Advanced
                 case ScheduleDelayRunner::getNodeTypeName():
-                    $cronStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::CRON_STEP_PROCESSOR_FACTORY),
+                    $cronStepProcessor = $container->build(
+                        ServicesAbstract::CRON_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1388,8 +1738,8 @@ return [
             $executionContext = $container->get(ServicesAbstract::EXECUTION_CONTEXT_REGISTRY)
                 ->getExecutionContext($workflowExecutionId);
 
-            $jsonLogicEngine = call_user_func(
-                $container->get(ServicesAbstract::JSON_LOGIC_ENGINE_FACTORY),
+            $jsonLogicEngine = $container->build(
+                ServicesAbstract::JSON_LOGIC_ENGINE_FACTORY,
                 $executionContext
             );
 
@@ -1424,18 +1774,133 @@ return [
         );
     },
     ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD => static function (ContainerInterface $container) {
-        global $workflowExecutionSafeguard;
-
-        if (! isset($workflowExecutionSafeguard)) {
-            $workflowExecutionSafeguard = new WorkflowExecutionSafeguard(
-                $container->get(ServicesAbstract::HOOKS)
-            );
-        }
-
-        return $workflowExecutionSafeguard;
+        return new WorkflowExecutionSafeguard(
+            $container->get(ServicesAbstract::HOOKS)
+        );
     },
 
     ServicesAbstract::WORKFLOW_SANITIZATION_UTIL => static function (ContainerInterface $container) {
         return new Utils\WorkflowSanitizationUtil();
     },
+    ServicesAbstract::MCP_WORDPRESS => static function (ContainerInterface $container) {
+        return new McpFacade();
+    },
+    ServicesAbstract::MCP_REGISTRY => static function (ContainerInterface $container) {
+        return new McpRegistry($container->get(ServicesAbstract::MCP_WORDPRESS));
+    },
+    ServicesAbstract::MCP_WORKFLOW_FACTORY => static function (ContainerInterface $container) {
+        return static function () {
+            return new \PublishPress\Future\Modules\Workflows\Models\WorkflowModel();
+        };
+    },
+    ServicesAbstract::MCP_POST_WORKFLOW_FACTORY => static function (ContainerInterface $container) {
+        return static function () {
+            return new \PublishPress\Future\Modules\Workflows\Models\PostModel();
+        };
+    },
+    ServicesAbstract::MCP_POST_TYPES_MODEL => static function (ContainerInterface $container) {
+        return new \PublishPress\Future\Modules\Settings\Models\SettingsPostTypesModel();
+    },
+    ServicesAbstract::MCP_STEP_VALIDATION => static function (ContainerInterface $container) {
+        return new \PublishPress\Future\Modules\Mcp\Services\StepValidation($container->get(ServicesAbstract::MCP_WORDPRESS));
+    },
+    ServicesAbstract::MCP_GRAPH => static function (ContainerInterface $container) {
+        return new McpGraph(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::STEP_TYPES_MODEL),
+            $container->get(ServicesAbstract::WORKFLOW_SANITIZATION_UTIL),
+            $container->get(ServicesAbstract::MCP_STEP_VALIDATION)
+        );
+    },
+    ServicesAbstract::MCP_SCHEDULES => static function (ContainerInterface $container) {
+        $userFactory = $container->get(ServicesAbstract::CURRENT_USER_MODEL_FACTORY);
+        return new McpSchedules(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::EXPIRATION_SCHEDULER),
+            $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+            $userFactory(),
+            $container->get(ServicesAbstract::EXPIRATION_ACTIONS_MODEL),
+            $container->get(ServicesAbstract::MCP_POST_TYPES_MODEL),
+            $container->get(ServicesAbstract::MCP_WORKFLOW_FACTORY),
+            $container->get(ServicesAbstract::ACTION_ARGS_MODEL_FACTORY)
+        );
+    },
+    ServicesAbstract::MCP_SETTINGS => static function (ContainerInterface $container) {
+        return new McpSettings($container->get(ServicesAbstract::MCP_WORDPRESS), $container->get(ServicesAbstract::SETTINGS));
+    },
+    ServicesAbstract::MCP_POST_TYPES => static function (ContainerInterface $container) {
+        return new McpPostTypes(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::SETTINGS),
+            $container->get(ServicesAbstract::MCP_POST_TYPES_MODEL),
+            $container->get(ServicesAbstract::EXPIRATION_ACTIONS_MODEL)
+        );
+    },
+
+    ServicesAbstract::MCP_WORKFLOW_CHOICES => static function (ContainerInterface $container) {
+        return new \PublishPress\Future\Modules\Mcp\Services\WorkflowChoices(
+            new \PublishPress\Future\Modules\Workflows\Models\PostTypesModel(),
+            new \PublishPress\Future\Modules\Workflows\Models\PostStatusesModel(),
+            new \PublishPress\Future\Modules\Workflows\Models\TaxonomiesModel(),
+            new \PublishPress\Future\Modules\Workflows\Models\UserRolesModel(),
+            $container->get(ServicesAbstract::CRON_SCHEDULES_MODEL)
+        );
+    },
+    ServicesAbstract::MCP_WORKFLOWS => static function (ContainerInterface $container) {
+        return new McpWorkflows(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::MCP_GRAPH),
+            $container->get(ServicesAbstract::MCP_WORKFLOW_FACTORY),
+            $container->get(ServicesAbstract::MCP_WORKFLOW_CHOICES)
+        );
+    },
+    ServicesAbstract::MCP_POST_WORKFLOWS => static function (ContainerInterface $container) {
+        return new McpPostWorkflows(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::MCP_POST_WORKFLOW_FACTORY),
+            $container->get(ServicesAbstract::HOOKS)
+        );
+    },
+
+    ServicesAbstract::MCP_RUNTIME => static function (ContainerInterface $container) {
+        return new McpRuntime(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::ACTION_SCHEDULER_STORE),
+            $container->get(ServicesAbstract::ACTION_SCHEDULER_RUNNER),
+            $container->get(ServicesAbstract::LOGGER),
+            static function () {
+                return new \PublishPress\Future\Modules\Workflows\Models\WorkflowScheduledStepModel();
+            },
+            $container->get(ServicesAbstract::MCP_SCHEDULES)
+        );
+    },
+    ServicesAbstract::MCP_CONFIGURATION => static function (ContainerInterface $container) {
+        return new McpConfiguration(
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::MCP_SETTINGS),
+            $container->get(ServicesAbstract::MCP_POST_TYPES),
+            $container->get(ServicesAbstract::MCP_WORKFLOWS)
+        );
+    },
+    ServicesAbstract::MCP_FEATURES => static function (ContainerInterface $container) {
+        return new \PublishPress\Future\Modules\Mcp\Services\FeatureCatalogService($container->get(ServicesAbstract::MCP_WORDPRESS));
+    },
+    ServicesAbstract::MODULE_MCP => static function (ContainerInterface $container) {
+        return new ModuleMcp(
+            $container->get(ServicesAbstract::HOOKS),
+            $container->get(ServicesAbstract::MCP_WORDPRESS),
+            $container->get(ServicesAbstract::MCP_REGISTRY),
+            [
+                $container->get(ServicesAbstract::MCP_FEATURES),
+                $container->get(ServicesAbstract::MCP_SCHEDULES),
+                $container->get(ServicesAbstract::MCP_SETTINGS),
+                $container->get(ServicesAbstract::MCP_POST_TYPES),
+                $container->get(ServicesAbstract::MCP_WORKFLOWS),
+                $container->get(ServicesAbstract::MCP_POST_WORKFLOWS),
+                $container->get(ServicesAbstract::MCP_RUNTIME),
+                $container->get(ServicesAbstract::MCP_CONFIGURATION),
+            ]
+        );
+    },
+
 ];

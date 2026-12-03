@@ -4,6 +4,8 @@ namespace PublishPress\Future\Modules\Workflows;
 
 use PublishPress\Future\Core\HooksAbstract as CoreHooksAbstract;
 
+\defined('ABSPATH') || exit;
+
 abstract class HooksAbstract
 {
     public const FILTER_IS_PRO = 'publishpressfuture_is_pro';
@@ -59,6 +61,61 @@ abstract class HooksAbstract
     public const ACTION_TRIGGER_FIRED = 'publishpressfuture_workflow_trigger_fired_';
 
     /**
+     * Fired by PublishPress Cart after an order or subscription is created/saved.
+     */
+    public const ACTION_PPCART_AFTER_ORDER_CREATED = 'ppcart_after_order_created';
+
+    /**
+     * Fired by PublishPress Cart when a new order record is created.
+     */
+    public const ACTION_PPCART_ORDER_CREATED = 'ppcart_order_created';
+
+    /**
+     * Fired by PublishPress Cart when an existing order is updated.
+     */
+    public const ACTION_PPCART_ORDER_UPDATED = 'ppcart_order_updated';
+
+    /**
+     * Fired by PublishPress Cart when a subscription record is created.
+     */
+    public const ACTION_PPCART_SUBSCRIPTION_CREATED = 'ppcart_subscription_created';
+
+    /**
+     * Fired by PublishPress Cart when a subscription is updated.
+     */
+    public const ACTION_PPCART_SUBSCRIPTION_UPDATED = 'ppcart_subscription_updated';
+
+    /**
+     * Fired by PublishPress Cart when a checkout is completed.
+     */
+    public const ACTION_PPCART_CHECKOUT_COMPLETE = 'ppcart_checkout_complete';
+
+    /**
+     * Fired by PublishPress Cart after a plan coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_PLAN_COUPON = 'ppcart_order_after_apply_plan_coupon';
+
+    /**
+     * Fired by PublishPress Cart after a cart coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_CART_COUPON = 'ppcart_order_after_apply_cart_coupon';
+
+    /**
+     * Fired by WooCommerce when a product's CRUD props change (WC_Product::save()).
+     */
+    public const ACTION_WC_PRODUCT_UPDATED_PROPS = 'woocommerce_product_object_updated_props';
+
+    /**
+     * Fired by WooCommerce when an order's status changes.
+     */
+    public const ACTION_WC_ORDER_STATUS_CHANGED = 'woocommerce_order_status_changed';
+
+    /**
+     * Fired by WooCommerce when a coupon is applied to the cart.
+     */
+    public const ACTION_WC_APPLIED_COUPON = 'woocommerce_applied_coupon';
+
+    /**
      * @deprecated 4.3.2 Use ACTION_EXECUTE_STEP instead.
      */
     public const ACTION_EXECUTE_NODE = 'publishpressfuture_workflow_execute_node';
@@ -93,14 +150,14 @@ abstract class HooksAbstract
     /**
      * @deprecated 4.3.2 Use ACTION_UNSCHEDULE_RECURRING_STEP_ACTION instead.
      */
-    public const ACTION_UNSCHEDULE_RECURRING_NODE_ACTION =
-        'publishpressfuture_workflow_unschedule_recurring_node_action';
+    public const ACTION_UNSCHEDULE_RECURRING_NODE_ACTION
+        = 'publishpressfuture_workflow_unschedule_recurring_node_action';
 
     /**
      * @since 4.3.2
      */
-    public const ACTION_UNSCHEDULE_RECURRING_STEP_ACTION =
-        'publishpressfuture_workflow_unschedule_recurring_step_action';
+    public const ACTION_UNSCHEDULE_RECURRING_STEP_ACTION
+        = 'publishpressfuture_workflow_unschedule_recurring_step_action';
 
     public const ACTION_LEGACY_ACTION = 'publishpressfuture_legacy_action';
 
@@ -110,14 +167,14 @@ abstract class HooksAbstract
 
     public const ACTION_UPDATE_WORKFLOW_STATUS = 'publishpressfuture_update_workflow_status';
 
-    public const ACTION_MIGRATE_WORKFLOW_SCHEDULED_STEPS_SCHEMA =
-        'publishpressfuture_migrate_workflow_scheduled_steps_schema';
+    public const ACTION_MIGRATE_WORKFLOW_SCHEDULED_STEPS_SCHEMA
+        = 'publishpressfuture_migrate_workflow_scheduled_steps_schema';
 
-    public const ACTION_MIGRATE_V040500_ON_SCHEDULED_STEPS =
-        'publishpressfuture_migrate_post_id_on_scheduled_steps';
+    public const ACTION_MIGRATE_V040500_ON_SCHEDULED_STEPS
+        = 'publishpressfuture_migrate_post_id_on_scheduled_steps';
 
-    public const ACTION_MIGRATE_REPETITION_NUMBER_ON_SCHEDULED_STEPS =
-        'publishpressfuture_migrate_repetition_number_on_scheduled_steps';
+    public const ACTION_MIGRATE_REPETITION_NUMBER_ON_SCHEDULED_STEPS
+        = 'publishpressfuture_migrate_repetition_number_on_scheduled_steps';
 
     public const ACTION_CLEANUP_ORPHAN_WORKFLOW_ARGS = 'publishpressfuture_cleanup_orphan_workflow_args';
 
@@ -179,17 +236,17 @@ abstract class HooksAbstract
 
     public const FILTER_IGNORE_SAVE_POST_EVENT = 'publishpressfuture_ignore_save_post_event';
 
-    public const FILTER_ORPHAN_WORKFLOW_ARGS_CLEANUP_INTERVAL =
-        'publishpressfuture_orphan_workflow_args_cleanup_interval';
+    public const FILTER_ORPHAN_WORKFLOW_ARGS_CLEANUP_INTERVAL
+        = 'publishpressfuture_orphan_workflow_args_cleanup_interval';
 
-    public const FILTER_FINISHED_SCHEDULED_STEPS_CLEANUP_INTERVAL =
-        'publishpressfuture_finished_scheduled_steps_cleanup_interval';
+    public const FILTER_FINISHED_SCHEDULED_STEPS_CLEANUP_INTERVAL
+        = 'publishpressfuture_finished_scheduled_steps_cleanup_interval';
 
-    public const FILTER_CRON_SCHEDULE_RUNNER_TRANSIENT_TIMEOUT =
-        'publishpressfuture_cron_schedule_runner_transient_timeout';
+    public const FILTER_CRON_SCHEDULE_RUNNER_TRANSIENT_TIMEOUT
+        = 'publishpressfuture_cron_schedule_runner_transient_timeout';
 
-    public const FILTER_CLEANUP_SCHEDULED_TRANSIENT_TIMEOUT =
-        'publishpressfuture_cleanup_scheduled_transient_timeout';
+    public const FILTER_CLEANUP_SCHEDULED_TRANSIENT_TIMEOUT
+        = 'publishpressfuture_cleanup_scheduled_transient_timeout';
 
     public const FILTER_INTERVAL_IN_SECONDS = 'publishpressfuture_interval_in_seconds';
 

@@ -27,6 +27,28 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Unsti
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartAddOrderNote;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCreateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartGenerateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartRefundOrder;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartPauseResumeSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooSetProductSalePrice;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooSetProductStock;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooChangeOrderStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddOrderNote;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCreateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooGenerateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCreateProduct;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCreateOrder;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooChangeSubscriptionStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddMembership;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooRemoveMembership;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnAdminInit;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCustomAction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnTermsAdded;
@@ -45,8 +67,22 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPo
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnSchedule;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserRoleChange;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserCreate;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderRefunded;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCheckoutComplete;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCouponApplied;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooProductPriceChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooProductStockChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooOrderStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooCouponApplied;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooSubscriptionStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooMembershipStatusChanged;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+
+\defined('ABSPATH') || exit;
 
 class StepTypesModel implements StepTypesModelInterface
 {
@@ -85,7 +121,7 @@ class StepTypesModel implements StepTypesModelInterface
 
     private function getDefaultCategories()
     {
-        return [
+        $categories = [
             [
                 "name" => "post",
                 "label" => __("Post", "post-expirator"),
@@ -167,8 +203,34 @@ class StepTypesModel implements StepTypesModelInterface
                     "foreground" => self::DEFAULT_ICON_FOREGROUND,
                 ],
 
-            ]
+            ],
         ];
+
+        if (class_exists('PPCart_Order')) {
+            $categories[] = [
+                "name" => "publishpress-cart",
+                "label" => __("PublishPress Cart", "post-expirator"),
+                "icon" => [
+                    "src" => "cart",
+                    "background" => self::DEFAULT_ICON_BACKGROUND,
+                    "foreground" => self::DEFAULT_ICON_FOREGROUND,
+                ],
+            ];
+        }
+
+        if (class_exists('WooCommerce')) {
+            $categories[] = [
+                "name" => "woocommerce",
+                "label" => __("WooCommerce", "post-expirator"),
+                "icon" => [
+                    "src" => "cart",
+                    "background" => self::DEFAULT_ICON_BACKGROUND,
+                    "foreground" => self::DEFAULT_ICON_FOREGROUND,
+                ],
+            ];
+        }
+
+        return $categories;
     }
 
     public function convertInstancesToArray($instances, $type): array
@@ -233,6 +295,35 @@ class StepTypesModel implements StepTypesModelInterface
             OnCustomAction::getNodeTypeName() => new OnCustomAction(),
         ];
 
+        if (class_exists('PPCart_Order')) {
+            $nodesInstances[OnCartOrderCreated::getNodeTypeName()] = new OnCartOrderCreated();
+            $nodesInstances[OnCartOrderRefunded::getNodeTypeName()] = new OnCartOrderRefunded();
+            $nodesInstances[OnCartSubscriptionStatusChanged::getNodeTypeName()] =
+                new OnCartSubscriptionStatusChanged();
+            $nodesInstances[OnCartSubscriptionCreated::getNodeTypeName()] = new OnCartSubscriptionCreated();
+            $nodesInstances[OnCartCheckoutComplete::getNodeTypeName()] = new OnCartCheckoutComplete();
+            $nodesInstances[OnCartCouponApplied::getNodeTypeName()] = new OnCartCouponApplied();
+        }
+
+        if (class_exists('WooCommerce')) {
+            $nodesInstances[OnWooProductPriceChanged::getNodeTypeName()] = new OnWooProductPriceChanged();
+            $nodesInstances[OnWooProductStockChanged::getNodeTypeName()] = new OnWooProductStockChanged();
+            $nodesInstances[OnWooOrderStatusChanged::getNodeTypeName()] = new OnWooOrderStatusChanged();
+            $nodesInstances[OnWooCouponApplied::getNodeTypeName()] = new OnWooCouponApplied();
+
+            // Subscription trigger (Pro) — only when WooCommerce Subscriptions is active.
+            if (class_exists('WC_Subscriptions')) {
+                $nodesInstances[OnWooSubscriptionStatusChanged::getNodeTypeName()] =
+                    new OnWooSubscriptionStatusChanged();
+            }
+
+            // Membership trigger (Pro) — only when WooCommerce Memberships is active.
+            if (function_exists('wc_memberships')) {
+                $nodesInstances[OnWooMembershipStatusChanged::getNodeTypeName()] =
+                    new OnWooMembershipStatusChanged();
+            }
+        }
+
         if ($this->settingsFacade->getExperimentalFeaturesStatus()) {
             $nodesInstances[OnInit::getNodeTypeName()] = new OnInit();
             $nodesInstances[OnAdminInit::getNodeTypeName()] = new OnAdminInit();
@@ -260,6 +351,45 @@ class StepTypesModel implements StepTypesModelInterface
             SendInSiteNotification::getNodeTypeName() => new SendInSiteNotification(),
             DuplicatePost::getNodeTypeName() => new DuplicatePost(),
         ];
+
+        if (class_exists('PPCart_Order')) {
+            $nodesInstances[PpCartAddOrderNote::getNodeTypeName()] = new PpCartAddOrderNote();
+            $nodesInstances[PpCartChangeOrderStatus::getNodeTypeName()] = new PpCartChangeOrderStatus();
+            $nodesInstances[PpCartCancelSubscription::getNodeTypeName()] = new PpCartCancelSubscription();
+            $nodesInstances[PpCartDuplicateProduct::getNodeTypeName()] = new PpCartDuplicateProduct();
+            $nodesInstances[PpCartRefundOrder::getNodeTypeName()] = new PpCartRefundOrder();
+            $nodesInstances[PpCartPauseResumeSubscription::getNodeTypeName()] = new PpCartPauseResumeSubscription();
+        }
+
+        if (class_exists('PPCart_Pro_Global_Coupons')) {
+            $nodesInstances[PpCartCreateCoupon::getNodeTypeName()] = new PpCartCreateCoupon();
+            $nodesInstances[PpCartGenerateCoupon::getNodeTypeName()] = new PpCartGenerateCoupon();
+            $nodesInstances[PpCartExpireCoupon::getNodeTypeName()] = new PpCartExpireCoupon();
+        }
+
+        if (class_exists('WooCommerce')) {
+            $nodesInstances[WooExpireCoupon::getNodeTypeName()] = new WooExpireCoupon();
+            $nodesInstances[WooSetProductSalePrice::getNodeTypeName()] = new WooSetProductSalePrice();
+            $nodesInstances[WooSetProductStock::getNodeTypeName()] = new WooSetProductStock();
+            $nodesInstances[WooChangeOrderStatus::getNodeTypeName()] = new WooChangeOrderStatus();
+            $nodesInstances[WooAddOrderNote::getNodeTypeName()] = new WooAddOrderNote();
+            $nodesInstances[WooCreateCoupon::getNodeTypeName()] = new WooCreateCoupon();
+            $nodesInstances[WooGenerateCoupon::getNodeTypeName()] = new WooGenerateCoupon();
+            $nodesInstances[WooCreateProduct::getNodeTypeName()] = new WooCreateProduct();
+            $nodesInstances[WooCreateOrder::getNodeTypeName()] = new WooCreateOrder();
+
+            // Subscriptions actions (Pro) — only when WooCommerce Subscriptions is active.
+            if (class_exists('WC_Subscriptions')) {
+                $nodesInstances[WooCancelSubscription::getNodeTypeName()] = new WooCancelSubscription();
+                $nodesInstances[WooChangeSubscriptionStatus::getNodeTypeName()] = new WooChangeSubscriptionStatus();
+            }
+
+            // Memberships actions (Pro) — only when WooCommerce Memberships is active.
+            if (function_exists('wc_memberships')) {
+                $nodesInstances[WooAddMembership::getNodeTypeName()] = new WooAddMembership();
+                $nodesInstances[WooRemoveMembership::getNodeTypeName()] = new WooRemoveMembership();
+            }
+        }
 
         return $nodesInstances;
     }

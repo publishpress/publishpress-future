@@ -1,4 +1,5 @@
 import { useState, useCallback } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { ColumnItem } from "./column-item";
 import { processItemWithTypeHandler } from "./type-handlers";
 
@@ -6,49 +7,69 @@ const RenderColumns = ({
     currentItemPath,
     currentItems,
     onClick,
-    setCurrentDescription,
     onDoubleClick,
+    onVariableHover,
+    onVariableHoverEnd,
     path = [],
-    setCurrentVariableId,
-    columnIndex
+    columnIndex,
+    renderLeafHint,
+    columnLabel = '',
 }) => {
     if (!currentItems) return null;
 
     const currentColumnIndex = path.length;
     const selectedItemIndex = currentItemPath[currentColumnIndex];
     let currentItem = processItemWithTypeHandler(currentItems[selectedItemIndex]);
+    const hasChildren = currentItem?.children && currentItem.children.length > 0;
+    const isFormItem = currentItem?.type === 'meta-key-input';
+    const processedItems = currentItems.map((item) => processItemWithTypeHandler(item));
+    const columnHasFormItems = processedItems.some((item) => item?.type === 'meta-key-input');
 
     return (
         <>
-            <div className="column" key={`column-${path.join('-')}`}>
-                {currentItems.map((item, index) => {
-                    item = processItemWithTypeHandler(item);
+            <div
+                className="column"
+                key={`column-${path.join('-')}`}
+                role={columnHasFormItems ? 'group' : 'listbox'}
+                aria-label={columnLabel || __('Variables', 'post-expirator')}
+                aria-orientation={columnHasFormItems ? undefined : 'vertical'}
+            >
+                {processedItems.map((item, index) => {
 
                     return <ColumnItem
                         key={`column-item-${path.join('-')}-${index}`}
                         item={item}
                         currentItemPath={currentItemPath}
                         onClick={onClick}
-                        setCurrentDescription={setCurrentDescription}
-                        setCurrentVariableId={setCurrentVariableId}
                         onDoubleClick={onDoubleClick}
+                        onVariableHover={onVariableHover}
+                        onVariableHoverEnd={onVariableHoverEnd}
                         path={[...path, index]}
                         index={index}
                         columnIndex={currentColumnIndex}
+                        itemsCount={currentItems.length}
                     />;
                 })}
             </div>
 
-            {selectedItemIndex !== undefined && currentItem?.children && (
+            {selectedItemIndex !== undefined && hasChildren && (
                 <RenderColumns
                     currentItemPath={currentItemPath}
                     currentItems={currentItem.children}
                     path={[...path, selectedItemIndex]}
                     onClick={onClick}
-                    setCurrentDescription={setCurrentDescription}
-                    setCurrentVariableId={setCurrentVariableId}
-                onDoubleClick={onDoubleClick}
+                    onDoubleClick={onDoubleClick}
+                    onVariableHover={onVariableHover}
+                    onVariableHoverEnd={onVariableHoverEnd}
+                    renderLeafHint={renderLeafHint}
+                    columnLabel={currentItem?.label}
                 />
+            )}
+
+            {selectedItemIndex !== undefined && currentItem && !hasChildren && !isFormItem && renderLeafHint && (
+                <div className="column column-leaf-hint">
+                    {renderLeafHint(currentItem)}
+                </div>
             )}
         </>
     );
@@ -56,9 +77,10 @@ const RenderColumns = ({
 
 export const ColumnsContainer = ({
     items,
-    setCurrentDescription,
     onDoubleClick,
-    setCurrentVariableId
+    onVariableHover,
+    onVariableHoverEnd,
+    renderLeafHint
 }) => {
     const [currentItemPath, setCurrentItemPath] = useState([]);
 
@@ -84,8 +106,9 @@ export const ColumnsContainer = ({
                 currentItemPath={currentItemPath}
                 onClick={onClick}
                 onDoubleClick={onDoubleClick}
-                setCurrentDescription={setCurrentDescription}
-                setCurrentVariableId={setCurrentVariableId}
+                onVariableHover={onVariableHover}
+                onVariableHoverEnd={onVariableHoverEnd}
+                renderLeafHint={renderLeafHint}
             />
         </div>
     );

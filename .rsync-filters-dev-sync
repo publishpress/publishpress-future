@@ -1,7 +1,13 @@
-- /dev-workspace-cache
-- /.distignore
+- .php-cs-fixer.dist.php
+- .php-cs-fixer.php
+- .phpcs-plugin-review.xml
+- /.agents
 - /.babelrc
+- /.codex
 - /.cursor
+- /.ddev
+- /.deploy-state.json
+- /.distignore
 - /.env
 - /.env.example
 - /.git
@@ -17,6 +23,7 @@
 - /.rsync-filters-post-build
 - /.rsync-filters-pre-build
 - /.vscode
+- /.web
 - /.wordpress-org
 - /assets/adobe-animate
 - /codeception.yml
@@ -29,13 +36,17 @@
 - /node_modules
 - /package-lock.json
 - /package.json
+- /patches
+- /phpmd.ruleset.xml
 - /phpstan.neon
+- /playwright-report
+- /playwright.config.js
+- /playwright.config.ts
 - /psalm.xml
 - /README.md
+- /test-results
 - /tests
 - /vendor
 - /version.txt
 - /webpack.config.js
 - /yarn.lock
-
-- /.deploy-state.json

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e1b760ebf8ba35047c56b225b25728d8",
+    "content-hash": "0cfaee512cff6022505f181332b4fb91",
     "packages": [
         {
             "name": "jwadhams/json-logic-php",
@@ -47,20 +47,21 @@
                 "issues": "https://github.com/jwadhams/json-logic-php/issues",
                 "source": "https://github.com/jwadhams/json-logic-php/tree/1.5.1"
             },
-            "time": "2024-07-09T15:20:54+00:00"
+            "time": "2024-07-09T15:20:54+00:00",
+            "published-time": "2024-07-09T15:24:08+00:00"
         },
         {
             "name": "publishpress/bundled-translations",
-            "version": "v1.0.3",
+            "version": "v1.0.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/publishpress/library-bundled-translations.git",
-                "reference": "95b06baed793a3a4ec44c5d932b68785302a0559"
+                "reference": "29e91e3dddcdf63fa635d3e6fa43b0a43b0ddeb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/publishpress/library-bundled-translations/zipball/95b06baed793a3a4ec44c5d932b68785302a0559",
-                "reference": "95b06baed793a3a4ec44c5d932b68785302a0559",
+                "url": "https://api.github.com/repos/publishpress/library-bundled-translations/zipball/29e91e3dddcdf63fa635d3e6fa43b0a43b0ddeb6",
+                "reference": "29e91e3dddcdf63fa635d3e6fa43b0a43b0ddeb6",
                 "shasum": ""
             },
             "require": {
@@ -74,7 +75,7 @@
             "extra": {
                 "generator": {
                     "src-dir": "core",
-                    "version": "1.0.3",
+                    "version": "1.0.6",
                     "lib-class-test": "class_exists('PublishPress\\BundledTranslations\\BundledTranslations')",
                     "action-register-priority": "-200",
                     "action-initialize-priority": "-190"
@@ -104,9 +105,10 @@
             ],
             "support": {
                 "issues": "https://github.com/publishpress/library-bundled-translations/issues",
-                "source": "https://github.com/publishpress/library-bundled-translations/tree/v1.0.3"
+                "source": "https://github.com/publishpress/library-bundled-translations/tree/v1.0.6"
             },
-            "time": "2026-05-13T14:34:02+00:00"
+            "time": "2026-10-23T14:11:03+00:00",
+            "published-time": "2026-10-23T14:11:24+00:00"
         },
         {
             "name": "publishpress/instance-protection",
@@ -148,38 +150,31 @@
                 "issues": "https://github.com/publishpress/library-instance-protection/issues",
                 "source": "https://github.com/publishpress/library-instance-protection/tree/2.1.0"
             },
-            "time": "2025-12-09T00:25:13+00:00"
+            "time": "2025-12-09T00:25:13+00:00",
+            "published-time": "2025-12-09T00:28:56+00:00"
         },
         {
             "name": "publishpress/pimple-pimple",
-            "version": "3.5.0.10",
+            "version": "3.5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/publishpress/library-pimple-pimple.git",
-                "reference": "f2784f4b1ccaf195b373a46a74cf3742e7c9f826"
+                "reference": "c5246f8b0b1aaa59088b058d7bee1434ad6dd25c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/publishpress/library-pimple-pimple/zipball/f2784f4b1ccaf195b373a46a74cf3742e7c9f826",
-                "reference": "f2784f4b1ccaf195b373a46a74cf3742e7c9f826",
+                "url": "https://api.github.com/repos/publishpress/library-pimple-pimple/zipball/c5246f8b0b1aaa59088b058d7bee1434ad6dd25c",
+                "reference": "c5246f8b0b1aaa59088b058d7bee1434ad6dd25c",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7.2.5",
+                "php": ">=7.4.0",
                 "publishpress/psr-container": "^2.0.1.10"
             },
             "require-dev": {
-                "brianhenryie/strauss": "^0.14.0",
-                "codeception/module-asserts": "^1.0",
-                "codeception/module-cli": "^1.0",
-                "codeception/module-db": "^1.0",
-                "codeception/module-filesystem": "^1.0",
-                "codeception/module-phpbrowser": "^1.0",
-                "codeception/module-webdriver": "^1.0",
-                "codeception/util-universalframework": "^1.0",
-                "lucatume/wp-browser": "^3.1",
+                "brianhenryie/strauss": "0.29.2",
                 "pimple/pimple": "3.5.0",
-                "publishpress/codeception-extension-extended-copier": "^1.0",
+                "publishpress/dev-workspace": "^1.8",
                 "publishpress/version-loader-generator": "^1.0"
             },
             "type": "library",
@@ -189,32 +184,26 @@
                         "pimple/pimple",
                         "psr/container"
                     ],
-                    "include_author": "true",
-                    "classmap_output": "true",
+                    "include_author": true,
+                    "classmap_output": true,
                     "classmap_prefix": "PublishPress_",
                     "constant_prefix": "PUBLISHPRESS_",
                     "namespace_prefix": "PublishPress\\",
                     "target_directory": "lib",
-                    "exclude_from_copy": {
-                        "packages": [],
-                        "namespaces": [],
-                        "file_patterns": []
-                    },
-                    "override_autoload": [],
                     "delete_vendor_files": true,
-                    "exclude_from_prefix": {
-                        "packages": [],
-                        "namespaces": [],
-                        "file_patterns": []
-                    },
-                    "delete_vendor_packages": true,
-                    "namespace_replacement_patterns": []
+                    "delete_vendor_packages": true
                 },
                 "generator": {
-                    "lib-class-test": "class_exists('PublishPress\\Pimple\\Container')",
+                    "lib-class-test": "class_exists('PublishPress\\Pimple\\Container', false)",
                     "action-register-priority": "-200",
                     "action-initialize-priority": "-185"
-                }
+                },
+                "plugin-name": "library-pimple-pimple",
+                "plugin-slug": "library-pimple-pimple",
+                "plugin-folder": "library-pimple-pimple",
+                "plugin-github-repo": "publishpress/library-pimple-pimple",
+                "plugin-lang-domain": "pimple-pimple",
+                "plugin-composer-package": "publishpress/pimple-pimple"
             },
             "autoload": {
                 "files": [
@@ -244,9 +233,10 @@
             ],
             "support": {
                 "issues": "https://github.com/publishpress/library-pimple-pimple/issues",
-                "source": "https://github.com/publishpress/library-pimple-pimple/tree/3.5.0.10"
+                "source": "https://github.com/publishpress/library-pimple-pimple/tree/3.5.0.11"
             },
-            "time": "2023-05-30T18:41:10+00:00"
+            "time": "2026-09-11T18:31:32+00:00",
+            "published-time": "2026-09-11T18:33:28+00:00"
         },
         {
             "name": "publishpress/psr-container",
@@ -345,7 +335,8 @@
                 "issues": "https://github.com/publishpress/library-psr-container/issues",
                 "source": "https://github.com/publishpress/library-psr-container/tree/2.0.2.1"
             },
-            "time": "2025-12-09T15:18:16+00:00"
+            "time": "2025-12-09T15:18:16+00:00",
+            "published-time": "2025-12-09T15:19:09+00:00"
         },
         {
             "name": "publishpress/wordpress-banners",
@@ -386,20 +377,21 @@
                 "issues": "https://github.com/publishpress/library-wordpress-banners/issues",
                 "source": "https://github.com/publishpress/library-wordpress-banners/tree/v1.3.1"
             },
-            "time": "2022-08-15T18:07:23+00:00"
+            "time": "2022-08-15T18:07:23+00:00",
+            "published-time": "2022-08-15T18:08:58+00:00"
         },
         {
             "name": "publishpress/wordpress-reviews",
-            "version": "1.2.1",
+            "version": "1.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/publishpress/library-wordpress-reviews.git",
-                "reference": "f6cff7c2a773c03bbe074a2e8d4180b04e8b8f0d"
+                "reference": "0a8cd140cdc17088c1910f8db6a6ba8ccc17482d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/publishpress/library-wordpress-reviews/zipball/f6cff7c2a773c03bbe074a2e8d4180b04e8b8f0d",
-                "reference": "f6cff7c2a773c03bbe074a2e8d4180b04e8b8f0d",
+                "url": "https://api.github.com/repos/publishpress/library-wordpress-reviews/zipball/0a8cd140cdc17088c1910f8db6a6ba8ccc17482d",
+                "reference": "0a8cd140cdc17088c1910f8db6a6ba8ccc17482d",
                 "shasum": ""
             },
             "require": {
@@ -448,9 +440,10 @@
             ],
             "support": {
                 "issues": "https://github.com/publishpress/library-wordpress-reviews/issues",
-                "source": "https://github.com/publishpress/library-wordpress-reviews/tree/1.2.1"
+                "source": "https://github.com/publishpress/library-wordpress-reviews/tree/1.2.2"
             },
-            "time": "2026-05-13T15:21:26+00:00"
+            "time": "2026-09-11T02:52:42+00:00",
+            "published-time": "2026-09-11T02:54:21+00:00"
         },
         {
             "name": "publishpress/wordpress-version-notices",
@@ -525,20 +518,21 @@
                 "issues": "https://github.com/publishpress/library-wordpress-version-notices/issues",
                 "source": "https://github.com/publishpress/library-wordpress-version-notices/tree/2.2.1"
             },
-            "time": "2026-05-13T15:05:11+00:00"
+            "time": "2026-05-13T15:05:11+00:00",
+            "published-time": "2026-05-13T15:06:15+00:00"
         },
         {
             "name": "woocommerce/action-scheduler",
-            "version": "3.9.3",
+            "version": "4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woocommerce/action-scheduler.git",
-                "reference": "c58cdbab17651303d406cd3b22cf9d75c71c986c"
+                "reference": "40a3df93a251590c58717b91b1049a13410e2ac4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woocommerce/action-scheduler/zipball/c58cdbab17651303d406cd3b22cf9d75c71c986c",
-                "reference": "c58cdbab17651303d406cd3b22cf9d75c71c986c",
+                "url": "https://api.github.com/repos/woocommerce/action-scheduler/zipball/40a3df93a251590c58717b91b1049a13410e2ac4",
+                "reference": "40a3df93a251590c58717b91b1049a13410e2ac4",
                 "shasum": ""
             },
             "require": {
@@ -546,16 +540,20 @@
             },
             "require-dev": {
                 "phpunit/phpunit": "^8.5",
-                "woocommerce/woocommerce-sniffs": "0.1.0",
+                "sirbrillig/phpcs-changed": "^2.11",
+                "woocommerce/woocommerce-sniffs": "^1.0.1",
                 "wp-cli/wp-cli": "~2.5.0",
                 "yoast/phpunit-polyfills": "^2.0"
             },
             "type": "wordpress-plugin",
             "extra": {
                 "scripts-description": {
+                    "lint": "Run phpcs against PHP files with unstaged changes",
                     "test": "Run unit tests",
                     "phpcs": "Analyze code against the WordPress coding standards with PHP_CodeSniffer",
-                    "phpcbf": "Fix coding standards warnings/errors automatically with PHP Code Beautifier"
+                    "phpcbf": "Fix coding standards warnings/errors automatically with PHP Code Beautifier",
+                    "lint-branch": "Run phpcs against PHP files changed on the current branch compared to its base branch",
+                    "lint-staged": "Run phpcs against PHP files with staged changes"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -566,9 +564,10 @@
             "homepage": "https://actionscheduler.org/",
             "support": {
                 "issues": "https://github.com/woocommerce/action-scheduler/issues",
-                "source": "https://github.com/woocommerce/action-scheduler/tree/3.9.3"
+                "source": "https://github.com/woocommerce/action-scheduler/tree/4.1.0"
             },
-            "time": "2025-07-15T09:32:30+00:00"
+            "time": "2026-08-05T21:19:48+00:00",
+            "published-time": "2026-08-05T21:41:41+00:00"
         }
     ],
     "packages-dev": [],
@@ -582,5 +581,5 @@
         "ext-json": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
