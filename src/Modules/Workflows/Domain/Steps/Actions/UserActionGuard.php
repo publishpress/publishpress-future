@@ -58,7 +58,7 @@ class UserActionGuard
      *
      * @since 4.12.0
      */
-    public function allowsRoleAssignment(string $role, string $nodeSlug): bool
+    public function allowsRoleAssignment(string $role, string $nodeSlug, int $userId): bool
     {
         $authorId = $this->workflowAuthorId();
 
@@ -84,6 +84,16 @@ class UserActionGuard
             $this->log(
                 'Role %1$s is outside the workflow author editable roles, skipping | Slug: %2$s',
                 $role,
+                $nodeSlug
+            );
+
+            return false;
+        }
+
+        if (! user_can($authorId, 'promote_user', $userId)) {
+            $this->log(
+                'Workflow author cannot promote user %1$s, skipping | Slug: %2$s',
+                $userId,
                 $nodeSlug
             );
 
@@ -143,6 +153,16 @@ class UserActionGuard
             return false;
         }
 
+        if (! user_can($authorId, 'edit_user', $userId)) {
+            $this->log(
+                'Workflow author cannot edit user %1$s, skipping user meta change | Slug: %2$s',
+                $userId,
+                $nodeSlug
+            );
+
+            return false;
+        }
+
         return true;
     }
 
@@ -169,6 +189,16 @@ class UserActionGuard
 
         if (! get_userdata($userId) instanceof WP_User) {
             $this->log('User %1$s not found, skipping profile update | Slug: %2$s', $userId, $nodeSlug);
+
+            return false;
+        }
+
+        if (! user_can($authorId, 'edit_user', $userId)) {
+            $this->log(
+                'Workflow author cannot edit user %1$s, skipping profile update | Slug: %2$s',
+                $userId,
+                $nodeSlug
+            );
 
             return false;
         }
@@ -233,6 +263,8 @@ class UserActionGuard
      */
     public function isProtectedUserMetaKey(string $metaKey): bool
     {
+        $metaKey = strtolower($metaKey);
+
         if ($metaKey === 'session_tokens') {
             return true;
         }

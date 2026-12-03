@@ -12,8 +12,10 @@ use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\HooksAbstract as WorkflowsHooksAbstract;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnLegacyActionTrigger;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostWorkflowEnable;
+use WP_Error;
 use WP_Post;
 use WP_Query;
 
@@ -197,6 +199,16 @@ class WorkflowModel implements WorkflowModelInterface
     public function publish()
     {
         if (empty($this->post)) {
+            return;
+        }
+
+        $nodes = $this->getFlow()['nodes'] ?? [];
+        $userActionError = (new UserActionGuard())->publishedWorkflowError(
+            is_array($nodes) ? $nodes : [],
+            get_current_user_id()
+        );
+
+        if ($userActionError instanceof WP_Error) {
             return;
         }
 

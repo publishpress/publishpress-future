@@ -66,7 +66,7 @@ class ChangeUserRoleRunner implements StepRunnerInterface
                     return;
                 }
 
-                if (! $this->userActionGuard->allowsRoleAssignment($role, $nodeSlug)) {
+                if (! $this->userActionGuard->allowsRoleAssignment($role, $nodeSlug, $userId)) {
                     return;
                 }
 

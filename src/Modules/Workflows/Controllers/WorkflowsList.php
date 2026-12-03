@@ -9,6 +9,7 @@ use PublishPress\Future\Core\Plugin;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowModel;
 use PublishPress\Future\Modules\Workflows\Models\ScheduledActionsModel;
 use PublishPress\Future\Modules\Workflows\CapabilitiesAbstract as WorkflowCapabilities;
@@ -343,6 +344,16 @@ class WorkflowsList implements InitializableInterface
             $workflowModel->load($workflowId);
 
             if ('publish' === $newStatus) {
+                $flow = $workflowModel->getFlow();
+                $nodes = is_array($flow['nodes'] ?? null) ? $flow['nodes'] : [];
+                $userActionError = (new UserActionGuard())->publishedWorkflowError($nodes, get_current_user_id());
+
+                if ($userActionError instanceof \WP_Error) {
+                    $this->denyWorkflowStatusChange('user_action_forbidden');
+
+                    return;
+                }
+
                 $workflowModel->publish();
             } else {
                 $workflowModel->unpublish();
@@ -375,6 +386,26 @@ class WorkflowsList implements InitializableInterface
             );
             exit;
         }
+    }
+
+    /**
+     * Redirect back to the workflow list with an error notice.
+     *
+     * @since 4.12.0
+     */
+    protected function denyWorkflowStatusChange(string $notice): void
+    {
+        wp_safe_redirect(
+            add_query_arg(
+                [
+                    'post_type' => Module::POST_TYPE_WORKFLOW,
+                    'pp_workflow_notice' => $notice,
+                    'pp_workflow_notice_type' => 'error',
+                ],
+                admin_url('edit.php')
+            )
+        );
+        exit;
     }
 
     public function renderWorkflowAction($actions, $post)
@@ -713,6 +744,7 @@ class WorkflowsList implements InitializableInterface
                 'scheduled_action_cancelling_empty' =>  __('This workflow doesn\'t have any scheduled action.', 'post-expirator'),
                 // Worklow status change
                 'status_change_error'   =>  __('Error updating workflow status.', 'post-expirator'),
+                'user_action_forbidden' => __('You cannot publish a workflow that changes users.', 'post-expirator'),
             ],
             'success' => [
                 // Copy workflow success

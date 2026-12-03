@@ -23,7 +23,14 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\ChangeUse
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\RemoveUserRoleRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdateUserMetaRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdateUserProfileRunner;
+use PublishPress\Future\Framework\WordPress\Facade\McpFacade;
+use PublishPress\Future\Modules\Mcp\Services\WorkflowChoices;
+use PublishPress\Future\Modules\Mcp\Services\WorkflowGraph;
+use PublishPress\Future\Modules\Mcp\Services\WorkflowsService;
+use PublishPress\Future\Modules\Settings\SettingsFacade;
+use PublishPress\Future\Modules\Workflows\Controllers\WorkflowsList;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
+use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Processors\User;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
@@ -234,6 +241,10 @@ class UserActionsTest extends WPTestCase
             'metaKey' => 'session_tokens',
             'metaValue' => 'replaced',
         ], $this->step());
+        $runner->setupCallback($targetId, [
+            'metaKey' => 'WP_Capabilities',
+            'metaValue' => 'hacked',
+        ], $this->step());
         $runner->setupCallback(987654321, [
             'metaKey' => 'nickname',
             'metaValue' => 'orphan',
@@ -307,6 +318,135 @@ class UserActionsTest extends WPTestCase
         $this->assertInstanceOf(\WP_Error::class, $result);
         $this->assertSame(403, $result->get_error_data()['status']);
         $this->assertSame('draft', get_post_status($workflowId));
+    }
+
+    public function testRoleRunnerSkipsWhenTheAuthorCannotPromoteThatUser(): void
+    {
+        $authorId = self::factory()->user->create(['role' => 'administrator']);
+        $targetId = self::factory()->user->create(['role' => 'subscriber']);
+        $filter = static function ($caps, $cap, $userId, $args) use ($authorId, $targetId) {
+            if ($cap === 'promote_user' && (int) $userId === $authorId && (int) ($args[0] ?? 0) === $targetId) {
+                return ['do_not_allow'];
+            }
+
+            return $caps;
+        };
+        add_filter('map_meta_cap', $filter, 10, 4);
+
+        try {
+            $this->runRoleChange($authorId, $targetId, 'editor');
+        } finally {
+            remove_filter('map_meta_cap', $filter, 10);
+        }
+
+        $user = get_userdata($targetId);
+        $this->assertInstanceOf(WP_User::class, $user);
+        $this->assertSame(['subscriber'], array_values($user->roles));
+    }
+
+    public function testPublishGuardFailsWhenTheSavingUserCannotEditUsers(): void
+    {
+        $userId = $this->workflowPublisher();
+        $workflowId = $this->workflowPost($userId);
+        wp_set_current_user($userId);
+
+        $hooks = $this->createMock(HookableInterface::class);
+        $api = new RestApiV1($hooks, new WorkflowSanitizationUtil());
+        $request = new WP_REST_Request('PUT');
+        $request->set_param('id', $workflowId);
+        $request->set_param('status', 'publish');
+        $request->set_param('flow', $this->userActionFlow('action/core.user-meta-update'));
+
+        $result = $api->updateWorkflow($request);
+
+        $this->assertInstanceOf(\WP_Error::class, $result);
+        $this->assertSame(403, $result->get_error_data()['status']);
+        $this->assertSame('draft', get_post_status($workflowId));
+    }
+
+    public function testMcpSaveFailsWhenTheSavingUserCannotPromoteUsers(): void
+    {
+        wp_set_current_user($this->workflowPublisher());
+        $type = (object) ['cap' => (object) ['create_posts' => 'edit_publishpress_workflows']];
+        $wordpress = $this->createMock(McpFacade::class);
+        $wordpress->method('postType')->willReturn($type);
+        $wordpress->method('can')->willReturn(true);
+        $graph = $this->createMock(WorkflowGraph::class);
+        $graph->method('prepare')->willReturnArgument(0);
+        $service = new WorkflowsService(
+            $wordpress,
+            $graph,
+            static function (): void {
+            },
+            $this->createMock(WorkflowChoices::class)
+        );
+
+        $result = $service->save([
+            'title' => 'Role change',
+            'status' => 'publish',
+            'flow' => $this->userActionFlow('action/core.user-change-role'),
+        ]);
+
+        $this->assertInstanceOf(\WP_Error::class, $result);
+        $this->assertSame(403, $result->get_error_data()['status']);
+    }
+
+    public function testListPublishRefusesARoleStep(): void
+    {
+        $userId = $this->workflowPublisher();
+        $workflowId = $this->workflowPost($userId);
+        wp_update_post([
+            'ID' => $workflowId,
+            'post_content' => (string) wp_json_encode($this->userActionFlow('action/core.user-change-role')),
+        ]);
+        wp_set_current_user($userId);
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_POST['workflow_id'] = $workflowId;
+        $_POST['new_status'] = 'publish';
+        $_POST['workflow_nonce'] = wp_create_nonce('workflow_status_change');
+
+        $list = new WorkflowsListStatusSpy(
+            $this->createMock(HookableInterface::class),
+            $this->createMock(StepTypesModelInterface::class),
+            $this->logger(),
+            $this->createMock(SettingsFacade::class)
+        );
+        $list->updateWorkflowStatus();
+
+        unset($_POST['workflow_id'], $_POST['new_status'], $_POST['workflow_nonce']);
+        $this->assertSame('user_action_forbidden', $list->notice);
+        $this->assertSame('draft', get_post_status($workflowId));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function userActionFlow(string $nodeName): array
+    {
+        return [
+            'nodes' => [
+                [
+                    'id' => 'node-1',
+                    'type' => 'generic',
+                    'data' => [
+                        'name' => $nodeName,
+                    ],
+                ],
+            ],
+            'edges' => [],
+        ];
+    }
+
+    private function workflowPublisher(): int
+    {
+        remove_role('ppf_workflow_publisher');
+        add_role('ppf_workflow_publisher', 'PPF Workflow Publisher', [
+            'read' => true,
+            'edit_publishpress_workflows' => true,
+            'publish_publishpress_workflows' => true,
+        ]);
+
+        return (int) self::factory()->user->create(['role' => 'ppf_workflow_publisher']);
     }
 
     /**
@@ -429,5 +569,15 @@ class UserActionsTest extends WPTestCase
         $logger->method('debugWithArgs');
 
         return $logger;
+    }
+}
+
+class WorkflowsListStatusSpy extends WorkflowsList
+{
+    public string $notice = '';
+
+    protected function denyWorkflowStatusChange(string $notice): void
+    {
+        $this->notice = $notice;
     }
 }
