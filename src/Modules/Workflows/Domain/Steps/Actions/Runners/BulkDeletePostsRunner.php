@@ -52,13 +52,7 @@ class BulkDeletePostsRunner implements StepRunnerInterface
 
     public function setup(array $step): void
     {
-        $this->hooks->addFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
-
-        try {
-            $this->stepProcessor->setup($step, [$this, 'setupCallback']);
-        } finally {
-            $this->hooks->removeFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
-        }
+        $this->stepProcessor->setup($step, [$this, 'setupCallback']);
     }
 
     public function setupCallback(int $postId, array $nodeSettings, array $step)
@@ -66,33 +60,49 @@ class BulkDeletePostsRunner implements StepRunnerInterface
         $this->stepProcessor->executeSafelyWithErrorHandling(
             $step,
             function ($step, $postId, $nodeSettings) {
-                $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
+                $this->hooks->addFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
 
-                $mode = $nodeSettings['mode'] ?? 'trash';
-                if (is_array($mode)) {
-                    $mode = $mode['value'] ?? 'trash';
-                }
-
-                $postModel = call_user_func($this->expirablePostModelFactory, $postId);
-
-                if ($mode === 'delete') {
-                    $postModel->delete(true);
-                    $this->logger->debugWithArgs(
-                        'Post permanently deleted | Post ID: %1$s | Slug: %2$s',
-                        $postId,
-                        $nodeSlug
-                    );
-                } else {
-                    $postModel->trash();
-                    $this->logger->debugWithArgs(
-                        'Post moved to trash | Post ID: %1$s | Slug: %2$s',
-                        $postId,
-                        $nodeSlug
-                    );
+                try {
+                    $this->deletePost($postId, $nodeSettings, $step);
+                } finally {
+                    $this->hooks->removeFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
                 }
             },
             $postId,
             $nodeSettings
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $nodeSettings
+     * @param array<string, mixed> $step
+     */
+    private function deletePost(int $postId, array $nodeSettings, array $step): void
+    {
+        $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
+
+        $mode = $nodeSettings['mode'] ?? 'trash';
+        if (is_array($mode)) {
+            $mode = $mode['value'] ?? 'trash';
+        }
+
+        $postModel = call_user_func($this->expirablePostModelFactory, $postId);
+
+        if ($mode === 'delete') {
+            $postModel->delete(true);
+            $this->logger->debugWithArgs(
+                'Post permanently deleted | Post ID: %1$s | Slug: %2$s',
+                $postId,
+                $nodeSlug
+            );
+            return;
+        }
+
+        $postModel->trash();
+        $this->logger->debugWithArgs(
+            'Post moved to trash | Post ID: %1$s | Slug: %2$s',
+            $postId,
+            $nodeSlug
         );
     }
 }
