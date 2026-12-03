@@ -8,24 +8,20 @@ use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use WP_Query;
 
+\defined('ABSPATH') || exit;
+
 /**
- * Step processor for self-contained bulk post actions. Unlike the Post processor
- * (which resolves a single "post" variable coming from an upstream step), this
- * processor reads the node's own `postQuery` field, resolves it into the full set
- * of matching post IDs, and invokes the runner callback once per post.
+ * Step processor for self-contained bulk post actions.
  *
- * The `postQuery` value shape ({postSource, postType, postId, postStatus}) is the
- * same one used by the QueryPosts node and the post triggers.
+ * Reads the node postQuery field, resolves matching post IDs, and invokes the
+ * runner callback once per post. Downstream steps still run when the query
+ * matches nothing.
+ *
+ * @since 4.12.0
  */
 class PostQuery implements StepProcessorInterface
 {
     public const LOG_PREFIX = '[WorkflowStepsProcessorsPostQuery:%d]: ';
-
-    /**
-     * Hard safety ceiling on the number of posts a single bulk action will touch,
-     * so an over-broad query cannot lock up a request. Adjustable via filter.
-     */
-    public const DEFAULT_MAX_POSTS = 1000;
 
     /**
      * @var HooksFacade
@@ -75,16 +71,7 @@ class PostQuery implements StepProcessorInterface
         $node = $this->getNodeFromStep($step);
         $nodeSettings = $this->getNodeSettings($node);
 
-        $postIds = $this->resolvePostIds($nodeSettings);
-
-        if (empty($postIds)) {
-            $this->logger->debugWithArgs(
-                $this->getLogPrefix() . 'Step %s didn\'t match any posts, skipping',
-                $step['node']['data']['slug']
-            );
-
-            return;
-        }
+        $postIds = $this->resolvePostIds($nodeSettings, $step);
 
         foreach ($postIds as $postId) {
             $this->logger->debugWithArgs(
@@ -100,52 +87,84 @@ class PostQuery implements StepProcessorInterface
     }
 
     /**
+     * @param array<string, mixed> $step
      * @return int[]
      */
-    private function resolvePostIds(array $nodeSettings): array
+    private function resolvePostIds(array $nodeSettings, array $step): array
     {
+        $slug = $step['node']['data']['slug'] ?? '';
         $query = isset($nodeSettings['postQuery']) && is_array($nodeSettings['postQuery'])
             ? $nodeSettings['postQuery']
             : [];
 
-        $postIds = [];
-
-        foreach ((array)($query['postId'] ?? []) as $postId) {
-            $postId = intval($postId);
-            if ($postId > 0) {
-                $postIds[] = $postId;
+        foreach (['postId', 'postAuthor', 'postTerms'] as $key) {
+            if (! isset($query[$key]) || ! is_array($query[$key])) {
+                continue;
             }
+
+            $query[$key] = $this->resolveList($query[$key]);
         }
 
-        if (empty($postIds)) {
-            $postTypes = array_values(array_filter((array)($query['postType'] ?? [])));
-            if (empty($postTypes)) {
-                $postTypes = ['post'];
-            }
+        $maxPosts = (int) $this->hooks->applyFilters(
+            BulkPostQueryArgs::FILTER_MAX_POSTS,
+            BulkPostQueryArgs::DEFAULT_MAX_POSTS
+        );
+        $built = BulkPostQueryArgs::build($query, $maxPosts);
 
-            $postStatuses = array_values(array_filter((array)($query['postStatus'] ?? [])));
-
-            $maxPosts = (int) $this->hooks->applyFilters(
-                'publishpressfuture_bulk_action_max_posts',
-                self::DEFAULT_MAX_POSTS
+        if ($built === null) {
+            $this->logger->debugWithArgs(
+                $this->getLogPrefix() . 'Step %s has an incomplete post query, skipping',
+                $slug
             );
 
-            $wpQuery = new WP_Query([
-                'post_type' => $postTypes,
-                'post_status' => ! empty($postStatuses) ? $postStatuses : 'any',
-                'posts_per_page' => $maxPosts > 0 ? $maxPosts : -1,
-                'fields' => 'ids',
-                'no_found_rows' => true,
-                'ignore_sticky_posts' => true,
-                'suppress_filters' => false,
-            ]);
-
-            foreach ($wpQuery->posts as $postId) {
-                $postIds[] = intval($postId);
-            }
+            return [];
         }
 
-        return array_values(array_unique(array_filter($postIds)));
+        $wpQuery = new WP_Query($built['args']);
+        $postIds = [];
+
+        foreach ($wpQuery->posts as $postId) {
+            $postIds[] = (int) $postId;
+        }
+
+        if ($postIds === []) {
+            $this->logger->debugWithArgs(
+                $this->getLogPrefix() . 'Step %s didn\'t match any posts, skipping',
+                $slug
+            );
+
+            return [];
+        }
+
+        if (count($postIds) === $built['maxPosts']) {
+            $this->logger->debugWithArgs(
+                $this->getLogPrefix() . 'Step %s hit the post ceiling of %d. Later posts were not included',
+                $slug,
+                $built['maxPosts']
+            );
+        }
+
+        return $postIds;
+    }
+
+    /**
+     * @param array<int, mixed> $values
+     * @return array<int, mixed>
+     */
+    private function resolveList(array $values): array
+    {
+        $resolved = [];
+
+        foreach ($values as $value) {
+            if (! is_scalar($value)) {
+                $resolved[] = '';
+                continue;
+            }
+
+            $resolved[] = $this->executionContext->resolveExpressionsInText((string) $value);
+        }
+
+        return $resolved;
     }
 
     public function runNextSteps(array $step, string $branch = 'output'): void

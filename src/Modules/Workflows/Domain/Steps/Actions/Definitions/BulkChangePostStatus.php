@@ -5,6 +5,8 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
+\defined('ABSPATH') || exit;
+
 class BulkChangePostStatus implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
@@ -75,7 +77,7 @@ class BulkChangePostStatus implements StepTypeInterface
                         "type" => "postQuery",
                         "label" => __("Post query", "post-expirator"),
                         "description" => __(
-                            "Every post matching this query will be updated.",
+                            "Every post that matches the type, status, and any author, term, or ID filter is updated. Post type and status are required.",
                             "post-expirator"
                         ),
                         "default" => [
@@ -112,6 +114,22 @@ class BulkChangePostStatus implements StepTypeInterface
                 "rules" => [
                     [
                         "rule" => "hasIncomingConnection",
+                    ],
+                ],
+            ],
+            "settings" => [
+                "rules" => [
+                    [
+                        "rule" => "required",
+                        "field" => "postQuery.postType",
+                    ],
+                    [
+                        "rule" => "required",
+                        "field" => "postQuery.postStatus",
+                    ],
+                    [
+                        "rule" => "required",
+                        "field" => "newStatus.status",
                     ],
                 ],
             ],

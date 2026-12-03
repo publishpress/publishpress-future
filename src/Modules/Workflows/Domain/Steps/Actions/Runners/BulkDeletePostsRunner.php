@@ -2,13 +2,22 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
+use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkDeletePosts;
+use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
+\defined('ABSPATH') || exit;
+
 class BulkDeletePostsRunner implements StepRunnerInterface
 {
+    /**
+     * @var HookableInterface
+     */
+    private $hooks;
+
     /**
      * @var StepProcessorInterface
      */
@@ -25,10 +34,12 @@ class BulkDeletePostsRunner implements StepRunnerInterface
     private $logger;
 
     public function __construct(
+        HookableInterface $hooks,
         StepProcessorInterface $stepProcessor,
         \Closure $expirablePostModelFactory,
         LoggerInterface $logger
     ) {
+        $this->hooks = $hooks;
         $this->stepProcessor = $stepProcessor;
         $this->expirablePostModelFactory = $expirablePostModelFactory;
         $this->logger = $logger;
@@ -41,7 +52,13 @@ class BulkDeletePostsRunner implements StepRunnerInterface
 
     public function setup(array $step): void
     {
-        $this->stepProcessor->setup($step, [$this, 'setupCallback']);
+        $this->hooks->addFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
+
+        try {
+            $this->stepProcessor->setup($step, [$this, 'setupCallback']);
+        } finally {
+            $this->hooks->removeFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
+        }
     }
 
     public function setupCallback(int $postId, array $nodeSettings, array $step)
@@ -66,7 +83,7 @@ class BulkDeletePostsRunner implements StepRunnerInterface
                         $nodeSlug
                     );
                 } else {
-                    $postModel->setPostStatus('trash');
+                    $postModel->trash();
                     $this->logger->debugWithArgs(
                         'Post moved to trash | Post ID: %1$s | Slug: %2$s',
                         $postId,

@@ -9,6 +9,8 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkC
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 
+\defined('ABSPATH') || exit;
+
 class BulkChangePostStatusRunner implements StepRunnerInterface
 {
     /**
@@ -50,7 +52,13 @@ class BulkChangePostStatusRunner implements StepRunnerInterface
 
     public function setup(array $step): void
     {
-        $this->stepProcessor->setup($step, [$this, 'setupCallback']);
+        $this->hooks->addFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
+
+        try {
+            $this->stepProcessor->setup($step, [$this, 'setupCallback']);
+        } finally {
+            $this->hooks->removeFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
+        }
     }
 
     public function setupCallback(int $postId, array $nodeSettings, array $step)
@@ -58,8 +66,6 @@ class BulkChangePostStatusRunner implements StepRunnerInterface
         $this->stepProcessor->executeSafelyWithErrorHandling(
             $step,
             function ($step, $postId, $nodeSettings) {
-                $this->hooks->addFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
-
                 $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
 
                 $newStatus = $nodeSettings['newStatus']['status'] ?? '';
@@ -94,8 +100,6 @@ class BulkChangePostStatusRunner implements StepRunnerInterface
                         $nodeSlug
                     );
                 }
-
-                $this->hooks->removeFilter(HooksAbstract::FILTER_IGNORE_SAVE_POST_EVENT, '__return_true', 10);
             },
             $postId,
             $nodeSettings

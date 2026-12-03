@@ -5,6 +5,8 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
+\defined('ABSPATH') || exit;
+
 class BulkDeletePosts implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
@@ -72,7 +74,7 @@ class BulkDeletePosts implements StepTypeInterface
                         "type" => "postQuery",
                         "label" => __("Post query", "post-expirator"),
                         "description" => __(
-                            "Every post matching this query will be trashed or deleted.",
+                            "Every post that matches the type, status, and any author, term, or ID filter is trashed or deleted. Post type and status are required.",
                             "post-expirator"
                         ),
                         "default" => [
@@ -122,6 +124,18 @@ class BulkDeletePosts implements StepTypeInterface
                 "rules" => [
                     [
                         "rule" => "hasIncomingConnection",
+                    ],
+                ],
+            ],
+            "settings" => [
+                "rules" => [
+                    [
+                        "rule" => "required",
+                        "field" => "postQuery.postType",
+                    ],
+                    [
+                        "rule" => "required",
+                        "field" => "postQuery.postStatus",
                     ],
                 ],
             ],

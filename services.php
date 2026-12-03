@@ -1426,6 +1426,7 @@ return [
                     );
 
                     $stepRunner = new BulkDeletePostsRunner(
+                        $hooks,
                         $postQueryStepProcessor,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $workflowLogger
