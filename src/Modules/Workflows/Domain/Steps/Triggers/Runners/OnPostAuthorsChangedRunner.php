@@ -15,6 +15,8 @@ use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\TriggerRunnerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardInterface;
 
+\defined('ABSPATH') || exit;
+
 class OnPostAuthorsChangedRunner implements TriggerRunnerInterface
 {
     /**

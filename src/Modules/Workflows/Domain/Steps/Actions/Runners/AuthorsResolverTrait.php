@@ -6,6 +6,8 @@ use MultipleAuthors\Classes\Objects\Author;
 use MultipleAuthors\Classes\Utils;
 use MultipleAuthors\Factory;
 
+\defined('ABSPATH') || exit;
+
 /**
  * Shared helpers for PublishPress Authors action runners.
  *
