@@ -15,6 +15,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostRe
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostTermsResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\SiteResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\UserResolver;
+use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\UserSnapshotResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\WorkflowResolver;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
@@ -651,6 +652,7 @@ class ExecutionContext implements ExecutionContextInterface
                     'terms' => PostTermsResolver::class,
                     'site' => SiteResolver::class,
                     'user' => UserResolver::class,
+                    'user_snapshot' => UserSnapshotResolver::class,
                     'workflow' => WorkflowResolver::class,
                     'future_action' => FutureActionResolver::class,
                 ];
