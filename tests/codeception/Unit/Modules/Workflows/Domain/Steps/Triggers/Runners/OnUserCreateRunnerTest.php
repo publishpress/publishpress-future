@@ -198,27 +198,6 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
     }
 
     /**
-     * Test double that controls the REST request check.
-     */
-    class TestableOnUserCreateRunner extends OnUserCreateRunner
-    {
-        /**
-         * @var bool
-         */
-        private $restRequest = false;
-
-        public function setRestRequest(bool $restRequest): void
-        {
-            $this->restRequest = $restRequest;
-        }
-
-        protected function isRestRequest(): bool
-        {
-            return $this->restRequest;
-        }
-    }
-
-    /**
      * @since 4.12.0
      */
     class OnUserCreateRunnerTest extends Unit
@@ -265,7 +244,6 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
         {
             $hooks = new RecordingHooks();
             $runner = $this->createRunner($hooks, []);
-            $runner->setRestRequest(false);
             $runner->setup(15, $this->step);
 
             $hooks->invoke(HooksAbstract::ACTION_USER_REGISTER, [10]);
@@ -277,16 +255,26 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
             $this->assertSame(0, $shutdown['acceptedArgs']);
         }
 
-        public function test_should_not_register_shutdown_for_rest_user_register()
+        public function test_should_register_shutdown_and_run_once_for_user_register_without_rest_after_insert()
         {
             $hooks = new RecordingHooks();
-            $runner = $this->createRunner($hooks, []);
-            $runner->setRestRequest(true);
+            $stepProcessor = $this->createStepProcessor(
+                [
+                    'userQuery' => [
+                        'userRole' => ['customer'],
+                    ],
+                ],
+                $this->once()
+            );
+            $runner = $this->createRunner($hooks, [], $stepProcessor);
             $runner->setup(15, $this->step);
 
+            $this->storeUser(10, ['customer']);
             $hooks->invoke(HooksAbstract::ACTION_USER_REGISTER, [10]);
 
-            $this->assertSame(0, $hooks->countAction(HooksAbstract::ACTION_SHUTDOWN));
+            $this->assertSame(1, $hooks->countAction(HooksAbstract::ACTION_SHUTDOWN));
+
+            $hooks->invoke(HooksAbstract::ACTION_SHUTDOWN);
         }
 
         public function test_should_register_shutdown_only_when_rest_insert_creates_a_user()
@@ -316,7 +304,6 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
                 $this->once()
             );
             $runner = $this->createRunner($hooks, [], $stepProcessor);
-            $runner->setRestRequest(false);
             $runner->setup(15, $this->step);
 
             $user = $this->storeUser(31, []);
@@ -338,7 +325,6 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
                 $this->never()
             );
             $runner = $this->createRunner($hooks, [], $stepProcessor);
-            $runner->setRestRequest(false);
             $runner->setup(15, $this->step);
 
             $this->storeUser(32, ['subscriber']);
@@ -358,7 +344,6 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
                 $this->once()
             );
             $runner = $this->createRunner($hooks, [], $stepProcessor);
-            $runner->setRestRequest(false);
             $runner->setup(15, $this->step);
 
             $this->storeUser(33, ['subscriber']);
@@ -378,12 +363,33 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
                 $this->once()
             );
             $runner = $this->createRunner($hooks, [], $stepProcessor);
-            $runner->setRestRequest(false);
             $runner->setup(15, $this->step);
 
             $this->storeUser(34, ['subscriber']);
             $hooks->invoke(HooksAbstract::ACTION_USER_REGISTER, [34]);
             $hooks->invoke(HooksAbstract::ACTION_USER_REGISTER, [34]);
+            $hooks->invoke(HooksAbstract::ACTION_SHUTDOWN);
+        }
+
+        public function test_should_run_once_when_user_register_and_rest_insert_queue_the_same_user()
+        {
+            $hooks = new RecordingHooks();
+            $stepProcessor = $this->createStepProcessor(
+                [
+                    'userQuery' => [
+                        'userRole' => ['customer'],
+                    ],
+                ],
+                $this->once()
+            );
+            $runner = $this->createRunner($hooks, [], $stepProcessor);
+            $runner->setup(15, $this->step);
+
+            $user = $this->storeUser(40, ['customer']);
+            $hooks->invoke(HooksAbstract::ACTION_USER_REGISTER, [40]);
+            $hooks->invoke(HooksAbstract::ACTION_REST_AFTER_INSERT_USER, [$user, null, true]);
+
+            $this->assertSame(1, $hooks->countAction(HooksAbstract::ACTION_SHUTDOWN));
             $hooks->invoke(HooksAbstract::ACTION_SHUTDOWN);
         }
 
@@ -407,7 +413,7 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
             RecordingHooks $hooks,
             array $settings,
             ?StepProcessorInterface $stepProcessor = null
-        ): TestableOnUserCreateRunner {
+        ): OnUserCreateRunner {
             if ($stepProcessor === null) {
                 $stepProcessor = $this->createStepProcessor($settings, $this->any());
             }
@@ -418,7 +424,7 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
             $executionSafeguard->method('preventDuplicateExecution')->willReturn(false);
             $executionSafeguard->method('generateUniqueExecutionIdentifier')->willReturn('execution-id');
 
-            return new TestableOnUserCreateRunner(
+            return new OnUserCreateRunner(
                 $hooks,
                 $stepProcessor,
                 $logger,

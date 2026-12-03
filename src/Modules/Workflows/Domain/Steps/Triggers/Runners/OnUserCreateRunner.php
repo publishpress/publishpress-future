@@ -115,10 +115,6 @@ class OnUserCreateRunner implements TriggerRunnerInterface
      */
     public function onUserRegister($userId): void
     {
-        if ($this->isRestRequest()) {
-            return;
-        }
-
         $this->queueUserId((int) $userId);
     }
 
@@ -172,11 +168,6 @@ class OnUserCreateRunner implements TriggerRunnerInterface
         );
 
         $this->stepProcessor->runNextSteps($this->step);
-    }
-
-    protected function isRestRequest(): bool
-    {
-        return defined('REST_REQUEST') && REST_REQUEST;
     }
 
     private function queueUserId(int $userId): void
