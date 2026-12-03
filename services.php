@@ -99,6 +99,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SetPostTe
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdatePostMetaRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdatePostRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartAddOrderNoteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartCreateCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartExpireCouponRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartGenerateCouponRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartChangeOrderStatusRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartCancelSubscriptionRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\PpCartDuplicateProductRunner;
@@ -137,6 +140,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartOr
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartSubscriptionStatusChangedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartSubscriptionCreatedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartCheckoutCompleteRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnCartCouponAppliedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooProductPriceChangedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooProductStockChangedRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnWooOrderStatusChangedRunner;
@@ -1216,6 +1220,19 @@ return [
                     );
                     break;
 
+                case OnCartCouponAppliedRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Order')) {
+                        $stepRunner = new OnCartCouponAppliedRunner(
+                            $container->get(ServicesAbstract::HOOKS),
+                            $generalStepProcessor,
+                            $workflowLogger,
+                            $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
+                            $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
+                            $executionContext
+                        );
+                    }
+                    break;
+
                 case OnWooProductPriceChangedRunner::getNodeTypeName():
                     $stepRunner = new OnWooProductPriceChangedRunner(
                         $container->get(ServicesAbstract::HOOKS),
@@ -1437,6 +1454,36 @@ return [
                         $executionContext,
                         $workflowLogger
                     );
+                    break;
+
+                case PpCartCreateCouponRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Pro_Global_Coupons')) {
+                        $stepRunner = new PpCartCreateCouponRunner(
+                            $generalStepProcessor,
+                            $executionContext,
+                            $workflowLogger
+                        );
+                    }
+                    break;
+
+                case PpCartGenerateCouponRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Pro_Global_Coupons')) {
+                        $stepRunner = new PpCartGenerateCouponRunner(
+                            $generalStepProcessor,
+                            $executionContext,
+                            $workflowLogger
+                        );
+                    }
+                    break;
+
+                case PpCartExpireCouponRunner::getNodeTypeName():
+                    if (class_exists('PPCart_Pro_Global_Coupons')) {
+                        $stepRunner = new PpCartExpireCouponRunner(
+                            $generalStepProcessor,
+                            $executionContext,
+                            $workflowLogger
+                        );
+                    }
                     break;
 
                 case WooExpireCouponRunner::getNodeTypeName():

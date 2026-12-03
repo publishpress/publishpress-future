@@ -28,6 +28,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Updat
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartAddOrderNote;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCreateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartGenerateCoupon;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
@@ -68,6 +71,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCa
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionStatusChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionCreated;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCheckoutComplete;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCouponApplied;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooProductPriceChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooProductStockChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooOrderStatusChanged;
@@ -296,6 +300,7 @@ class StepTypesModel implements StepTypesModelInterface
                 new OnCartSubscriptionStatusChanged();
             $nodesInstances[OnCartSubscriptionCreated::getNodeTypeName()] = new OnCartSubscriptionCreated();
             $nodesInstances[OnCartCheckoutComplete::getNodeTypeName()] = new OnCartCheckoutComplete();
+            $nodesInstances[OnCartCouponApplied::getNodeTypeName()] = new OnCartCouponApplied();
         }
 
         if (class_exists('WooCommerce')) {
@@ -352,6 +357,12 @@ class StepTypesModel implements StepTypesModelInterface
             $nodesInstances[PpCartDuplicateProduct::getNodeTypeName()] = new PpCartDuplicateProduct();
             $nodesInstances[PpCartRefundOrder::getNodeTypeName()] = new PpCartRefundOrder();
             $nodesInstances[PpCartPauseResumeSubscription::getNodeTypeName()] = new PpCartPauseResumeSubscription();
+        }
+
+        if (class_exists('PPCart_Pro_Global_Coupons')) {
+            $nodesInstances[PpCartCreateCoupon::getNodeTypeName()] = new PpCartCreateCoupon();
+            $nodesInstances[PpCartGenerateCoupon::getNodeTypeName()] = new PpCartGenerateCoupon();
+            $nodesInstances[PpCartExpireCoupon::getNodeTypeName()] = new PpCartExpireCoupon();
         }
 
         if (class_exists('WooCommerce')) {
