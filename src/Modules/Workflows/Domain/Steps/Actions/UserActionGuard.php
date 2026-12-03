@@ -14,7 +14,6 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use WP_Error;
-use WP_Post;
 use WP_User;
 
 \defined('ABSPATH') || exit;
@@ -25,6 +24,13 @@ class UserActionGuard
      * @since 4.12.0
      */
     public const ERROR_FORBIDDEN = 'rest_forbidden';
+
+    /**
+     * User who last saved the workflow while it was published.
+     *
+     * @since 4.12.0
+     */
+    public const META_KEY_APPROVER = '_pp_workflow_user_action_approver';
 
     /**
      * @since 4.12.0
@@ -259,6 +265,20 @@ class UserActionGuard
     }
 
     /**
+     * Store the user who approved the published workflow.
+     *
+     * @since 4.12.0
+     */
+    public function recordApprover(int $workflowId, int $userId): void
+    {
+        if ($workflowId <= 0 || $userId <= 0) {
+            return;
+        }
+
+        update_post_meta($workflowId, self::META_KEY_APPROVER, $userId);
+    }
+
+    /**
      * @since 4.12.0
      */
     public function isProtectedUserMetaKey(string $metaKey): bool
@@ -302,13 +322,9 @@ class UserActionGuard
             return 0;
         }
 
-        $post = get_post($workflowId);
+        $approverId = (int) get_post_meta($workflowId, self::META_KEY_APPROVER, true);
 
-        if (! $post instanceof WP_Post) {
-            return 0;
-        }
-
-        return (int) $post->post_author;
+        return $approverId > 0 ? $approverId : 0;
     }
 
     /**

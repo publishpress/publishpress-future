@@ -300,6 +300,10 @@ class WorkflowModel implements WorkflowModelInterface
 
         wp_update_post($this->post);
 
+        if ($this->post->post_status === self::STATUS_ENABLED) {
+            (new UserActionGuard())->recordApprover((int) $this->post->ID, get_current_user_id());
+        }
+
         $this->updateLegacyActionMetadata();
         $this->updateManualSelectionMetadata();
         $this->updateDebugRayMetadata();

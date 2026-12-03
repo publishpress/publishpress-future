@@ -437,6 +437,45 @@ class UserActionsTest extends WPTestCase
         $this->assertSame('draft', get_post_status($workflowId));
     }
 
+    public function testPublishRecordsTheCurrentUserInsteadOfThePostAuthor(): void
+    {
+        $authorId = self::factory()->user->create(['role' => 'subscriber']);
+        $publisherId = self::factory()->user->create(['role' => 'administrator']);
+        $workflowId = $this->workflowPost($authorId);
+        wp_set_current_user($publisherId);
+
+        $workflow = new \PublishPress\Future\Modules\Workflows\Models\WorkflowModel();
+        $workflow->load($workflowId);
+        $workflow->publish();
+
+        $this->assertSame(
+            $publisherId,
+            (int) get_post_meta($workflowId, UserActionGuard::META_KEY_APPROVER, true)
+        );
+    }
+
+    public function testRuntimeUsesTheApproverInsteadOfThePostAuthor(): void
+    {
+        $authorId = self::factory()->user->create(['role' => 'administrator']);
+        $approverId = self::factory()->user->create(['role' => 'subscriber']);
+        $targetId = self::factory()->user->create(['role' => 'subscriber']);
+        $workflowId = $this->workflowPost($authorId);
+        update_post_meta($workflowId, UserActionGuard::META_KEY_APPROVER, $approverId);
+        $context = $this->executionContext();
+        $context->setVariable('global.workflow.id', $workflowId);
+        $runner = new ChangeUserRoleRunner(
+            $this->stepProcessor(),
+            $this->logger(),
+            new UserActionGuard($this->logger(), $context)
+        );
+
+        $runner->setupCallback($targetId, ['role' => 'editor'], $this->step());
+
+        $user = get_userdata($targetId);
+        $this->assertInstanceOf(WP_User::class, $user);
+        $this->assertSame(['subscriber'], array_values($user->roles));
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -538,12 +577,15 @@ class UserActionsTest extends WPTestCase
             ? Module::POST_TYPE_WORKFLOW
             : 'post';
 
-        return (int) self::factory()->post->create([
+        $workflowId = (int) self::factory()->post->create([
             'post_type' => $postType,
             'post_status' => 'draft',
             'post_author' => $authorId,
             'post_title' => 'User action workflow',
         ]);
+        update_post_meta($workflowId, UserActionGuard::META_KEY_APPROVER, $authorId);
+
+        return $workflowId;
     }
 
     private function executionContext(): ExecutionContext
