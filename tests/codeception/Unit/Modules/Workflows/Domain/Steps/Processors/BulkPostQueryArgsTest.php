@@ -59,7 +59,9 @@ class BulkPostQueryArgsTest extends Unit
         $this->assertSame('OR', $built['args']['tax_query']['relation']);
         $this->assertSame('category', $built['args']['tax_query'][0]['taxonomy']);
         $this->assertSame([3], $built['args']['tax_query'][0]['terms']);
+        $this->assertFalse($built['args']['tax_query'][0]['include_children']);
         $this->assertSame([8], $built['args']['tax_query'][1]['terms']);
+        $this->assertFalse($built['args']['tax_query'][1]['include_children']);
     }
 
     public function testBuildAbortsWhenTypeOrStatusIsEmpty(): void

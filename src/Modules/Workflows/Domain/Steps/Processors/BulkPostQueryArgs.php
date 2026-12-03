@@ -225,6 +225,7 @@ final class BulkPostQueryArgs
                 'field' => 'term_id',
                 'terms' => array_values(array_unique($termIds)),
                 'operator' => 'IN',
+                'include_children' => false,
             ];
         }
 
