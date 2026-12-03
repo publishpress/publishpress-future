@@ -95,6 +95,16 @@ abstract class HooksAbstract
     public const ACTION_PPCART_CHECKOUT_COMPLETE = 'ppcart_checkout_complete';
 
     /**
+     * Fired by PublishPress Cart after a plan coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_PLAN_COUPON = 'ppcart_order_after_apply_plan_coupon';
+
+    /**
+     * Fired by PublishPress Cart after a cart coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_CART_COUPON = 'ppcart_order_after_apply_cart_coupon';
+
+    /**
      * Fired by WooCommerce when a product's CRUD props change (WC_Product::save()).
      */
     public const ACTION_WC_PRODUCT_UPDATED_PROPS = 'woocommerce_product_object_updated_props';
