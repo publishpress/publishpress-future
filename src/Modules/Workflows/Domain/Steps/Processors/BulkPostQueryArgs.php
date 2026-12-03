@@ -22,16 +22,17 @@ final class BulkPostQueryArgs
 
     /**
      * @param array<string, mixed> $query
+     * @param string[] $registeredStatuses Statuses returned by get_post_stati().
      * @return array{args: array<string, mixed>, maxPosts: int}|null
      */
-    public static function build(array $query, int $maxPosts): ?array
+    public static function build(array $query, int $maxPosts, array $registeredStatuses): ?array
     {
         if ($maxPosts < 1) {
             $maxPosts = 1;
         }
 
         $postTypes = self::postTypes($query);
-        $postStatuses = self::stringList($query['postStatus'] ?? null);
+        $postStatuses = self::postStatuses($query, $registeredStatuses);
 
         if ($postTypes === null || $postTypes === [] || $postStatuses === null || $postStatuses === []) {
             return null;
@@ -73,6 +74,39 @@ final class BulkPostQueryArgs
             'args' => $args,
             'maxPosts' => $maxPosts,
         ];
+    }
+
+    /**
+     * An unregistered status, including the literal "any", makes WP_Query drop
+     * the status clause and match every status. Abort instead.
+     *
+     * @param array<string, mixed> $query
+     * @param string[] $registeredStatuses
+     * @return string[]|null
+     */
+    private static function postStatuses(array $query, array $registeredStatuses): ?array
+    {
+        $postStatuses = self::stringList($query['postStatus'] ?? null);
+
+        if ($postStatuses === null || $postStatuses === []) {
+            return $postStatuses;
+        }
+
+        $allowed = [];
+
+        foreach ($registeredStatuses as $status) {
+            if (is_string($status) && $status !== '' && $status !== 'any') {
+                $allowed[$status] = true;
+            }
+        }
+
+        foreach ($postStatuses as $status) {
+            if ($status === 'any' || ! isset($allowed[$status])) {
+                return null;
+            }
+        }
+
+        return $postStatuses;
     }
 
     /**

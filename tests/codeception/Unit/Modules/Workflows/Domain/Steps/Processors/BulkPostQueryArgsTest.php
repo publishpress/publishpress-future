@@ -22,9 +22,23 @@ use PublishPress\Future\Modules\Workflows\Module;
  */
 class BulkPostQueryArgsTest extends Unit
 {
+    /**
+     * @var string[]
+     */
+    private const REGISTERED_STATUSES = ['publish', 'draft', 'private', 'pending', 'future', 'trash'];
+
+    /**
+     * @param array<string, mixed> $query
+     * @return array{args: array<string, mixed>, maxPosts: int}|null
+     */
+    private function build(array $query, int $maxPosts = 1000): ?array
+    {
+        return BulkPostQueryArgs::build($query, $maxPosts, self::REGISTERED_STATUSES);
+    }
+
     public function testBuildAndsEveryFilterAndCapsTheQuery(): void
     {
-        $built = BulkPostQueryArgs::build([
+        $built = $this->build([
             'postType' => ['post', Module::POST_TYPE_WORKFLOW],
             'postStatus' => ['publish', 'draft'],
             'postId' => ['10', 11],
@@ -50,18 +64,18 @@ class BulkPostQueryArgsTest extends Unit
 
     public function testBuildAbortsWhenTypeOrStatusIsEmpty(): void
     {
-        $this->assertNull(BulkPostQueryArgs::build([
+        $this->assertNull($this->build([
             'postType' => [],
             'postStatus' => ['publish'],
         ], 1000));
 
-        $this->assertNull(BulkPostQueryArgs::build([
+        $this->assertNull($this->build([
             'postType' => ['post'],
             'postStatus' => [],
             'postId' => [5],
         ], 1000));
 
-        $this->assertNull(BulkPostQueryArgs::build([
+        $this->assertNull($this->build([
             'postType' => [Module::POST_TYPE_WORKFLOW],
             'postStatus' => ['publish'],
         ], 1000));
@@ -69,28 +83,46 @@ class BulkPostQueryArgsTest extends Unit
 
     public function testBuildAbortsWhenAnIdAuthorOrTermIsInvalid(): void
     {
-        $this->assertNull(BulkPostQueryArgs::build([
+        $this->assertNull($this->build([
             'postType' => ['post'],
             'postStatus' => ['publish'],
             'postId' => ['{{post.id}}'],
         ], 1000));
 
-        $this->assertNull(BulkPostQueryArgs::build([
+        $this->assertNull($this->build([
             'postType' => ['post'],
             'postStatus' => ['publish'],
             'postAuthor' => ['not-an-id'],
         ], 1000));
 
-        $this->assertNull(BulkPostQueryArgs::build([
+        $this->assertNull($this->build([
             'postType' => ['post'],
             'postStatus' => ['publish'],
             'postTerms' => ['category'],
         ], 1000));
     }
 
+    public function testBuildAbortsWhenAStatusIsNotRegistered(): void
+    {
+        $this->assertNull($this->build([
+            'postType' => ['post'],
+            'postStatus' => ['publsh'],
+        ]));
+
+        $this->assertNull($this->build([
+            'postType' => ['post'],
+            'postStatus' => ['publish', 'missing-status'],
+        ]));
+
+        $this->assertNull($this->build([
+            'postType' => ['post'],
+            'postStatus' => ['any'],
+        ]));
+    }
+
     public function testNonPositiveCeilingBecomesOne(): void
     {
-        $built = BulkPostQueryArgs::build([
+        $built = $this->build([
             'postType' => ['post'],
             'postStatus' => ['draft'],
         ], 0);

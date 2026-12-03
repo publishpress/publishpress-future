@@ -109,7 +109,7 @@ class PostQuery implements StepProcessorInterface
             BulkPostQueryArgs::FILTER_MAX_POSTS,
             BulkPostQueryArgs::DEFAULT_MAX_POSTS
         );
-        $built = BulkPostQueryArgs::build($query, $maxPosts);
+        $built = BulkPostQueryArgs::build($query, $maxPosts, array_values(get_post_stati()));
 
         if ($built === null) {
             $this->logger->debugWithArgs(
