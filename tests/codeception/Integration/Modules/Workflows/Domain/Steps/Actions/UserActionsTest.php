@@ -262,6 +262,25 @@ class UserActionsTest extends WPTestCase
         $this->assertSame(0, $orphanCount);
     }
 
+    public function testProtectedMetaIncludesAPrefixWithoutAnUnderscore(): void
+    {
+        global $wpdb;
+        $prefix = $wpdb->prefix;
+        $basePrefix = $wpdb->base_prefix;
+        $wpdb->prefix = 'site';
+        $wpdb->base_prefix = 'site';
+
+        try {
+            $guard = new UserActionGuard();
+            $this->assertTrue($guard->isProtectedUserMetaKey('sitecapabilities'));
+            $this->assertTrue($guard->isProtectedUserMetaKey('siteuser_level'));
+            $this->assertFalse($guard->isProtectedUserMetaKey('nickname'));
+        } finally {
+            $wpdb->prefix = $prefix;
+            $wpdb->base_prefix = $basePrefix;
+        }
+    }
+
     public function testProfileRunnerSkipsAnInvalidEmail(): void
     {
         $authorId = self::factory()->user->create(['role' => 'administrator']);

@@ -277,6 +277,13 @@ class UserActionGuard
             return true;
         }
 
+        global $wpdb;
+        $prefix = strtolower((string) $wpdb->get_blog_prefix());
+
+        if ($prefix !== '' && ($metaKey === $prefix . 'capabilities' || $metaKey === $prefix . 'user_level')) {
+            return true;
+        }
+
         return str_ends_with($metaKey, '_capabilities') || str_ends_with($metaKey, '_user_level');
     }
 
