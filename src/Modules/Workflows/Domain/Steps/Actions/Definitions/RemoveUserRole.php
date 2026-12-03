@@ -86,6 +86,10 @@ class RemoveUserRole implements StepTypeInterface
                             "userSource" => "input",
                             "userRole" => [],
                             "userId" => [],
+                            "variable" => [
+                                "rule" => "first",
+                                "dataType" => "user",
+                            ],
                         ],
                     ],
                 ],

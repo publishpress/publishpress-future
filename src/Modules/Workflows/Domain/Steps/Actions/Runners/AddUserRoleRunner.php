@@ -4,6 +4,7 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddUserRole;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
@@ -21,12 +22,19 @@ class AddUserRoleRunner implements StepRunnerInterface
      */
     private $logger;
 
+    /**
+     * @var UserActionGuard
+     */
+    private $userActionGuard;
+
     public function __construct(
         StepProcessorInterface $stepProcessor,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        UserActionGuard $userActionGuard
     ) {
         $this->stepProcessor = $stepProcessor;
         $this->logger = $logger;
+        $this->userActionGuard = $userActionGuard;
     }
 
     public static function getNodeTypeName(): string
@@ -55,6 +63,10 @@ class AddUserRoleRunner implements StepRunnerInterface
                 $user = get_userdata($userId);
                 if (! ($user instanceof \WP_User)) {
                     $this->logger->debugWithArgs('User %1$s not found | Slug: %2$s', $userId, $nodeSlug);
+                    return;
+                }
+
+                if (! $this->userActionGuard->allowsRoleAssignment($role, $nodeSlug)) {
                     return;
                 }
 

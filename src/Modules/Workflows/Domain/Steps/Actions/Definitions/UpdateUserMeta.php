@@ -83,6 +83,10 @@ class UpdateUserMeta implements StepTypeInterface
                             "userSource" => "input",
                             "userRole" => [],
                             "userId" => [],
+                            "variable" => [
+                                "rule" => "first",
+                                "dataType" => "user",
+                            ],
                         ],
                     ],
                 ],

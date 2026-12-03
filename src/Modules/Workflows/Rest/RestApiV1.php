@@ -12,6 +12,7 @@ use PublishPress\Future\Modules\Workflows\Models\PostModel;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowModel;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowsModel;
 use PublishPress\Future\Modules\Workflows\CapabilitiesAbstract;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Framework\WordPress\Utils\WorkflowSanitizationUtil;
 
 \defined('ABSPATH') || exit;
@@ -321,6 +322,19 @@ class RestApiV1 implements RestApiManagerInterface
                 __('You cannot disable this workflow.', 'post-expirator'),
                 ['status' => 403]
             );
+        }
+
+        $resultingStatus = $statusWasSent ? $requestedStatus : $currentStatus;
+        if ($resultingStatus === 'publish') {
+            $flowForGuard = isset($request['flow']) && is_array($request['flow'])
+                ? $request['flow']
+                : $workflowModel->getFlow();
+            $nodes = is_array($flowForGuard['nodes'] ?? null) ? $flowForGuard['nodes'] : [];
+            $userActionError = (new UserActionGuard())->publishedWorkflowError($nodes, get_current_user_id());
+
+            if ($userActionError instanceof WP_Error) {
+                return $userActionError;
+            }
         }
 
         if (isset($request['title'])) {

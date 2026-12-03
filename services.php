@@ -133,6 +133,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\RemoveUse
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdateUserMetaRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\DeleteUserMetaRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\UpdateUserProfileRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnAdminInitRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnInitRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\OnLegacyActionTriggerRunner;
@@ -1555,47 +1556,50 @@ return [
                     break;
 
                 case ChangeUserRoleRunner::getNodeTypeName():
-                    $userStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::USER_STEP_PROCESSOR_FACTORY),
+                    $userStepProcessor = $container->build(
+                        ServicesAbstract::USER_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
 
                     $stepRunner = new ChangeUserRoleRunner(
                         $userStepProcessor,
-                        $workflowLogger
+                        $workflowLogger,
+                        new UserActionGuard($workflowLogger, $executionContext)
                     );
                     break;
 
                 case AddUserRoleRunner::getNodeTypeName():
-                    $userStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::USER_STEP_PROCESSOR_FACTORY),
+                    $userStepProcessor = $container->build(
+                        ServicesAbstract::USER_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
 
                     $stepRunner = new AddUserRoleRunner(
                         $userStepProcessor,
-                        $workflowLogger
+                        $workflowLogger,
+                        new UserActionGuard($workflowLogger, $executionContext)
                     );
                     break;
 
                 case RemoveUserRoleRunner::getNodeTypeName():
-                    $userStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::USER_STEP_PROCESSOR_FACTORY),
+                    $userStepProcessor = $container->build(
+                        ServicesAbstract::USER_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
 
                     $stepRunner = new RemoveUserRoleRunner(
                         $userStepProcessor,
-                        $workflowLogger
+                        $workflowLogger,
+                        new UserActionGuard($workflowLogger, $executionContext)
                     );
                     break;
 
                 case UpdateUserMetaRunner::getNodeTypeName():
-                    $userStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::USER_STEP_PROCESSOR_FACTORY),
+                    $userStepProcessor = $container->build(
+                        ServicesAbstract::USER_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1603,26 +1607,28 @@ return [
                     $stepRunner = new UpdateUserMetaRunner(
                         $userStepProcessor,
                         $executionContext,
-                        $workflowLogger
+                        $workflowLogger,
+                        new UserActionGuard($workflowLogger, $executionContext)
                     );
                     break;
 
                 case DeleteUserMetaRunner::getNodeTypeName():
-                    $userStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::USER_STEP_PROCESSOR_FACTORY),
+                    $userStepProcessor = $container->build(
+                        ServicesAbstract::USER_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
 
                     $stepRunner = new DeleteUserMetaRunner(
                         $userStepProcessor,
-                        $workflowLogger
+                        $workflowLogger,
+                        new UserActionGuard($workflowLogger, $executionContext)
                     );
                     break;
 
                 case UpdateUserProfileRunner::getNodeTypeName():
-                    $userStepProcessor = call_user_func(
-                        $container->get(ServicesAbstract::USER_STEP_PROCESSOR_FACTORY),
+                    $userStepProcessor = $container->build(
+                        ServicesAbstract::USER_STEP_PROCESSOR_FACTORY,
                         $generalStepProcessor,
                         $workflowExecutionId
                     );
@@ -1630,7 +1636,8 @@ return [
                     $stepRunner = new UpdateUserProfileRunner(
                         $userStepProcessor,
                         $executionContext,
-                        $workflowLogger
+                        $workflowLogger,
+                        new UserActionGuard($workflowLogger, $executionContext)
                     );
                     break;
 

@@ -4,6 +4,7 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdateUserProfile;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
@@ -37,14 +38,21 @@ class UpdateUserProfileRunner implements StepRunnerInterface
      */
     private $logger;
 
+    /**
+     * @var UserActionGuard
+     */
+    private $userActionGuard;
+
     public function __construct(
         StepProcessorInterface $stepProcessor,
         ExecutionContextInterface $executionContext,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        UserActionGuard $userActionGuard
     ) {
         $this->stepProcessor = $stepProcessor;
         $this->executionContext = $executionContext;
         $this->logger = $logger;
+        $this->userActionGuard = $userActionGuard;
     }
 
     public static function getNodeTypeName(): string
@@ -64,6 +72,10 @@ class UpdateUserProfileRunner implements StepRunnerInterface
             function ($step, $userId, $nodeSettings) {
                 $nodeSlug = $this->stepProcessor->getSlugFromStep($step);
 
+                if (! $this->userActionGuard->allowsProfileUpdate($userId, $nodeSlug)) {
+                    return;
+                }
+
                 $userData = ['ID' => $userId];
 
                 foreach (self::FIELD_MAP as $field => $userDataKey) {
@@ -77,6 +89,15 @@ class UpdateUserProfileRunner implements StepRunnerInterface
                         if ($value === '' || ! is_email($value)) {
                             $this->logger->debugWithArgs(
                                 'Invalid email, skipping email update | Slug: %1$s',
+                                $nodeSlug
+                            );
+                            continue;
+                        }
+
+                        $existingUserId = email_exists($value);
+                        if ($existingUserId && (int) $existingUserId !== (int) $userId) {
+                            $this->logger->debugWithArgs(
+                                'Email belongs to another user, skipping email update | Slug: %1$s',
                                 $nodeSlug
                             );
                             continue;

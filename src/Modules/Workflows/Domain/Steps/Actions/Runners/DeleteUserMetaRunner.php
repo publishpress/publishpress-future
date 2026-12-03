@@ -4,6 +4,7 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeleteUserMeta;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
@@ -19,12 +20,19 @@ class DeleteUserMetaRunner implements StepRunnerInterface
      */
     private $logger;
 
+    /**
+     * @var UserActionGuard
+     */
+    private $userActionGuard;
+
     public function __construct(
         StepProcessorInterface $stepProcessor,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        UserActionGuard $userActionGuard
     ) {
         $this->stepProcessor = $stepProcessor;
         $this->logger = $logger;
+        $this->userActionGuard = $userActionGuard;
     }
 
     public static function getNodeTypeName(): string
@@ -47,6 +55,10 @@ class DeleteUserMetaRunner implements StepRunnerInterface
                 $metaKey = trim((string)($nodeSettings['metaKey'] ?? ''));
                 if ($metaKey === '') {
                     $this->logger->debugWithArgs('Meta key is empty, skipping | Slug: %1$s', $nodeSlug);
+                    return;
+                }
+
+                if (! $this->userActionGuard->allowsUserMetaChange($userId, $metaKey, $nodeSlug)) {
                     return;
                 }
 

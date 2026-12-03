@@ -4,6 +4,7 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdateUserMeta;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
@@ -25,14 +26,21 @@ class UpdateUserMetaRunner implements StepRunnerInterface
      */
     private $logger;
 
+    /**
+     * @var UserActionGuard
+     */
+    private $userActionGuard;
+
     public function __construct(
         StepProcessorInterface $stepProcessor,
         ExecutionContextInterface $executionContext,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        UserActionGuard $userActionGuard
     ) {
         $this->stepProcessor = $stepProcessor;
         $this->executionContext = $executionContext;
         $this->logger = $logger;
+        $this->userActionGuard = $userActionGuard;
     }
 
     public static function getNodeTypeName(): string
@@ -63,6 +71,10 @@ class UpdateUserMetaRunner implements StepRunnerInterface
                     $metaValue = $metaValue['expression'] ?? '';
                 }
                 $metaValue = $this->executionContext->resolveExpressionsInText((string)$metaValue);
+
+                if (! $this->userActionGuard->allowsUserMetaChange($userId, $metaKey, $nodeSlug)) {
+                    return;
+                }
 
                 update_user_meta($userId, $metaKey, $metaValue);
 
