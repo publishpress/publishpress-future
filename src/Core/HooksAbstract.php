@@ -120,4 +120,8 @@ abstract class HooksAbstract
      * @since 4.9.3
      */
     public const ACTION_AFTER_INSERT_POST = 'wp_after_insert_post';
+
+    public const ACTION_USER_REGISTER = 'user_register';
+
+    public const ACTION_REST_AFTER_INSERT_USER = 'rest_after_insert_user';
 }
