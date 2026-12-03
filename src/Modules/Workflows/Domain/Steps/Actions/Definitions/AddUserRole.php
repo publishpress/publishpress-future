@@ -104,7 +104,7 @@ class AddUserRole implements StepTypeInterface
                         "label" => __("Role to add", "post-expirator"),
                         "description" => __("The role to add to the user.", "post-expirator"),
                         "settings" => [
-                            "options" => $userRolesModel->getUserRolesAsOptions(),
+                            "options" => $userRolesModel->getSelectableRoleOptions(),
                         ],
                         "default" => "",
                     ],

@@ -104,7 +104,7 @@ class ChangeUserRole implements StepTypeInterface
                         "label" => __("New role", "post-expirator"),
                         "description" => __("The role to assign to the user.", "post-expirator"),
                         "settings" => [
-                            "options" => $userRolesModel->getUserRolesAsOptions(),
+                            "options" => $userRolesModel->getSelectableRoleOptions(),
                         ],
                         "default" => "",
                     ],

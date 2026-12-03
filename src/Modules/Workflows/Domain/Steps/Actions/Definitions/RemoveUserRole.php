@@ -104,7 +104,7 @@ class RemoveUserRole implements StepTypeInterface
                         "label" => __("Role to remove", "post-expirator"),
                         "description" => __("The role to remove from the user.", "post-expirator"),
                         "settings" => [
-                            "options" => $userRolesModel->getUserRolesAsOptions(),
+                            "options" => $userRolesModel->getSelectableRoleOptions(),
                         ],
                         "default" => "",
                     ],
