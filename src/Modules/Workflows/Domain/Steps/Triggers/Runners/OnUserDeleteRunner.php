@@ -76,6 +76,16 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
     private $workflowBlogId = 0;
 
     /**
+     * User ids in an in-progress network delete.
+     *
+     * `do_action('wpmu_delete_user')` returns before `remove_user_from_blog`.
+     * `doing_action()` is false by then, so the id is recorded here instead.
+     *
+     * @var array<int, true>
+     */
+    private $networkDeleteUserIds = [];
+
+    /**
      * @since 4.13.0
      */
     public function __construct(
@@ -111,6 +121,13 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
         $this->workflowBlogId = function_exists('get_current_blog_id') ? (int) get_current_blog_id() : 0;
 
         $this->hooks->addAction(
+            HooksAbstract::ACTION_WPMU_DELETE_USER,
+            [$this, 'onWpmuDeleteUser'],
+            10,
+            2
+        );
+
+        $this->hooks->addAction(
             HooksAbstract::ACTION_DELETED_USER,
             [$this, 'onDeletedUser'],
             10,
@@ -126,6 +143,26 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
     }
 
     /**
+     * Records a network delete before WordPress removes the user from each site.
+     *
+     * @param int           $userId
+     * @param \WP_User|null $user
+     *
+     * @since 4.13.0
+     */
+    public function onWpmuDeleteUser($userId, $user = null): void
+    {
+        unset($user);
+
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return;
+        }
+
+        $this->networkDeleteUserIds[$userId] = true;
+    }
+
+    /**
      * `deleted_user` passes the user id, the reassignment target, and the user.
      *
      * The user row is already gone. Use the passed user object.
@@ -138,7 +175,9 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
      */
     public function onDeletedUser($userId, $reassign = null, $user = null): void
     {
-        unset($userId, $reassign);
+        unset($reassign);
+
+        unset($this->networkDeleteUserIds[(int) $userId]);
 
         if (! ($user instanceof \WP_User)) {
             return;
@@ -162,7 +201,8 @@ class OnUserDeleteRunner implements TriggerRunnerInterface
     {
         unset($reassign);
 
-        if (\doing_action(HooksAbstract::ACTION_WPMU_DELETE_USER)) {
+        $userId = (int) $userId;
+        if (isset($this->networkDeleteUserIds[$userId])) {
             return;
         }
 

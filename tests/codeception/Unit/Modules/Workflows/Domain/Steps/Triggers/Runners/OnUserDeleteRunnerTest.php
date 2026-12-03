@@ -45,17 +45,6 @@ namespace {
         }
     }
 
-    if (! function_exists('doing_action')) {
-        /**
-         * @param string $hook
-         * @return bool
-         */
-        function doing_action($hook = '')
-        {
-            return ! empty($GLOBALS['ppf_test_doing_action'][$hook]);
-        }
-    }
-
     if (! function_exists('get_userdata')) {
         /**
          * @param int $userId
@@ -131,7 +120,6 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
          */
         protected function _before()
         {
-            $GLOBALS['ppf_test_doing_action'] = [];
             $GLOBALS['ppf_test_userdata'] = [];
             $GLOBALS['ppf_test_blog_id'] = 1;
             $this->nextStepRuns = [];
@@ -279,15 +267,41 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
          *
          * @since 4.13.0
          */
-        public function test_should_not_run_remove_during_a_network_delete(): void
+        public function test_should_run_deleted_user_once_for_a_network_delete(): void
         {
-            $GLOBALS['ppf_test_doing_action']['wpmu_delete_user'] = true;
-            $GLOBALS['ppf_test_userdata'][8] = $this->makeUser(
-                8,
-                'net@example.com',
-                'net',
-                'Net',
-                ['editor']
+            $GLOBALS['ppf_test_blog_id'] = 1;
+            $user = $this->makeUser(8, 'net@example.com', 'net', 'Net', ['editor']);
+            $GLOBALS['ppf_test_userdata'][8] = $user;
+
+            $runner = $this->createRunner([
+                'userRole' => [],
+                'userId' => [],
+            ]);
+
+            $runner->onWpmuDeleteUser(8, $user);
+            $runner->onRemoveUserFromBlog(8, 1, null);
+            $runner->onRemoveUserFromBlog(8, 4, null);
+            $runner->onDeletedUser(8, null, $user);
+
+            $this->assertCount(1, $this->nextStepRuns);
+            $this->assertSame(1, $this->duplicateChecks);
+            $this->assertSame('net@example.com', $this->variableSets[0]['value']['user']->getValue('email'));
+        }
+
+        /**
+         * @throws Exception
+         *
+         * @since 4.13.0
+         */
+        public function test_should_remove_a_different_user_during_a_network_delete(): void
+        {
+            $GLOBALS['ppf_test_blog_id'] = 1;
+            $GLOBALS['ppf_test_userdata'][9] = $this->makeUser(
+                9,
+                'other@example.com',
+                'other',
+                'Other',
+                ['author']
             );
 
             $runner = $this->createRunner([
@@ -295,10 +309,11 @@ namespace unit\Modules\Workflows\Domain\Steps\Triggers\Runners {
                 'userId' => [],
             ]);
 
-            $runner->onRemoveUserFromBlog(8, 1, null);
+            $runner->onWpmuDeleteUser(8, $this->makeUser(8, 'net@example.com', 'net', 'Net', ['editor']));
+            $runner->onRemoveUserFromBlog(9, 1, null);
 
-            $this->assertSame([], $this->nextStepRuns);
-            $this->assertSame(0, $this->duplicateChecks);
+            $this->assertCount(1, $this->nextStepRuns);
+            $this->assertSame('other@example.com', $this->variableSets[0]['value']['user']->getValue('email'));
         }
 
         /**
