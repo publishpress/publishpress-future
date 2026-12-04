@@ -144,6 +144,7 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
             'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
             'orderId' => new IntegerResolver($postId),
             'status' => new StringResolver($status),
+            'customerEmail' => new StringResolver($this->customerEmail($postId)),
         ]);
 
         $this->executionContext->setVariable('global.trigger.postId', $postId);
@@ -157,6 +158,23 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
             [$this, 'processTriggerExecution'],
             $postId
         );
+    }
+
+    private function customerEmail(int $postId): string
+    {
+        $email = '';
+
+        if (function_exists('ppcart_get_post_meta')) {
+            $email = (string) ppcart_get_post_meta($postId, 'email', true);
+        }
+
+        if ($email === '') {
+            $email = (string) get_post_meta($postId, '_ppcart_email', true);
+        }
+
+        $email = sanitize_email($email);
+
+        return is_email($email) ? $email : '';
     }
 
     private function isCartOrderPostType(int $postId): bool

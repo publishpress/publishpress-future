@@ -198,6 +198,11 @@ abstract class HooksAbstract
     public const ACTION_MIGRATE_V040500_ON_SCHEDULED_STEPS
         = 'publishpressfuture_migrate_post_id_on_scheduled_steps';
 
+    public const ACTION_MIGRATE_V041300_EMAIL_CONFIRMATIONS
+        = 'publishpressfuture_migrate_v041300_email_confirmations';
+
+    public const ACTION_TEMPLATE_REDIRECT = 'template_redirect';
+
     public const ACTION_MIGRATE_REPETITION_NUMBER_ON_SCHEDULED_STEPS
         = 'publishpressfuture_migrate_repetition_number_on_scheduled_steps';
 

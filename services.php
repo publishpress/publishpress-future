@@ -72,6 +72,7 @@ use PublishPress\Future\Modules\Settings\Module as ModuleSettings;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
 use PublishPress\Future\Modules\VersionNotices\Module as ModuleVersionNotices;
 use PublishPress\Future\Modules\WooCommerce\Module as ModuleWooCommerce;
+use PublishPress\Future\Modules\Workflows\DBTableSchemas\WorkflowEmailConfirmationsSchema;
 use PublishPress\Future\Modules\Workflows\DBTableSchemas\WorkflowScheduledStepsSchema;
 use PublishPress\Future\Modules\Workflows\Domain\Caches\PostCache;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\WorkflowEngine;
@@ -97,6 +98,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\DeletePos
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\QueryPostsRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\RemovePostTermRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\ScheduleDelayRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendConfirmationEmailRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendEmailRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendRayRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SetPostTermRunner;
@@ -170,6 +172,7 @@ use PublishPress\Future\Modules\Workflows\Logger\WorkflowLogger;
 use PublishPress\Future\Modules\Workflows\Infrastructure\Safety\WorkflowExecutionSafeguard;
 use PublishPress\Future\Modules\Workflows\Interfaces\AsyncStepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
+use PublishPress\Future\Modules\Workflows\Migrations\V041300WorkflowEmailConfirmationsSchema;
 use PublishPress\Future\Modules\Workflows\Migrations\V40000WorkflowScheduledStepsSchema;
 use PublishPress\Future\Modules\Workflows\Models\CronSchedulesModel;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
@@ -762,6 +765,10 @@ return [
                     $container->get(ServicesAbstract::HOOKS),
                     $container->get(ServicesAbstract::DB_TABLE_DEBUG_LOG_SCHEMA)
                 ),
+                new V041300WorkflowEmailConfirmationsSchema(
+                    $container->get(ServicesAbstract::HOOKS),
+                    $container->get(ServicesAbstract::DB_TABLE_WORKFLOW_EMAIL_CONFIRMATIONS_SCHEMA)
+                ),
             ];
 
             $migrations = $container->get(ServicesAbstract::HOOKS)->applyFilters(
@@ -843,12 +850,23 @@ return [
         );
     },
 
+    ServicesAbstract::DB_TABLE_WORKFLOW_EMAIL_CONFIRMATIONS_SCHEMA => static function (ContainerInterface $container) {
+        $schemaHandler = $container->get(ServicesAbstract::DB_TABLE_SCHEMA_HANDLER_FACTORY);
+        $schemaHandler = $schemaHandler();
+
+        return new WorkflowEmailConfirmationsSchema(
+            $schemaHandler,
+            $container->get(ServicesAbstract::HOOKS)
+        );
+    },
+
     ServicesAbstract::DATABASE_SCHEMA_MAINTAINER => static function (ContainerInterface $container) {
         return new DatabaseSchemaMaintainer(
             $container->get(ServicesAbstract::HOOKS),
             $container->get(ServicesAbstract::DB_TABLE_ACTION_ARGS_SCHEMA),
             $container->get(ServicesAbstract::DB_TABLE_DEBUG_LOG_SCHEMA),
-            $container->get(ServicesAbstract::DB_TABLE_WORKFLOW_SCHEDULED_STEPS_SCHEMA)
+            $container->get(ServicesAbstract::DB_TABLE_WORKFLOW_SCHEDULED_STEPS_SCHEMA),
+            $container->get(ServicesAbstract::DB_TABLE_WORKFLOW_EMAIL_CONFIRMATIONS_SCHEMA)
         );
     },
 
@@ -1647,6 +1665,16 @@ return [
                         $container->get(ServicesAbstract::EMAIL),
                         $executionContext,
                         $workflowLogger
+                    );
+                    break;
+
+                case SendConfirmationEmailRunner::getNodeTypeName():
+                    $stepRunner = new SendConfirmationEmailRunner(
+                        $generalStepProcessor,
+                        $container->get(ServicesAbstract::EMAIL),
+                        $executionContext,
+                        $workflowLogger,
+                        $container->get(ServicesAbstract::DB_TABLE_WORKFLOW_EMAIL_CONFIRMATIONS_SCHEMA)
                     );
                     break;
 
