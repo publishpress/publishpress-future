@@ -247,7 +247,11 @@ class DBTableSchemaHandler implements DBTableSchemaHandlerInterface
         foreach ($expectedColumns as $columnName => $expectedDefinition) {
             // Check if column exists
             if (!in_array($columnName, $columns)) {
-                $errors[] = 'Column "' . $columnName . '" is missing';
+                $errors[] = sprintf(
+                    /* translators: %s: column name */
+                    __('Column "%s" is missing', 'post-expirator'),
+                    $columnName
+                );
                 continue;
             }
 
@@ -262,13 +266,25 @@ class DBTableSchemaHandler implements DBTableSchemaHandlerInterface
 
             // Compare basic types (without size)
             if ($currentBasicType !== $basicType) {
-                $errors[] = 'Column "' . $columnName . '" has wrong type: ' . $currentBasicType . '. Expected: ' . $basicType;
+                $errors[] = sprintf(
+                    /* translators: 1: column name, 2: current type, 3: expected type */
+                    __('Column "%1$s" has wrong type: %2$s. Expected: %3$s', 'post-expirator'),
+                    $columnName,
+                    $currentBasicType,
+                    $basicType
+                );
                 continue;
             }
 
             // Check size constraints for relevant types
             if (!$this->checkColumnSize($columnName, $expectedDefinition)) {
-                $errors[] = 'Column "' . $columnName . '" has wrong size. Expected: ' . $expectedDefinition . ', Got: ' . $currentType;
+                $errors[] = sprintf(
+                    /* translators: 1: column name, 2: expected definition, 3: current type */
+                    __('Column "%1$s" has wrong size. Expected: %2$s, Got: %3$s', 'post-expirator'),
+                    $columnName,
+                    $expectedDefinition,
+                    $currentType
+                );
             }
         }
 
@@ -283,7 +299,11 @@ class DBTableSchemaHandler implements DBTableSchemaHandlerInterface
 
         foreach ($expectedIndexes as $indexName => $expectedColumns) {
             if (! isset($indexes[$indexName])) {
-                $errors[] = 'Missed index: ' . $indexName;
+                $errors[] = sprintf(
+                    /* translators: %s: index name */
+                    __('Missed index: %s', 'post-expirator'),
+                    $indexName
+                );
 
                 continue;
             }
@@ -292,14 +312,20 @@ class DBTableSchemaHandler implements DBTableSchemaHandlerInterface
             $columnsString = implode(', ', $indexes[$indexName]);
 
             if ($columnsString !== $expectedColumnsString) {
-                $errors[] = 'Index ' . $indexName . ' has different columns: [' . $columnsString . ']. Expected: [' . $expectedColumnsString . ']';
+                $errors[] = sprintf(
+                    /* translators: 1: index name, 2: current columns, 3: expected columns */
+                    __('Index %1$s has different columns: [%2$s]. Expected: [%3$s]', 'post-expirator'),
+                    $indexName,
+                    $columnsString,
+                    $expectedColumnsString
+                );
             }
         }
 
         if (count($indexes) > count($expectedIndexes)) {
-            $errors[] = 'There are more indexes than expected';
+            $errors[] = __('There are more indexes than expected', 'post-expirator');
         } elseif (count($indexes) < count($expectedIndexes)) {
-            $errors[] = 'There are less indexes than expected';
+            $errors[] = __('There are less indexes than expected', 'post-expirator');
         }
 
         return $errors;
