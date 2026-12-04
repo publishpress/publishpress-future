@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
 - Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
 - Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
+- Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
 
 [4.12.0] - 24 Nov, 2026
