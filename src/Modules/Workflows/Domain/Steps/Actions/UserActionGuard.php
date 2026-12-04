@@ -284,8 +284,34 @@ class UserActionGuard
     public function isProtectedUserMetaKey(string $metaKey): bool
     {
         // update_metadata() unslashes the key before the write. Compare that stored key.
-        $metaKey = strtolower(wp_unslash($metaKey));
+        $metaKey = wp_unslash($metaKey);
 
+        if (function_exists('mb_check_encoding') && ! mb_check_encoding($metaKey, 'UTF-8')) {
+            return true;
+        }
+
+        $metaKey = strtolower($metaKey);
+
+        if ($this->matchesProtectedMetaKey($metaKey)) {
+            return true;
+        }
+
+        $folded = $this->foldMetaKey($metaKey);
+
+        if ($folded !== $metaKey && $this->matchesProtectedMetaKey($folded)) {
+            return true;
+        }
+
+        return $this->databaseKeyMatchesProtectedMeta($metaKey);
+    }
+
+    /**
+     * Compare a key that is already unslashed and lowercase.
+     *
+     * @since 4.12.0
+     */
+    private function matchesProtectedMetaKey(string $metaKey): bool
+    {
         if ($metaKey === 'session_tokens') {
             return true;
         }
@@ -306,6 +332,71 @@ class UserActionGuard
         }
 
         return str_ends_with($metaKey, '_capabilities') || str_ends_with($metaKey, '_user_level');
+    }
+
+    /**
+     * Fold accents and width so the key matches an accent-insensitive collation.
+     *
+     * @since 4.12.0
+     */
+    private function foldMetaKey(string $metaKey): string
+    {
+        if (function_exists('remove_accents')) {
+            $metaKey = remove_accents($metaKey);
+        }
+
+        if (function_exists('mb_convert_kana')) {
+            $converted = mb_convert_kana($metaKey, 'as', 'UTF-8');
+            if (is_string($converted)) {
+                $metaKey = $converted;
+            }
+        }
+
+        $stripped = preg_replace('/\p{M}+/u', '', $metaKey);
+
+        if (! is_string($stripped)) {
+            return strtolower($metaKey);
+        }
+
+        return strtolower($stripped);
+    }
+
+    /**
+     * Ask the database whether this key matches a protected name under its collation.
+     *
+     * @since 4.12.0
+     */
+    private function databaseKeyMatchesProtectedMeta(string $metaKey): bool
+    {
+        global $wpdb;
+
+        if (! isset($wpdb) || ! is_object($wpdb) || ! method_exists($wpdb, 'prepare')) {
+            return false;
+        }
+
+        $prefix = strtolower((string) $wpdb->get_blog_prefix());
+        $equal = $wpdb->get_var($wpdb->prepare(
+            'SELECT (%s = %s) OR (%s = %s) OR (%s = %s) OR (%s = %s) OR (%s = %s)'
+            . ' OR (%s LIKE %s) OR (%s LIKE %s) OR (%s LIKE %s)',
+            $metaKey,
+            'session_tokens',
+            $metaKey,
+            'wp_capabilities',
+            $metaKey,
+            'wp_user_level',
+            $metaKey,
+            $prefix . 'capabilities',
+            $metaKey,
+            $prefix . 'user_level',
+            $metaKey,
+            '%\_capabilities',
+            $metaKey,
+            '%\_user_level',
+            $metaKey,
+            '\_%'
+        ));
+
+        return (string) $equal === '1';
     }
 
     /**

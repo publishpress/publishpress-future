@@ -112,7 +112,7 @@ class UpdateUserProfileRunner implements StepRunnerInterface
                     return;
                 }
 
-                $result = wp_update_user($userData);
+                $result = wp_update_user(wp_slash($userData));
 
                 if (is_wp_error($result)) {
                     $this->logger->errorWithArgs(

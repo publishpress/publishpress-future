@@ -279,6 +279,10 @@ class UserActionsTest extends WPTestCase
             'metaKey' => 'wp_capabilitie\\s',
             'metaValue' => 'hacked',
         ], $this->step());
+        $runner->setupCallback($targetId, [
+            'metaKey' => 'wp_capabilitiés',
+            'metaValue' => 'hacked',
+        ], $this->step());
 
         $this->assertSame($metaValue, get_user_meta($targetId, 'ppf_path', true));
         $this->assertSame($capabilitiesBefore, get_user_meta($targetId, 'wp_capabilities', true));
@@ -299,6 +303,8 @@ class UserActionsTest extends WPTestCase
             $this->assertTrue($guard->isProtectedUserMetaKey('wp_capabilitie\\s'));
             $this->assertTrue($guard->isProtectedUserMetaKey('session_token\\s'));
             $this->assertTrue($guard->isProtectedUserMetaKey('\\_application_passwords'));
+            $this->assertTrue($guard->isProtectedUserMetaKey('wp_capabilitiés'));
+            $this->assertTrue($guard->isProtectedUserMetaKey("wp_capabilitie\u{0301}s"));
             $this->assertFalse($guard->isProtectedUserMetaKey('nickname'));
         } finally {
             $wpdb->prefix = $prefix;
@@ -327,6 +333,28 @@ class UserActionsTest extends WPTestCase
         $updated = get_userdata($targetId);
         $this->assertInstanceOf(WP_User::class, $updated);
         $this->assertSame($original->user_email, $updated->user_email);
+    }
+
+    public function testProfileRunnerKeepsBackslashes(): void
+    {
+        $authorId = self::factory()->user->create(['role' => 'administrator']);
+        $targetId = self::factory()->user->create(['role' => 'subscriber']);
+        $workflowId = $this->workflowPost($authorId);
+        $context = $this->executionContext();
+        $context->setVariable('global.workflow.id', $workflowId);
+        $runner = new UpdateUserProfileRunner(
+            $this->stepProcessor(),
+            $context,
+            $this->logger(),
+            new UserActionGuard($this->logger(), $context)
+        );
+        $description = 'C:\\Users\\ada';
+
+        $runner->setupCallback($targetId, ['description' => $description], $this->step());
+
+        $updated = get_userdata($targetId);
+        $this->assertInstanceOf(WP_User::class, $updated);
+        $this->assertSame($description, $updated->description);
     }
 
     public function testPublishGuardFailsWhenTheSavingUserCannotPromoteUsers(): void
