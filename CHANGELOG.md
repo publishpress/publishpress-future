@@ -2,6 +2,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Changed: Sample workflow titles, descriptions, and the text inside sample steps are stored in the site locale when those samples are first created (Issue #1805).
+- Changed: The Action Workflows list shows Active or Inactive in the status column, and its Drafts and Published views use those words (Issue #1805).
+- Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
 - Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
 - Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.
 - Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).
@@ -11,8 +14,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
 - Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
 - Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
+- Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
 - Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).
+- Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
 
 [4.12.0] - 24 Nov, 2026
 
