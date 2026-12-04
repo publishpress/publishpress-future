@@ -101,14 +101,18 @@ export function UserQuery({
                             </>
                         )}
 
-                        <FormTokenField
-                            label={__('User ID', 'post-expirator')}
-                            value={defaultValue?.userId || []}
-                            onChange={(value) => onChangeSetting({ settingName: "userId", value })}
-                        />
+                        {settings?.showUserId !== false && (
+                            <>
+                                <FormTokenField
+                                    label={__('User ID', 'post-expirator')}
+                                    value={defaultValue?.userId || []}
+                                    onChange={(value) => onChangeSetting({ settingName: "userId", value })}
+                                />
 
-                        {descriptions?.userId && (
-                            <p className="description">{descriptions.userId}</p>
+                                {descriptions?.userId && (
+                                    <p className="description">{descriptions.userId}</p>
+                                )}
+                            </>
                         )}
 
                         <PanelRow>

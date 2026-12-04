@@ -51,6 +51,12 @@ abstract class HooksAbstract
 
     public const ACTION_ADMIN_INIT = CoreHooksAbstract::ACTION_ADMIN_INIT;
 
+    public const ACTION_SHUTDOWN = CoreHooksAbstract::ACTION_SHUTDOWN;
+
+    public const ACTION_USER_REGISTER = CoreHooksAbstract::ACTION_USER_REGISTER;
+
+    public const ACTION_REST_AFTER_INSERT_USER = CoreHooksAbstract::ACTION_REST_AFTER_INSERT_USER;
+
     /**
      * Fires after a user is deleted. WordPress 6.7 passes the deleted user.
      *

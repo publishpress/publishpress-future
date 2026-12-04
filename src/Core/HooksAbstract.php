@@ -121,6 +121,10 @@ abstract class HooksAbstract
      */
     public const ACTION_AFTER_INSERT_POST = 'wp_after_insert_post';
 
+    public const ACTION_USER_REGISTER = 'user_register';
+
+    public const ACTION_REST_AFTER_INSERT_USER = 'rest_after_insert_user';
+
     /**
      * Fires after a user is deleted. WordPress 6.7 passes the deleted user.
      *
