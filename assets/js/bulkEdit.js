@@ -1729,6 +1729,22 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 
 
+var PRO_UPGRADE_URL = 'https://publishpress.com/links/future-sidebar';
+function ProFeatureLock(_ref) {
+  var label = _ref.label;
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_5__.Tooltip, {
+    text: label
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "pp-pro-feature-lock",
+    href: PRO_UPGRADE_URL,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "aria-label": label
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dashicons dashicons-lock pp-pro-loc-icon",
+    "aria-hidden": "true"
+  })));
+}
 var _wp = wp,
   apiFetch = _wp.apiFetch;
 var PanelRow = wp.components.PanelRow;
@@ -2028,12 +2044,9 @@ var PostTypeSettingsPanel = function PostTypeSettingsPanel(props) {
         disabled: true
       }), props.text.fieldCustomStatusesLabel, /*#__PURE__*/React.createElement("span", {
         className: "screen-reader-text"
-      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_5__.Tooltip, {
-        text: props.text.proFeatureTooltip
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "dashicons dashicons-lock pp-pro-loc-icon",
-        "aria-hidden": "true"
-      })), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldCustomStatusesDescription)))));
+      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(ProFeatureLock, {
+        label: props.text.proFeatureTooltip
+      }), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldCustomStatusesDescription)))));
 
       // Metadata scheduling promotional field
       settingsRows.push(/*#__PURE__*/React.createElement(___WEBPACK_IMPORTED_MODULE_0__.SettingRow, {
@@ -2044,12 +2057,9 @@ var PostTypeSettingsPanel = function PostTypeSettingsPanel(props) {
         disabled: true
       }), props.text.fieldMetadataSchedulingLabel, /*#__PURE__*/React.createElement("span", {
         className: "screen-reader-text"
-      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_5__.Tooltip, {
-        text: props.text.proFeatureTooltip
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "dashicons dashicons-lock pp-pro-loc-icon",
-        "aria-hidden": "true"
-      }))), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldMetadataSchedulingDescription))));
+      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(ProFeatureLock, {
+        label: props.text.proFeatureTooltip
+      })), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldMetadataSchedulingDescription))));
     }
   }
   settingsRows = (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('expirationdate_settings_posttype', settingsRows, props, isActive, _wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState);

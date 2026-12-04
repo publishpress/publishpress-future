@@ -17,6 +17,24 @@ import DateOffsetPreview from './DateOffsetPreview';
 import { Tooltip } from "@wordpress/components";
 import { __ } from '@wordpress/i18n';
 
+const PRO_UPGRADE_URL = 'https://publishpress.com/links/future-sidebar';
+
+function ProFeatureLock({ label }) {
+    return (
+        <Tooltip text={label}>
+            <a
+                className="pp-pro-feature-lock"
+                href={PRO_UPGRADE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+            >
+                <span className="dashicons dashicons-lock pp-pro-loc-icon" aria-hidden="true"></span>
+            </a>
+        </Tooltip>
+    );
+}
+
 const { apiFetch } = wp;
 
 const { PanelRow } = wp.components;
@@ -328,9 +346,7 @@ export const PostTypeSettingsPanel = function (props) {
                                 {props.text.fieldCustomStatusesLabel}
                                 <span className="screen-reader-text"> {__('(Pro feature)', 'post-expirator')}</span>
                             </label>
-                            <Tooltip text={props.text.proFeatureTooltip}>
-                                <span className="dashicons dashicons-lock pp-pro-loc-icon" aria-hidden="true"></span>
-                            </Tooltip>
+                            <ProFeatureLock label={props.text.proFeatureTooltip} />
                         <HelpText>{props.text.fieldCustomStatusesDescription}</HelpText>
                         </div>
                     </FieldRow>
@@ -347,9 +363,7 @@ export const PostTypeSettingsPanel = function (props) {
                                 {props.text.fieldMetadataSchedulingLabel}
                                 <span className="screen-reader-text"> {__('(Pro feature)', 'post-expirator')}</span>
                             </label>
-                            <Tooltip text={props.text.proFeatureTooltip}>
-                                <span className="dashicons dashicons-lock pp-pro-loc-icon" aria-hidden="true"></span>
-                            </Tooltip>
+                            <ProFeatureLock label={props.text.proFeatureTooltip} />
                         </div>
                         <HelpText>{props.text.fieldMetadataSchedulingDescription}</HelpText>
                     </FieldRow>

@@ -192,6 +192,24 @@ span.post-expiration-attributes {
     border: 1px solid #655897;
 }
 
+a.pp-pro-feature-lock,
+a.pp-pro-feature-lock:hover,
+a.pp-pro-feature-lock:focus,
+a.pp-pro-feature-lock:active {
+    display: inline-block;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: middle;
+    box-shadow: none;
+    color: #000;
+}
+
+a.pp-pro-feature-lock:focus {
+    outline: 2px solid #2271b1;
+    outline-offset: 1px;
+    border-radius: 100%;
+}
+
 .pp-pro-loc-icon {
     cursor: pointer;
     background: #FCB223;
