@@ -94,6 +94,15 @@ class OnCartOrderCreated implements StepTypeInterface
                 "label" => __("Order status", "post-expirator"),
                 "description" => __("The status of the created order.", "post-expirator"),
             ],
+            [
+                "name" => "customerEmail",
+                "type" => "string",
+                "label" => __("Customer email", "post-expirator"),
+                "description" => __(
+                    "The customer email stored on the Cart order. A WordPress account is not required.",
+                    "post-expirator"
+                ),
+            ],
         ];
     }
 

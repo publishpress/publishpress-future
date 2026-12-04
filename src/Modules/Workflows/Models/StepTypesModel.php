@@ -27,6 +27,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Query
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendInSiteNotification;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendConfirmationEmail;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendRay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostTerm;
@@ -446,6 +447,7 @@ class StepTypesModel implements StepTypesModelInterface
             Conditional::getNodeTypeName() => new Conditional(),
             AppendDebugLog::getNodeTypeName() => new AppendDebugLog(),
             DoAction::getNodeTypeName() => new DoAction(),
+            SendConfirmationEmail::getNodeTypeName() => new SendConfirmationEmail(),
             UserInteraction::getNodeTypeName() => new UserInteraction(),
         ];
 
