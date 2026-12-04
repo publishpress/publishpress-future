@@ -23,70 +23,28 @@ class SampleWorkflowsTextTest extends Unit
     /**
      * @since 4.13.0
      */
-    public function test_should_pass_only_template_sentences_through_gettext(): void
+    public function test_should_store_template_sentences_from_gettext_calls_in_the_sample_array(): void
     {
-        $samples = $this->samplesFrom(new RecordingSampleWorkflows());
-        $seen = $this->recorder->seen;
-
-        $expected = $this->templateSentences();
-        $this->assertSame([], array_values(array_diff($seen, $expected)));
-        $this->assertSame([], array_values(array_diff($expected, $seen)));
-
-        $encoded = json_encode($samples);
-        $this->assertTrue(is_string($encoded));
-        $this->assertStringContainsString('T:Post updated:', $encoded);
-        $this->assertStringContainsString('T:PublishPress Workflow:', $encoded);
-        $this->assertStringContainsString('{{global.site.admin_email}}', $encoded);
-        $this->assertStringNotContainsString('T:{{global.site.admin_email}}', $encoded);
-        $this->assertStringNotContainsString('T:{{onPostPublish1.postAfter}}', $encoded);
-        $this->assertSame('Notify when a post is updated', $samples[0]['title']);
-    }
-
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_leave_text_that_is_not_a_sample_sentence_unchanged(): void
-    {
-        $method = new ReflectionMethod(SampleWorkflows::class, 'templateText');
-        $method->setAccessible(true);
-        $samples = new SampleWorkflows();
-
-        $this->assertSame('My custom workflow', $method->invoke($samples, 'My custom workflow'));
-        $this->assertSame(
-            'PublishPress Workflow: {{global.workflow.title}}',
-            $method->invoke($samples, 'PublishPress Workflow: {{global.workflow.title}}')
-        );
-    }
-
-    /**
-     * @var RecordingSampleWorkflows
-     */
-    private $recorder;
-
-    /**
-     * @param RecordingSampleWorkflows $recorder
-     * @return array<int, array<string, string>>
-     * @since 4.13.0
-     */
-    private function samplesFrom(RecordingSampleWorkflows $recorder): array
-    {
-        $this->recorder = $recorder;
         $method = new ReflectionMethod(SampleWorkflows::class, 'getSamples');
         $method->setAccessible(true);
-
-        $samples = $method->invoke($recorder);
+        $samples = $method->invoke(new SampleWorkflows());
         $this->assertTrue(is_array($samples));
+        $this->assertCount(11, $samples);
 
-        return $samples;
-    }
+        $found = [];
+        foreach ($samples as $sample) {
+            $this->assertArrayHasKey('flow', $sample);
+            $flow = json_decode($sample['flow'], true);
+            $this->assertTrue(is_array($flow));
+            $this->assertNotEmpty($flow['nodes']);
+            $this->assertNotEmpty($flow['edges']);
+            $this->collectTemplateText($flow, $found);
+            $encoded = json_encode($flow);
+            $this->assertTrue(is_string($encoded));
+            $this->assertStringContainsString('{{global.site.admin_email}}', $encoded);
+        }
 
-    /**
-     * @return array<int, string>
-     * @since 4.13.0
-     */
-    private function templateSentences(): array
-    {
-        return [
+        $expected = [
             'Post updated: {{onPostUpdated1.postBefore.title}}',
             "The post \"{{onPostUpdated1.postBefore.title}} was updated.\n\nThe new title is \"{{onPostUpdated1.postAfter.title}}\".",
             "{{onPostUpdated1.postAfter.type}} is 'post'",
@@ -94,26 +52,52 @@ class SampleWorkflowsTextTest extends Unit
             'PublishPress Workflow: {{global.workflow.title}}',
             'This is a message sent by PublishPress Workflow: {{global.workflow.title}}.',
         ];
+        $unique = array_values(array_unique($found));
+        sort($unique);
+        $sortedExpected = $expected;
+        sort($sortedExpected);
+        $this->assertSame($sortedExpected, $unique);
+        $this->assertSame('Notify when a post is updated', $samples[0]['title']);
+
+        $source = file_get_contents(
+            dirname(__DIR__, 6) . '/src/Modules/Workflows/Controllers/SampleWorkflows.php'
+        );
+        $this->assertTrue(is_string($source));
+        $this->assertStringContainsString('SendEmail::getDefaultSubject()', $source);
+        $this->assertStringContainsString('SendEmail::getDefaultMessage()', $source);
+        $this->assertStringContainsString(
+            "__('Post updated: {{onPostUpdated1.postBefore.title}}', 'post-expirator')",
+            $source
+        );
+        $this->assertStringNotContainsString('function translateSampleFlow', $source);
+        $this->assertStringNotContainsString('function templateText', $source);
     }
-}
-
-/**
- * @since 4.13.0
- */
-class RecordingSampleWorkflows extends SampleWorkflows
-{
-    /**
-     * @var array<int, string>
-     */
-    public $seen = [];
 
     /**
+     * @param array<string, mixed> $node
+     * @param array<int, string>   $found
      * @since 4.13.0
      */
-    protected function templateText(string $english): string
+    private function collectTemplateText(array $node, array &$found): void
     {
-        $this->seen[] = $english;
-
-        return 'T:' . $english;
+        foreach ($node as $key => $value) {
+            if (is_array($value)) {
+                if (
+                    ($key === 'subject' || $key === 'message')
+                    && isset($value['expression'])
+                    && is_string($value['expression'])
+                ) {
+                    $found[] = $value['expression'];
+                }
+                $this->collectTemplateText($value, $found);
+                continue;
+            }
+            if (!is_string($value)) {
+                continue;
+            }
+            if ($key === 'subject' || $key === 'message' || $key === 'natural') {
+                $found[] = $value;
+            }
+        }
     }
 }
