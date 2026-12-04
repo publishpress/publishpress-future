@@ -382,7 +382,8 @@ class WorkflowStatusAuthorizationTest extends WPTestCase
     {
         return new RestApiV1(
             Stub::makeEmpty(HookableInterface::class),
-            new WorkflowSanitizationUtil()
+            new WorkflowSanitizationUtil(),
+            Stub::makeEmpty(\PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface::class)
         );
     }
 

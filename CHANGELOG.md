@@ -2,6 +2,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Changed: The minimum WordPress version is now 7.0.
+- Added: In the workflow editor, use "Create with AI" to draft a workflow from a short description. The site uses your AI connector from PublishPress Connectors (Issue #1787).
+- Added: On the Action Workflows list, use "Create with AI" to save a new workflow as a disabled draft and open it in the editor.
 - Changed: Sample workflow titles, descriptions, and the text inside sample steps are stored in the site locale when those samples are first created (Issue #1805).
 - Changed: The Action Workflows list shows Active or Inactive in the status column, and its Drafts and Published views use those words (Issue #1805).
 - Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).

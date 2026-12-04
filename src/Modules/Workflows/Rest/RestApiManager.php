@@ -6,6 +6,7 @@ use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\RestApiManagerInterface;
 use PublishPress\Future\Framework\WordPress\Utils\WorkflowSanitizationUtil;
+use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 
 \defined('ABSPATH') || exit;
 
@@ -21,12 +22,16 @@ class RestApiManager implements RestApiManagerInterface
 
     private WorkflowSanitizationUtil $workflowSanitization;
 
+    private StepTypesModelInterface $stepTypesModel;
+
     public function __construct(
         HookableInterface $hooks,
-        WorkflowSanitizationUtil $workflowSanitization
+        WorkflowSanitizationUtil $workflowSanitization,
+        StepTypesModelInterface $stepTypesModel
     ) {
         $this->hooks = $hooks;
         $this->workflowSanitization = $workflowSanitization;
+        $this->stepTypesModel = $stepTypesModel;
     }
 
     public function register()
@@ -34,7 +39,8 @@ class RestApiManager implements RestApiManagerInterface
         $apiManagers = [
             new RestApiV1(
                 $this->hooks,
-                $this->workflowSanitization
+                $this->workflowSanitization,
+                $this->stepTypesModel
             ),
         ];
 

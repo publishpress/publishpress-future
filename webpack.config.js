@@ -24,7 +24,8 @@ module.exports = {
         backupPanel: "./assets/jsx/backup-panel/index.jsx",
         workflowsListCancelAction: "./assets/jsx/workflows-list/cancel-action/index.jsx",
         workflowsListStatusChange: "./assets/jsx/workflows-list/status-change/index.jsx",
-        workflowsListCopyWorkflow: "./assets/jsx/workflows-list/copy-workflow/index.jsx"
+        workflowsListCopyWorkflow: "./assets/jsx/workflows-list/copy-workflow/index.jsx",
+        workflowsListCreateWithAi: "./assets/jsx/workflows-list/create-with-ai/index.jsx"
     },
     output: {
         path: path.join(__dirname, "assets", "js"),
@@ -61,6 +62,7 @@ module.exports = {
         "react": "React",
         "react-dom": "ReactDOM",
         "@wordpress/element": "wp.element",
+        "@wordpress/api-fetch": "wp.apiFetch",
         "@wordpress/components": "wp.components",
         "@wordpress/data": "wp.data",
         "@wordpress/plugins": "wp.plugins",

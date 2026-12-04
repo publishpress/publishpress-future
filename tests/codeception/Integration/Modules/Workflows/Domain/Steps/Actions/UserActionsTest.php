@@ -368,7 +368,7 @@ class UserActionsTest extends WPTestCase
         wp_set_current_user($userId);
 
         $hooks = $this->createMock(HookableInterface::class);
-        $api = new RestApiV1($hooks, new WorkflowSanitizationUtil());
+        $api = $this->restApiV1($hooks);
         $request = new WP_REST_Request('PUT');
         $request->set_param('id', $workflowId);
         $request->set_param('status', 'publish');
@@ -423,7 +423,7 @@ class UserActionsTest extends WPTestCase
         wp_set_current_user($userId);
 
         $hooks = $this->createMock(HookableInterface::class);
-        $api = new RestApiV1($hooks, new WorkflowSanitizationUtil());
+        $api = $this->restApiV1($hooks);
         $request = new WP_REST_Request('PUT');
         $request->set_param('id', $workflowId);
         $request->set_param('status', 'publish');
@@ -683,6 +683,13 @@ class UserActionsTest extends WPTestCase
         $logger->method('debugWithArgs');
 
         return $logger;
+    }
+
+    private function restApiV1(HookableInterface $hooks): RestApiV1
+    {
+        $stepTypesModel = $this->createMock(StepTypesModelInterface::class);
+
+        return new RestApiV1($hooks, new WorkflowSanitizationUtil(), $stepTypesModel);
     }
 }
 

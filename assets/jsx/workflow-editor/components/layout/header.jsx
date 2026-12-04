@@ -28,6 +28,7 @@ import WorkflowPublishButton from '../workflow-publish-button';
 import { useAutoLayout } from '../flow-editor/auto-layout/hooks';
 import ShopIcon from '../icons/shop';
 import { useIsPro } from '../../contexts/pro-context';
+import { WorkflowAiDraftToolbarButton } from '../workflow-ai-draft';
 const { isWP65OrLater } = window.futureWorkflowEditor;
 
 const preventDefault = (event) => {
@@ -145,6 +146,12 @@ export const LayoutHeader = () => {
                                 __('Auto Layout', 'post-expirator')
                             }
                         </ToolbarItem>
+
+                        <WorkflowAiDraftToolbarButton
+                            showIconLabels={showIconLabels}
+                            isLoadingWorkflow={isLoadingWorkflow}
+                            preventDefault={preventDefault}
+                        />
 
                         {!isPro && (
                             <ToolbarItem
