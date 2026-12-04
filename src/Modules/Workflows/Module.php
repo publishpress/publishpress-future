@@ -200,6 +200,11 @@ final class Module implements InitializableInterface
                 $this->email,
                 $this->settingsFacade
             ),
+            new Controllers\AiWorkflowDraft(
+                $this->hooks,
+                $this->stepTypesModel,
+                $this->settingsFacade
+            ),
         ];
 
         foreach ($controllers as $controller) {

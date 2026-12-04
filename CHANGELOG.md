@@ -2,6 +2,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: Create a disabled workflow draft from a short description using the site's own OpenAI-compatible API key. PublishPress does not host the model (Issue publishpress/publishpress-future#1787).
 - Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
 - Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.
 - Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).
