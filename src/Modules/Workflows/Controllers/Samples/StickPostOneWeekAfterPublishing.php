@@ -158,7 +158,7 @@ class StickPostOneWeekAfterPublishing extends AbstractSampleDefinition
                                             ],
                                         ],
                                     ],
-                                    'natural' => __("{{onPostPublish1.postBefore.type}} is 'post'", 'post-expirator'),
+                                    'natural' => "{{onPostPublish1.postBefore.type}} is 'post'",
                                 ],
                             ],
                         ],

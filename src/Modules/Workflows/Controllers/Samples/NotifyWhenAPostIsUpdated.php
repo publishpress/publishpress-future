@@ -56,7 +56,7 @@ class NotifyWhenAPostIsUpdated extends AbstractSampleDefinition
                                             ],
                                         ],
                                     ],
-                                    'natural' => __("{{onPostUpdated1.postAfter.type}} is 'post'", 'post-expirator'),
+                                    'natural' => "{{onPostUpdated1.postAfter.type}} is 'post'",
                                 ],
                             ],
                         ],
