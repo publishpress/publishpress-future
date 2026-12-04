@@ -124,4 +124,25 @@ abstract class HooksAbstract
     public const ACTION_USER_REGISTER = 'user_register';
 
     public const ACTION_REST_AFTER_INSERT_USER = 'rest_after_insert_user';
+
+    /**
+     * Fires after a user is deleted. WordPress 6.7 passes the deleted user.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_DELETED_USER = 'deleted_user';
+
+    /**
+     * Fires when a user is removed from a site.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_REMOVE_USER_FROM_BLOG = 'remove_user_from_blog';
+
+    /**
+     * Fires when a user is deleted from the network.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_WPMU_DELETE_USER = 'wpmu_delete_user';
 }

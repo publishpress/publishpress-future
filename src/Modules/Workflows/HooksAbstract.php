@@ -58,6 +58,27 @@ abstract class HooksAbstract
     public const ACTION_REST_AFTER_INSERT_USER = CoreHooksAbstract::ACTION_REST_AFTER_INSERT_USER;
 
     /**
+     * Fires after a user is deleted. WordPress 6.7 passes the deleted user.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_DELETED_USER = CoreHooksAbstract::ACTION_DELETED_USER;
+
+    /**
+     * Fires when a user is removed from a site.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_REMOVE_USER_FROM_BLOG = CoreHooksAbstract::ACTION_REMOVE_USER_FROM_BLOG;
+
+    /**
+     * Fires when a user is deleted from the network.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_WPMU_DELETE_USER = CoreHooksAbstract::ACTION_WPMU_DELETE_USER;
+
+    /**
      * @since 4.6.0
      */
     public const ACTION_WP_INSERT_POST_DATA = CoreHooksAbstract::ACTION_WP_INSERT_POST_DATA;
