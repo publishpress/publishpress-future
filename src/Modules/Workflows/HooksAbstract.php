@@ -52,6 +52,27 @@ abstract class HooksAbstract
     public const ACTION_ADMIN_INIT = CoreHooksAbstract::ACTION_ADMIN_INIT;
 
     /**
+     * Fires after a user is deleted. WordPress 6.7 passes the deleted user.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_DELETED_USER = CoreHooksAbstract::ACTION_DELETED_USER;
+
+    /**
+     * Fires when a user is removed from a site.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_REMOVE_USER_FROM_BLOG = CoreHooksAbstract::ACTION_REMOVE_USER_FROM_BLOG;
+
+    /**
+     * Fires when a user is deleted from the network.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_WPMU_DELETE_USER = CoreHooksAbstract::ACTION_WPMU_DELETE_USER;
+
+    /**
      * @since 4.6.0
      */
     public const ACTION_WP_INSERT_POST_DATA = CoreHooksAbstract::ACTION_WP_INSERT_POST_DATA;
@@ -87,6 +108,16 @@ abstract class HooksAbstract
      * Fired by PublishPress Cart when a checkout is completed.
      */
     public const ACTION_PPCART_CHECKOUT_COMPLETE = 'ppcart_checkout_complete';
+
+    /**
+     * Fired by PublishPress Cart after a plan coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_PLAN_COUPON = 'ppcart_order_after_apply_plan_coupon';
+
+    /**
+     * Fired by PublishPress Cart after a cart coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_CART_COUPON = 'ppcart_order_after_apply_cart_coupon';
 
     /**
      * Fired by WooCommerce when a product's CRUD props change (WC_Product::save()).
