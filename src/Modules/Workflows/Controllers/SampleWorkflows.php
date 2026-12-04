@@ -3,6 +3,7 @@
 namespace PublishPress\Future\Modules\Workflows\Controllers;
 
 use PublishPress\Future\Framework\InitializableInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowsModel;
 
 \defined('ABSPATH') || exit;
@@ -31,7 +32,7 @@ class SampleWorkflows implements InitializableInterface
 
     private function getSamples(): array
     {
-        return [
+        $samples = [
             [
                 'title' => __('Notify when a post is updated', 'post-expirator'),
                 'description' => __('Notify the site admin when a post is updated.', 'post-expirator'),
@@ -88,5 +89,140 @@ class SampleWorkflows implements InitializableInterface
                 'flow' => '{"nodes":[{"id":"scheduleDelay_1h3jg9go","type":"generic","position":{"x":-120,"y":-340},"data":{"name":"advanced/core.schedule","elementaryType":"advanced","version":1,"slug":"scheduleDelay1","settings":{"schedule":{"whenToRun":"offset","dateSource":"event","recurrence":"single","repeatUntil":"forever","repeatInterval":"3600","repeatIntervalUnit":"seconds","repeatTimes":"5","repeatUntilDate":"2025-09-09T07:28:28.081Z","unique":true,"priority":"10","specificDate":"2025-09-05T07:28:28.081Z","dateOffset":"+7 days"}}},"width":140,"height":67,"positionAbsolute":{"x":-120,"y":-340},"selected":false,"dragging":false},{"id":"sendEmail_1h3jq591","type":"generic","position":{"x":-120,"y":-120},"data":{"name":"action/core.send-email","elementaryType":"action","version":1,"slug":"sendEmail1","settings":{"recipient":{"expression":"{{global.site.admin_email}}"},"subject":{"expression":"PublishPress Workflow: {{global.workflow.title}}"},"message":{"expression":"This is a message sent by PublishPress Workflow: {{global.workflow.title}}."}}},"width":140,"height":67,"positionAbsolute":{"x":-120,"y":-120},"selected":true,"dragging":false},{"id":"unstickPost_1h3lm7ek","type":"generic","position":{"x":-120,"y":-230},"data":{"name":"action/core.unstick-post","elementaryType":"action","version":1,"slug":"unstickPost1","settings":{"post":{"variable":"{{onPostPublish1.postAfter}}"}}},"width":140,"height":67,"positionAbsolute":{"x":-120,"y":-230},"selected":false,"dragging":false},{"id":"onPostPublish_1jvorf41","type":"trigger","position":{"x":-120,"y":-440},"data":{"name":"trigger/core.post-published","elementaryType":"trigger","version":1,"slug":"onPostPublish1","settings":{"postQuery":{"postSource":"custom","postType":["post"],"postId":[],"postStatus":[]}}},"width":140,"height":67,"positionAbsolute":{"x":-120,"y":-440},"selected":false,"dragging":false}],"edges":[{"source":"scheduleDelay_1h3jg9go","sourceHandle":"output","target":"unstickPost_1h3lm7ek","targetHandle":"input","type":"genericEdge","id":"scheduleDelay_1h3jg9go-output-unstickPost_1h3lm7ek-input","markerEnd":{"type":"arrowclosed"}},{"source":"unstickPost_1h3lm7ek","sourceHandle":"output","target":"sendEmail_1h3jq591","targetHandle":"input","type":"genericEdge","id":"unstickPost_1h3lm7ek-output-sendEmail_1h3jq591-input","markerEnd":{"type":"arrowclosed"}},{"source":"onPostPublish_1jvorf41","sourceHandle":"output","target":"scheduleDelay_1h3jg9go","targetHandle":"input","type":"genericEdge","id":"onPostPublish_1jvorf41-output-scheduleDelay_1h3jg9go-input","markerEnd":{"type":"arrowclosed"}}],"viewport":{"x":527.8508339206014,"y":503.9146112285647,"zoom":1.0970166784120272},"editorVersion":"4.9.0"}', // phpcs:ignore Generic.Files.LineLength.TooLong
             ],
         ];
+
+        foreach ($samples as $index => $sample) {
+            $samples[$index] = $this->translateSampleFlow($sample);
+        }
+
+        return $samples;
+    }
+
+    /**
+     * Translate user-visible sample text for the locale that is loaded now.
+     *
+     * Samples are inserted once. This does not update workflows that already exist.
+     *
+     * @param array<string, string> $sample
+     * @return array<string, string>
+     * @since 4.13.0
+     */
+    private function translateSampleFlow(array $sample): array
+    {
+        if (! isset($sample['flow']) || ! is_string($sample['flow'])) {
+            return $sample;
+        }
+
+        $flow = json_decode($sample['flow'], true);
+        if (! is_array($flow)) {
+            return $sample;
+        }
+
+        $encoded = json_encode(
+            $this->translateFlowText($flow),
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+        if (! is_string($encoded)) {
+            return $sample;
+        }
+
+        $sample['flow'] = $encoded;
+
+        return $sample;
+    }
+
+    /**
+     * @param array<string, mixed> $flow
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    private function translateFlowText(array $flow): array
+    {
+        if (! isset($flow['nodes']) || ! is_array($flow['nodes'])) {
+            return $flow;
+        }
+
+        foreach ($flow['nodes'] as $index => $node) {
+            if (! is_array($node) || ! isset($node['data']['settings']) || ! is_array($node['data']['settings'])) {
+                continue;
+            }
+
+            $flow['nodes'][$index]['data']['settings'] = $this->translateSettingsText($node['data']['settings']);
+        }
+
+        return $flow;
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    private function translateSettingsText(array $settings): array
+    {
+        foreach (['subject', 'message'] as $key) {
+            if (! isset($settings[$key])) {
+                continue;
+            }
+
+            if (is_string($settings[$key])) {
+                $settings[$key] = $this->templateText($settings[$key]);
+                continue;
+            }
+
+            if (
+                is_array($settings[$key])
+                && isset($settings[$key]['expression'])
+                && is_string($settings[$key]['expression'])
+            ) {
+                $settings[$key]['expression'] = $this->templateText($settings[$key]['expression']);
+            }
+        }
+
+        if (isset($settings['postQuery']['natural']) && is_string($settings['postQuery']['natural'])) {
+            $settings['postQuery']['natural'] = $this->templateText($settings['postQuery']['natural']);
+        }
+
+        return $settings;
+    }
+
+    /**
+     * User-visible sentences stored inside a sample graph.
+     *
+     * Strings that already exist as email defaults reuse those gettext calls.
+     *
+     * @param string $english
+     * @return string
+     * @since 4.13.0
+     */
+    protected function templateText(string $english): string
+    {
+        switch ($english) {
+            case 'Post updated: {{onPostUpdated1.postBefore.title}}':
+                return __(
+                    'Post updated: {{onPostUpdated1.postBefore.title}}',
+                    'post-expirator'
+                );
+            case "The post \"{{onPostUpdated1.postBefore.title}} was updated.\n\nThe new title is \"{{onPostUpdated1.postAfter.title}}\".":
+                return __(
+                    "The post \"{{onPostUpdated1.postBefore.title}} was updated.\n\nThe new title is \"{{onPostUpdated1.postAfter.title}}\".",
+                    'post-expirator'
+                );
+            case "{{onPostUpdated1.postAfter.type}} is 'post'":
+                return __(
+                    "{{onPostUpdated1.postAfter.type}} is 'post'",
+                    'post-expirator'
+                );
+            case "{{onPostPublish1.postBefore.type}} is 'post'":
+                return __(
+                    "{{onPostPublish1.postBefore.type}} is 'post'",
+                    'post-expirator'
+                );
+            case 'PublishPress Workflow: {{global.workflow.title}}':
+                return SendEmail::getDefaultSubject();
+            case 'This is a message sent by PublishPress Workflow: {{global.workflow.title}}.':
+                return SendEmail::getDefaultMessage();
+            default:
+                return $english;
+        }
     }
 }
