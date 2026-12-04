@@ -521,6 +521,20 @@
     color: #000;
 }
 
+a.react-flow__node-pro-badge,
+a.react-flow__node-pro-badge:hover,
+a.react-flow__node-pro-badge:focus,
+a.react-flow__node-pro-badge:active {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+a.react-flow__node-pro-badge:focus {
+    outline: 2px solid #2271b1;
+    outline-offset: 1px;
+}
+
 .react-flow__node-pro-badge .node-icon {
     margin-top: -2px;
 }
