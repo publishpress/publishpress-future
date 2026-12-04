@@ -59,10 +59,22 @@ class SampleWorkflowsTextTest extends Unit
         $this->assertSame($sortedExpected, $unique);
         $this->assertSame('Notify when a post is updated', $samples[0]['title']);
 
-        $source = file_get_contents(
-            dirname(__DIR__, 6) . '/src/Modules/Workflows/Controllers/SampleWorkflows.php'
-        );
-        $this->assertTrue(is_string($source));
+        $root = dirname(__DIR__, 6);
+        $sampleDir = $root . '/src/Modules/Workflows/Controllers/Samples';
+        $files = glob($sampleDir . '/*.php');
+        $this->assertTrue(is_array($files));
+        $this->assertCount(12, $files);
+        $source = '';
+        foreach ($files as $file) {
+            $contents = file_get_contents($file);
+            $this->assertTrue(is_string($contents));
+            $source .= $contents;
+            if (basename($file) === 'AbstractSampleDefinition.php') {
+                continue;
+            }
+            $this->assertStringContainsString('function definition', $contents);
+            $this->assertStringContainsString("__('", $contents);
+        }
         $this->assertStringContainsString('SendEmail::getDefaultSubject()', $source);
         $this->assertStringContainsString('SendEmail::getDefaultMessage()', $source);
         $this->assertStringContainsString(
@@ -71,6 +83,10 @@ class SampleWorkflowsTextTest extends Unit
         );
         $this->assertStringNotContainsString('function translateSampleFlow', $source);
         $this->assertStringNotContainsString('function templateText', $source);
+        $controller = file_get_contents($root . '/src/Modules/Workflows/Controllers/SampleWorkflows.php');
+        $this->assertTrue(is_string($controller));
+        $this->assertStringNotContainsString('function translateSampleFlow', $controller);
+        $this->assertStringNotContainsString("'flow' =>", $controller);
     }
 
     /**
