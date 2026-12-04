@@ -3,6 +3,7 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers;
 
 use PublishPress\Future\Core\HookableInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\AuthorsResolverTrait;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\VariableResolverInterface;
 
@@ -130,9 +131,38 @@ class PostResolver implements VariableResolverInterface
 
             case 'future':
                 return new FutureActionResolver($this->post, $this->expirablePostModelFactory);
+
+            case 'ppma_authors':
+                return new ArrayResolver($this->getPpmaAuthorProperty('display_name'));
+
+            case 'ppma_author_emails':
+                return implode(', ', $this->getPpmaAuthorProperty('user_email'));
         }
 
         return '';
+    }
+
+    /**
+     * Read a property from every PublishPress Authors author assigned to the post.
+     * Returns an empty array when PublishPress Authors is not active.
+     *
+     * @return array
+     */
+    private function getPpmaAuthorProperty(string $property): array
+    {
+        if (! taxonomy_exists('author')) {
+            return [];
+        }
+
+        $values = [];
+        foreach (AuthorsResolverTrait::readAssignedAuthors((int) $this->post->ID) as $author) {
+            $value = isset($author->$property) ? (string) $author->$property : '';
+            if ($value !== '') {
+                $values[] = $value;
+            }
+        }
+
+        return $values;
     }
 
     public function getValueAsString(string $property = ''): string
@@ -204,6 +234,8 @@ class PostResolver implements VariableResolverInterface
                 'author',
                 'terms',
                 'future',
+                'ppma_authors',
+                'ppma_author_emails',
             ]
         );
     }
