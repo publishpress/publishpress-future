@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added: PublishPress Authors workflow steps. Trigger: "Post authors are changed". Actions: "Set post authors", "Add post author", and "Remove post author". Post variables `ppma_authors` and `ppma_author_emails` are available when PublishPress Authors is active.
 - Added: WooCommerce workflow steps. Triggers: "Product price is changed", "Product stock is changed", "Order status is changed", and "Coupon is applied". Actions: "Expire a coupon", "Set product price", "Set product stock", "Change order status", "Add order note", "Create a coupon", "Generate a coupon code", "Create a product", and "Create an order". Pro steps for WooCommerce Subscriptions and Memberships: "Subscription status is changed", "Membership status is changed", "Change subscription status", "Cancel a subscription", "Add user to a membership", and "Remove user from a membership".
 - Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
+- Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
+- Security: User meta actions reject a protected key after WordPress removes slashes, and an update keeps backslashes in the stored value.
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
 
 [4.12.0] - 24 Nov, 2026

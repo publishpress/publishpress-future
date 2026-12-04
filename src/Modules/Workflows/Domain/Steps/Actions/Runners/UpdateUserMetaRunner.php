@@ -76,7 +76,7 @@ class UpdateUserMetaRunner implements StepRunnerInterface
                     return;
                 }
 
-                update_user_meta($userId, $metaKey, $metaValue);
+                update_user_meta($userId, $metaKey, wp_slash($metaValue));
 
                 $this->logger->debugWithArgs(
                     'User meta %1$s updated | User ID: %2$s | Slug: %3$s',

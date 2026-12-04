@@ -262,6 +262,28 @@ class UserActionsTest extends WPTestCase
         $this->assertSame(0, $orphanCount);
     }
 
+    public function testMetaRunnerKeepsBackslashesAndRejectsASlashedProtectedKey(): void
+    {
+        $authorId = self::factory()->user->create(['role' => 'administrator']);
+        $targetId = self::factory()->user->create(['role' => 'subscriber']);
+        $workflowId = $this->workflowPost($authorId);
+        $capabilitiesBefore = get_user_meta($targetId, 'wp_capabilities', true);
+        $runner = $this->metaRunner($workflowId);
+        $metaValue = 'C:\\Users\\ada';
+
+        $runner->setupCallback($targetId, [
+            'metaKey' => 'ppf_path',
+            'metaValue' => $metaValue,
+        ], $this->step());
+        $runner->setupCallback($targetId, [
+            'metaKey' => 'wp_capabilitie\\s',
+            'metaValue' => 'hacked',
+        ], $this->step());
+
+        $this->assertSame($metaValue, get_user_meta($targetId, 'ppf_path', true));
+        $this->assertSame($capabilitiesBefore, get_user_meta($targetId, 'wp_capabilities', true));
+    }
+
     public function testProtectedMetaIncludesAPrefixWithoutAnUnderscore(): void
     {
         global $wpdb;
@@ -274,6 +296,9 @@ class UserActionsTest extends WPTestCase
             $guard = new UserActionGuard();
             $this->assertTrue($guard->isProtectedUserMetaKey('sitecapabilities'));
             $this->assertTrue($guard->isProtectedUserMetaKey('siteuser_level'));
+            $this->assertTrue($guard->isProtectedUserMetaKey('wp_capabilitie\\s'));
+            $this->assertTrue($guard->isProtectedUserMetaKey('session_token\\s'));
+            $this->assertTrue($guard->isProtectedUserMetaKey('\\_application_passwords'));
             $this->assertFalse($guard->isProtectedUserMetaKey('nickname'));
         } finally {
             $wpdb->prefix = $prefix;

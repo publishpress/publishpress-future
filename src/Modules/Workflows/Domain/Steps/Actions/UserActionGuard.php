@@ -283,7 +283,8 @@ class UserActionGuard
      */
     public function isProtectedUserMetaKey(string $metaKey): bool
     {
-        $metaKey = strtolower($metaKey);
+        // update_metadata() unslashes the key before the write. Compare that stored key.
+        $metaKey = strtolower(wp_unslash($metaKey));
 
         if ($metaKey === 'session_tokens') {
             return true;
