@@ -20,6 +20,7 @@ class UserRolesModel implements UserRolesModelInterface
     public function getUserRolesAsOptions($filtered = false): array
     {
         $userRoles = $this->getUserRoles($filtered);
+        $options = [];
 
         foreach ($userRoles as $userRoleKey => $userRole) {
             $options[] = [
@@ -29,5 +30,26 @@ class UserRolesModel implements UserRolesModelInterface
         }
 
         return $options;
+    }
+
+    /**
+     * Role choices for a required select. The empty first option matches the
+     * stored default so the control does not display another role.
+     *
+     * @return array<int, array{label: string, value: string}>
+     *
+     * @since 4.12.0
+     */
+    public function getSelectableRoleOptions(): array
+    {
+        return array_merge(
+            [
+                [
+                    'label' => __('Select a role', 'post-expirator'),
+                    'value' => '',
+                ],
+            ],
+            $this->getUserRolesAsOptions()
+        );
     }
 }

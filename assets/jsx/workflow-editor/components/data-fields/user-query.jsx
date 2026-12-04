@@ -3,6 +3,8 @@ import { __ } from "@wordpress/i18n";
 import { useEffect } from "@wordpress/element";
 import { InlineMultiSelect } from "../inline-multi-select";
 import { __experimentalVStack as VStack } from "@wordpress/components";
+import { ListInput } from "./list-input";
+import { filterVariablesTreeByDataType } from "../../utils";
 
 
 export function UserQuery({
@@ -11,6 +13,7 @@ export function UserQuery({
     defaultValue,
     onChange,
     settings,
+    variables = [],
 }) {
     const userRoles = futureWorkflowEditor.userRoles;
 
@@ -65,6 +68,23 @@ export function UserQuery({
                             { label: __('Custom query', 'post-expirator'), value: 'custom' },
                         ]}
                         onChange={(value) => onChangeSetting({ settingName: "userSource", value })}
+                    />
+                )}
+
+                {acceptsInput && ! showCustomQueryFields && (
+                    <ListInput
+                        tree={[
+                            {
+                                id: "",
+                                name: "",
+                                children: [],
+                            },
+                            ...filterVariablesTreeByDataType(variables, ['user']),
+                        ]}
+                        name={name}
+                        label={__('User from a previous step', 'post-expirator')}
+                        defaultValue={defaultValue}
+                        onChange={onChange}
                     />
                 )}
 

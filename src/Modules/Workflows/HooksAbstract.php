@@ -374,4 +374,11 @@ abstract class HooksAbstract
      * @since 4.10.0
      */
     public const ACTION_REST_AFTER_INSERT_POST_TYPE = 'rest_after_insert_%s';
+
+    /**
+     * Maximum users returned by a custom user-action role query.
+     *
+     * @since 4.12.0
+     */
+    public const FILTER_USER_ACTION_QUERY_LIMIT = 'publishpress_future_user_action_query_limit';
 }
