@@ -98,6 +98,18 @@ class WorkflowsList implements InitializableInterface
             2
         );
 
+        $this->hooks->addFilter(
+            HooksAbstract::FILTER_DISPLAY_POST_STATES,
+            [$this, 'hideDraftPostState'],
+            10,
+            2
+        );
+
+        $this->hooks->addFilter(
+            sprintf(HooksAbstract::FILTER_VIEWS_EDIT_POST_TYPE, Module::POST_TYPE_WORKFLOW),
+            [$this, 'renameStatusViews']
+        );
+
         $this->hooks->addAction(
             HooksAbstract::ACTION_ADMIN_POST_CHANGE_WORKFLOW_STATUS,
             [$this, "updateWorkflowStatus"]
@@ -602,12 +614,108 @@ class WorkflowsList implements InitializableInterface
         }
     }
 
+    /**
+     * Drop the core Draft label on the workflow list.
+     *
+     * Inactive workflows are stored as draft. The status column already says Inactive.
+     *
+     * @param array<string, string> $postStates
+     * @param mixed                 $post
+     * @return array<string, string>
+     * @since 4.13.0
+     */
+    public function hideDraftPostState(array $postStates, mixed $post): array
+    {
+        if (! is_object($post) || ! isset($post->post_type)) {
+            return $postStates;
+        }
+
+        if ((string) $post->post_type !== Module::POST_TYPE_WORKFLOW) {
+            return $postStates;
+        }
+
+        if (! $this->isWorkflowListScreen()) {
+            return $postStates;
+        }
+
+        unset($postStates['draft']);
+
+        return $postStates;
+    }
+
+    /**
+     * Rename the Drafts and Published list views to Inactive and Active.
+     *
+     * @param array<string, string> $views
+     * @return array<string, string>
+     * @since 4.13.0
+     */
+    public function renameStatusViews(array $views): array
+    {
+        $labels = [
+            'draft' => __('Inactive', 'post-expirator'),
+            'publish' => __('Active', 'post-expirator'),
+        ];
+
+        foreach ($labels as $status => $label) {
+            if (! isset($views[$status]) || ! is_string($views[$status])) {
+                continue;
+            }
+
+            $views[$status] = $this->replaceViewLabel($views[$status], $label);
+        }
+
+        return $views;
+    }
+
+    /**
+     * @param string $viewHtml
+     * @param string $label
+     * @return string
+     * @since 4.13.0
+     */
+    private function replaceViewLabel(string $viewHtml, string $label): string
+    {
+        $safeLabel = esc_html($label);
+        $replaced = preg_replace_callback(
+            '/>([^<]*)(<span class="count">)/',
+            static function (array $matches) use ($safeLabel): string {
+                return '>' . $safeLabel . ' ' . $matches[2];
+            },
+            $viewHtml,
+            1
+        );
+
+        if (! is_string($replaced)) {
+            return $viewHtml;
+        }
+
+        return $replaced;
+    }
+
+    /**
+     * @return bool
+     * @since 4.13.0
+     */
+    private function isWorkflowListScreen(): bool
+    {
+        if (! function_exists('get_current_screen')) {
+            return false;
+        }
+
+        $screen = get_current_screen();
+
+        return is_object($screen)
+            && isset($screen->id)
+            && $screen->id === 'edit-' . Module::POST_TYPE_WORKFLOW;
+    }
+
     private function renderStatusToggleForm($postId, $isActive)
     {
         $title = $isActive ? __('Deactivate', 'post-expirator') : __('Activate', 'post-expirator');
         $newStatus = $isActive ? 'draft' : 'publish';
-        $icon = $isActive ? 'yes' : 'no';
-        $iconClass = $isActive ? 'active' : 'inactive';
+        $stateClass = $isActive ? 'active' : 'inactive';
+        $label = $isActive ? __('Active', 'post-expirator') : __('Inactive', 'post-expirator');
         $ariaLabel = $isActive
             ? __('Workflow is active. Deactivate workflow', 'post-expirator')
             : __('Workflow is inactive. Activate workflow', 'post-expirator');
@@ -617,8 +725,8 @@ class WorkflowsList implements InitializableInterface
             <input type="hidden" name="action" value="publishpress_future_change_workflow_status" />
             <input type="hidden" name="workflow_id" value="<?php echo esc_attr($postId); ?>" />
             <input type="hidden" name="new_status" value="<?php echo esc_attr($newStatus); ?>" />
-            <button type="submit" class="button-link" style="border: none; background: none; padding: 0; cursor: pointer;" aria-label="<?php echo esc_attr($ariaLabel); ?>" title="<?php echo esc_attr($title); ?>">
-                <i class="pp-future-workflow-status-icon dashicons dashicons-<?php echo esc_attr($icon); ?> <?php echo esc_attr($iconClass); ?>" aria-hidden="true"></i>
+            <button type="submit" class="button-link pp-future-workflow-status-toggle <?php echo esc_attr($stateClass); ?>" style="border: none; background: none; padding: 0; cursor: pointer;" aria-label="<?php echo esc_attr($ariaLabel); ?>" title="<?php echo esc_attr($title); ?>">
+                <?php echo esc_html($label); ?>
             </button>
         </form>
         <?php
