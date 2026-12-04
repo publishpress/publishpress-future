@@ -86,7 +86,7 @@ class RemovePostAuthorRunner implements StepRunnerInterface
                 }
 
                 $remaining = [];
-                foreach (get_post_authors($postId) as $author) {
+                foreach (self::readAssignedAuthors($postId) as $author) {
                     if (! empty($author->term_id) && ! isset($removeIds[(int) $author->term_id])) {
                         $remaining[] = $author;
                     }

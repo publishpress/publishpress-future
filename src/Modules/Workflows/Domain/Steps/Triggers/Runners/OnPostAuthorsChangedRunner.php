@@ -8,6 +8,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\ArrayR
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\IntegerResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\AuthorsResolverTrait;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostAuthorsChanged;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
@@ -64,6 +65,13 @@ class OnPostAuthorsChangedRunner implements TriggerRunnerInterface
      */
     private $workflowId;
 
+    /**
+     * Post IDs that gained an author term during the current set_object_terms call.
+     *
+     * @var array<int, true>
+     */
+    private $postsWithNewAuthorRelationships = [];
+
     public function __construct(
         HookableInterface $hooks,
         StepProcessorInterface $stepProcessor,
@@ -92,11 +100,32 @@ class OnPostAuthorsChangedRunner implements TriggerRunnerInterface
         $this->workflowId = $workflowId;
 
         $this->hooks->addAction(
+            'added_term_relationship',
+            [$this, 'recordAddedAuthorRelationship'],
+            10,
+            3
+        );
+
+        $this->hooks->addAction(
             HooksAbstract::ACTION_SET_OBJECT_TERMS,
             [$this, 'onAuthorsSavedCallback'],
             20,
             6
         );
+    }
+
+    /**
+     * @param int|string $objectId
+     * @param int|string $ttId
+     * @param string $taxonomy
+     */
+    public function recordAddedAuthorRelationship($objectId, $ttId, $taxonomy): void
+    {
+        if ($taxonomy !== 'author') {
+            return;
+        }
+
+        $this->postsWithNewAuthorRelationships[(int) $objectId] = true;
     }
 
     public function onAuthorsSavedCallback($objectId, $terms, $ttIds, $taxonomy, $append, $oldTtIds): void
@@ -105,10 +134,20 @@ class OnPostAuthorsChangedRunner implements TriggerRunnerInterface
             return;
         }
 
-        $newIds = $this->normalizeTermTaxonomyIds($ttIds);
-        $oldIds = $this->normalizeTermTaxonomyIds($oldTtIds);
-        if ($newIds === $oldIds) {
-            return;
+        $postIdForChange = (int) $objectId;
+        $addedRelationship = ! empty($this->postsWithNewAuthorRelationships[$postIdForChange]);
+        unset($this->postsWithNewAuthorRelationships[$postIdForChange]);
+
+        if ($append) {
+            if (! $addedRelationship) {
+                return;
+            }
+        } else {
+            $newIds = $this->normalizeTermTaxonomyIds($ttIds);
+            $oldIds = $this->normalizeTermTaxonomyIds($oldTtIds);
+            if ($newIds === $oldIds) {
+                return;
+            }
         }
 
         $postId = (int) $objectId;
@@ -120,15 +159,13 @@ class OnPostAuthorsChangedRunner implements TriggerRunnerInterface
 
         $names = [];
         $emails = [];
-        if (function_exists('get_post_authors')) {
-            foreach (get_post_authors($postId) as $author) {
-                if (! empty($author->display_name)) {
-                    $names[] = $author->display_name;
-                }
-                $email = isset($author->user_email) ? (string) $author->user_email : '';
-                if ($email !== '') {
-                    $emails[] = $email;
-                }
+        foreach (AuthorsResolverTrait::readAssignedAuthors($postId) as $author) {
+            if (! empty($author->display_name)) {
+                $names[] = $author->display_name;
+            }
+            $email = isset($author->user_email) ? (string) $author->user_email : '';
+            if ($email !== '') {
+                $emails[] = $email;
             }
         }
 

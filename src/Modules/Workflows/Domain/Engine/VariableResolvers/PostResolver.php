@@ -3,6 +3,7 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers;
 
 use PublishPress\Future\Core\HookableInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\AuthorsResolverTrait;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\VariableResolverInterface;
 
@@ -149,12 +150,12 @@ class PostResolver implements VariableResolverInterface
      */
     private function getPpmaAuthorProperty(string $property): array
     {
-        if (! function_exists('get_post_authors')) {
+        if (! taxonomy_exists('author')) {
             return [];
         }
 
         $values = [];
-        foreach (get_post_authors($this->post->ID) as $author) {
+        foreach (AuthorsResolverTrait::readAssignedAuthors((int) $this->post->ID) as $author) {
             $value = isset($author->$property) ? (string) $author->$property : '';
             if ($value !== '') {
                 $values[] = $value;

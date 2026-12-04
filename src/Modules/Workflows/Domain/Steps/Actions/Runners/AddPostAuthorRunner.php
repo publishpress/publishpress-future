@@ -82,7 +82,7 @@ class AddPostAuthorRunner implements StepRunnerInterface
 
                 // Merge with existing authors, de-duplicated by term ID.
                 $merged = [];
-                foreach (get_post_authors($postId) as $author) {
+                foreach (self::readAssignedAuthors($postId) as $author) {
                     if (! empty($author->term_id)) {
                         $merged[(int) $author->term_id] = $author;
                     }

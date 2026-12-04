@@ -144,11 +144,44 @@ trait AuthorsResolverTrait
     }
 
     /**
+     * Authors currently stored on the post. This does not call
+     * get_post_authors(), which can restore post_author when the term list is empty.
+     *
+     * @return Author[]
+     */
+    public static function readAssignedAuthors(int $postId): array
+    {
+        if ($postId <= 0 || ! taxonomy_exists('author') || ! class_exists(Author::class)) {
+            return [];
+        }
+
+        $terms = wp_get_object_terms($postId, 'author');
+        if (is_wp_error($terms) || ! is_array($terms)) {
+            return [];
+        }
+
+        $authors = [];
+        foreach ($terms as $term) {
+            if (! is_object($term) || empty($term->term_id)) {
+                continue;
+            }
+
+            $author = Author::get_by_term_id((int) $term->term_id);
+            if (is_object($author) && ! empty($author->term_id)) {
+                $authors[] = $author;
+            }
+        }
+
+        return $authors;
+    }
+
+    /**
      * @param Author[] $authors
      */
     private function savePostAuthors(int $postId, array $authors): void
     {
         Utils::set_post_authors($postId, $authors, true, $this->getAuthorSyncFallbackUserId());
+        do_action('publishpress_authors_flush_cache_for_post', $postId);
     }
 
     private function getAuthorSyncFallbackUserId(): int
