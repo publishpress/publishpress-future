@@ -855,7 +855,8 @@ return [
     ServicesAbstract::WORKFLOWS_REST_API_MANAGER => static function (ContainerInterface $container) {
         return new RestApiManager(
             $container->get(ServicesAbstract::HOOKS),
-            $container->get(ServicesAbstract::WORKFLOW_SANITIZATION_UTIL)
+            $container->get(ServicesAbstract::WORKFLOW_SANITIZATION_UTIL),
+            $container->get(ServicesAbstract::STEP_TYPES_MODEL)
         );
     },
 

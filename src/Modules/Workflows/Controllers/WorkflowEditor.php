@@ -18,6 +18,7 @@ use PublishPress\Future\Modules\Workflows\Models\PostTypesModel;
 use PublishPress\Future\Modules\Workflows\Models\TaxonomiesModel;
 use PublishPress\Future\Modules\Workflows\Models\UserRolesModel;
 use PublishPress\Future\Modules\Workflows\Module;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
 
 \defined('ABSPATH') || exit;
 
@@ -263,6 +264,8 @@ class WorkflowEditor implements InitializableInterface
                 "userRoles" => $userRoles,
                 "postAuthors" => $postAuthors,
                 "postTerms" => $postTerms,
+                "connectorsAdminUrl" => admin_url('options-connectors.php'),
+                "isAiTextGenerationAvailable" => WorkflowAiAvailability::isTextGenerationAvailable(),
             ]
         );
 

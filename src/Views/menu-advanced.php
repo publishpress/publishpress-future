@@ -3,6 +3,7 @@
 use PublishPress\Future\Core\DI\Container as DIContainer;
 use PublishPress\Future\Core\DI\ServicesAbstract;
 use PublishPress\Future\Modules\Settings\HooksAbstract;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
 
 defined('ABSPATH') || exit;
 
@@ -15,6 +16,8 @@ $hooks = $container->get(ServicesAbstract::HOOKS);
 $settingsFacade = $container->get(ServicesAbstract::SETTINGS);
 
 $preserveData = $settingsFacade->getSettingPreserveData();
+$aiWorkflowConfigured = WorkflowAiAvailability::isTextGenerationAvailable();
+$connectorsAdminUrl = admin_url('options-connectors.php');
 
 ?>
 <div class="pp-columns-wrapper<?php echo $showSideBar ? ' pp-enable-sidebar' : ''; ?>">
@@ -57,6 +60,32 @@ $preserveData = $settingsFacade->getSettingPreserveData();
                         </td>
                     </tr>
                 <?php endif; ?>
+                <tr valign="top">
+                    <th scope="row">
+                        <?php esc_html_e('Create workflows with AI', 'post-expirator'); ?>
+                    </th>
+                    <td>
+                        <p>
+                            <?php
+                            if ($aiWorkflowConfigured) {
+                                esc_html_e('Configured', 'post-expirator');
+                            } else {
+                                esc_html_e('Not configured', 'post-expirator');
+                            }
+                            ?>
+                            —
+                            <a href="<?php echo esc_url($connectorsAdminUrl); ?>">
+                                <?php esc_html_e('Open Connectors', 'post-expirator'); ?>
+                            </a>
+                        </p>
+                        <p class="description">
+                            <?php esc_html_e(
+                                'PublishPress does not host AI models. The site sends the workflow description and available step names to your connector. New workflows created with AI are saved as disabled drafts.',
+                                'post-expirator'
+                            ); ?>
+                        </p>
+                    </td>
+                </tr>
                 <tr valign="top">
                     <th scope="row">
                         <?php

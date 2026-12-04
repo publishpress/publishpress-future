@@ -10,6 +10,7 @@ use Codeception\Stub;
 use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Modules\Workflows\Rest\RestApiV1;
 use PublishPress\Future\Framework\WordPress\Utils\WorkflowSanitizationUtil;
+use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use lucatume\WPBrowser\TestCase\WPTestCase;
@@ -43,7 +44,9 @@ class RestApiV1Test extends WPTestCase
         $hooks = Stub::makeEmpty(HookableInterface::class);
         $workflowSanitization = new WorkflowSanitizationUtil();
 
-        $this->restApi = new RestApiV1($hooks, $workflowSanitization);
+        $stepTypesModel = Stub::makeEmpty(StepTypesModelInterface::class);
+
+        $this->restApi = new RestApiV1($hooks, $workflowSanitization, $stepTypesModel);
         $this->workflowSanitizationUtil = $workflowSanitization;
 
         // Use reflection to access private method for testing

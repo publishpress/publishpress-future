@@ -16,6 +16,8 @@ use PublishPress\Future\Modules\Workflows\CapabilitiesAbstract as WorkflowCapabi
 use PublishPress\Future\Modules\Workflows\Module;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
+use PublishPress\Future\Modules\Workflows\Rest\RestApiV1;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
 use Throwable;
 
 \defined('ABSPATH') || exit;
@@ -241,6 +243,42 @@ class WorkflowsList implements InitializableInterface
             ['wp-element', 'wp-components', 'wp-i18n'],
             PUBLISHPRESS_FUTURE_VERSION,
             true
+        );
+
+        wp_enqueue_script(
+            'pp-future-workflows-list-create-with-ai',
+            Plugin::getAssetUrl('js/workflowsListCreateWithAi.js'),
+            ['wp-element', 'wp-i18n', 'wp-api-fetch'],
+            PUBLISHPRESS_FUTURE_VERSION,
+            true
+        );
+
+        wp_localize_script(
+            'pp-future-workflows-list-create-with-ai',
+            'ppFutureWorkflowAiDraft',
+            [
+                'restUrl' => rest_url(RestApiV1::BASE_PATH . '/workflows/ai-draft'),
+                'nonce' => wp_create_nonce('wp_rest'),
+                'connectorsAdminUrl' => admin_url('options-connectors.php'),
+                'configured' => WorkflowAiAvailability::isTextGenerationAvailable(),
+                'i18n' => [
+                    'button' => __('Create with AI', 'post-expirator'),
+                    'title' => __('Create with AI', 'post-expirator'),
+                    'intro' => __('Describe the workflow you would like to create.', 'post-expirator'),
+                    'placeholder' => __(
+                        'Example: When a post is published, wait 7 days, move it to draft, and email the site admin.',
+                        'post-expirator'
+                    ),
+                    'cancel' => __('Cancel', 'post-expirator'),
+                    'create' => __('Create', 'post-expirator'),
+                    'notConfigured' => __(
+                        'Configure an AI text generation connector in PublishPress Connectors before creating workflows with AI.',
+                        'post-expirator'
+                    ),
+                    'settingsLink' => __('Open Connectors', 'post-expirator'),
+                    'failed' => __('The workflow draft could not be created.', 'post-expirator'),
+                ],
+            ]
         );
     }
 

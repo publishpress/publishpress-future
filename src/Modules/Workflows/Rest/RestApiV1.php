@@ -14,6 +14,11 @@ use PublishPress\Future\Modules\Workflows\Models\WorkflowsModel;
 use PublishPress\Future\Modules\Workflows\CapabilitiesAbstract;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Framework\WordPress\Utils\WorkflowSanitizationUtil;
+use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiDraftGenerator;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiDraftRateLimiter;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiStepCatalog;
 
 \defined('ABSPATH') || exit;
 
@@ -21,6 +26,10 @@ use PublishPress\Future\Framework\WordPress\Utils\WorkflowSanitizationUtil;
 class RestApiV1 implements RestApiManagerInterface
 {
     public const ERROR_WORKFLOW_NOT_FOUND = 'publishpressfuture_workflow_not_found';
+
+    public const ERROR_AI_NOT_CONFIGURED = 'publishpressfuture_ai_not_configured';
+
+    public const ERROR_AI_DRAFT_RATE_LIMITED = 'publishpressfuture_ai_draft_rate_limited';
 
     public const BASE_PATH = RestApiManager::API_BASE . '/v1';
 
@@ -43,12 +52,16 @@ class RestApiV1 implements RestApiManagerInterface
 
     private WorkflowSanitizationUtil $workflowSanitization;
 
+    private StepTypesModelInterface $stepTypesModel;
+
     public function __construct(
         HookableInterface $hooks,
-        WorkflowSanitizationUtil $workflowSanitization
+        WorkflowSanitizationUtil $workflowSanitization,
+        StepTypesModelInterface $stepTypesModel
     ) {
         $this->hooks = $hooks;
         $this->workflowSanitization = $workflowSanitization;
+        $this->stepTypesModel = $stepTypesModel;
     }
 
     public function register()
@@ -111,6 +124,33 @@ class RestApiV1 implements RestApiManagerInterface
                     return $this->hasValidNonce($request)
                         && current_user_can(self::PERMISSION_CREATE);
                 },
+                'show_in_index' => false,
+                'show_in_rest' => true,
+            ]
+        );
+
+        register_rest_route(
+            self::BASE_PATH,
+            '/workflows/ai-draft',
+            [
+                'methods' => WP_REST_Server::CREATABLE,
+                'callback' => [$this, 'createWorkflowAiDraft'],
+                'permission_callback' => function ($request) {
+                    return $this->hasValidRestNonce($request)
+                        && current_user_can(self::PERMISSION_CREATE);
+                },
+                'args' => [
+                    'description' => [
+                        'description' => __('Natural language description of the workflow to generate', 'post-expirator'),
+                        'type' => 'string',
+                        'required' => true,
+                    ],
+                    'workflow_id' => [
+                        'description' => __('Existing workflow ID to update instead of creating a new workflow', 'post-expirator'),
+                        'type' => 'integer',
+                        'required' => false,
+                    ],
+                ],
                 'show_in_index' => false,
                 'show_in_rest' => true,
             ]
@@ -267,6 +307,93 @@ class RestApiV1 implements RestApiManagerInterface
         $workflowModel->createNew();
 
         return rest_ensure_response($this->getWorkflowForResponse($workflowModel));
+    }
+
+    public function createWorkflowAiDraft($request)
+    {
+        if (! WorkflowAiAvailability::isTextGenerationAvailable()) {
+            return new WP_Error(
+                self::ERROR_AI_NOT_CONFIGURED,
+                __('Configure an AI connector in PublishPress Connectors before creating workflows with AI.', 'post-expirator'),
+                ['status' => 400]
+            );
+        }
+
+        $rateLimiter = new WorkflowAiDraftRateLimiter();
+
+        if ($rateLimiter->isLimited()) {
+            return new WP_Error(
+                self::ERROR_AI_DRAFT_RATE_LIMITED,
+                __('Too many AI workflow requests. Try again in a few minutes.', 'post-expirator'),
+                ['status' => 429]
+            );
+        }
+
+        $description = isset($request['description'])
+            ? \sanitize_textarea_field((string) $request['description'])
+            : '';
+
+        if ($description === '') {
+            return new WP_Error(
+                'rest_invalid_param',
+                __('A workflow description is required.', 'post-expirator'),
+                ['status' => 400]
+            );
+        }
+
+        if (strlen($description) > 2000) {
+            return new WP_Error(
+                'rest_invalid_param',
+                __('The workflow description is too long.', 'post-expirator'),
+                ['status' => 400]
+            );
+        }
+
+        $workflowId = isset($request['workflow_id']) ? (int) $request['workflow_id'] : 0;
+
+        $catalogBuilder = new WorkflowAiStepCatalog($this->hooks);
+        $catalog = $catalogBuilder->build($this->stepTypesModel);
+        $generator = new WorkflowAiDraftGenerator();
+        $flow = $generator->generate($description, $catalog);
+
+        if (is_wp_error($flow)) {
+            return $flow;
+        }
+
+        $sanitizedFlow = $this->sanitizeWorkflowData($flow);
+
+        $workflowModel = new WorkflowModel();
+
+        if ($workflowId > 0) {
+            if (! $workflowModel->load($workflowId)) {
+                return new WP_Error(
+                    self::ERROR_WORKFLOW_NOT_FOUND,
+                    __('Workflow not found', 'post-expirator'),
+                    ['status' => 404]
+                );
+            }
+        } else {
+            $workflowModel->createNew(false);
+        }
+
+        $title = wp_trim_words($description, 10, '...');
+
+        if ($title === '') {
+            $title = __('AI workflow draft', 'post-expirator');
+        }
+
+        $workflowModel->setTitle($title);
+        $workflowModel->setDescription($description);
+        $workflowModel->setFlow($sanitizedFlow);
+        $workflowModel->setStatus(WorkflowModel::STATUS_DISABLED);
+        $workflowModel->save();
+
+        $savedId = $workflowModel->getId();
+
+        return rest_ensure_response([
+            'id' => $savedId,
+            'editUrl' => admin_url('admin.php?page=future_workflow_editor&workflow=' . $savedId),
+        ]);
     }
 
     public function updateWorkflow($request)
@@ -477,17 +604,23 @@ class RestApiV1 implements RestApiManagerInterface
      */
     private function hasValidNonce($request)
     {
-        $nonce = $request->get_header('X-WP-Nonce');
-        if (!$nonce || !wp_verify_nonce($nonce, 'wp_rest')) {
+        if (! $this->hasValidRestNonce($request)) {
             return false;
         }
 
         $workflowNonce = $request->get_header('X-PP-Workflow-Nonce');
-        if (!$workflowNonce || !wp_verify_nonce($workflowNonce, 'pp_workflow_action')) {
+        if (! $workflowNonce || ! wp_verify_nonce($workflowNonce, 'pp_workflow_action')) {
             return false;
         }
 
         return true;
+    }
+
+    private function hasValidRestNonce($request): bool
+    {
+        $nonce = $request->get_header('X-WP-Nonce');
+
+        return (bool) ($nonce && wp_verify_nonce($nonce, 'wp_rest'));
     }
 
     public function getAuthors($request)
