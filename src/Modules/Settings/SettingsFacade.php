@@ -35,6 +35,34 @@ class SettingsFacade
     public const OPTION_METABOX_CHECKBOX_LABEL = 'expirationdateMetaboxCheckboxLabel';
 
     /**
+     * Site-supplied API key for workflow drafts. Not autoloaded.
+     * Never add this option to getAdvancedSettings(). MCP clients read that array.
+     *
+     * @since 4.13.0
+     */
+    public const OPTION_AI_WORKFLOW_API_KEY = 'ppfuture_ai_workflow_api_key';
+
+    /**
+     * @since 4.13.0
+     */
+    public const OPTION_AI_WORKFLOW_MODEL = 'ppfuture_ai_workflow_model';
+
+    /**
+     * @since 4.13.0
+     */
+    public const OPTION_AI_WORKFLOW_BASE_URL = 'ppfuture_ai_workflow_base_url';
+
+    /**
+     * @since 4.13.0
+     */
+    public const DEFAULT_AI_WORKFLOW_MODEL = 'gpt-4.1-mini';
+
+    /**
+     * @since 4.13.0
+     */
+    public const DEFAULT_AI_WORKFLOW_BASE_URL = 'https://api.openai.com/v1';
+
+    /**
      * @var HookableInterface
      */
     private $hooks;
@@ -100,9 +128,12 @@ class SettingsFacade
         $allOptions = array_merge(
             $allOptions,
             [
-                self::OPTION_STEP_SCHEDULE_COMPRESSED_ARGS,
-                self::OPTION_SCHEDULED_STEP_CLEANUP_STATUS,
-                self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION,
+                self::OPTION_STEP_SCHEDULE_COMPRESSED_ARGS => self::OPTION_STEP_SCHEDULE_COMPRESSED_ARGS,
+                self::OPTION_SCHEDULED_STEP_CLEANUP_STATUS => self::OPTION_SCHEDULED_STEP_CLEANUP_STATUS,
+                self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION => self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION,
+                self::OPTION_AI_WORKFLOW_API_KEY => self::OPTION_AI_WORKFLOW_API_KEY,
+                self::OPTION_AI_WORKFLOW_MODEL => self::OPTION_AI_WORKFLOW_MODEL,
+                self::OPTION_AI_WORKFLOW_BASE_URL => self::OPTION_AI_WORKFLOW_BASE_URL,
             ]
         );
 
@@ -383,6 +414,84 @@ class SettingsFacade
     {
         $value = $value && PUBLISHPRESS_FUTURE_WORKFLOW_EXPERIMENTAL;
         $this->options->updateOption(self::OPTION_EXPERIMENTAL_ENABLED, $value);
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    public function getAiWorkflowApiKey(): string
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_API_KEY, '');
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Empty string deletes the option so the secret is not left in the database.
+     *
+     * @since 4.13.0
+     */
+    public function setAiWorkflowApiKey(string $value): void
+    {
+        if ($value === '') {
+            $this->options->deleteOption(self::OPTION_AI_WORKFLOW_API_KEY);
+
+            return;
+        }
+
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_API_KEY, $value, false);
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    public function getAiWorkflowApiKeyConfigured(): bool
+    {
+        return $this->getAiWorkflowApiKey() !== '';
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    public function getAiWorkflowModel(): string
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_MODEL, self::DEFAULT_AI_WORKFLOW_MODEL);
+
+        if (! is_string($value) || $value === '') {
+            return self::DEFAULT_AI_WORKFLOW_MODEL;
+        }
+
+        return $value;
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    public function setAiWorkflowModel(string $value): void
+    {
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_MODEL, $value);
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    public function getAiWorkflowBaseUrl(): string
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_BASE_URL, self::DEFAULT_AI_WORKFLOW_BASE_URL);
+
+        if (! is_string($value) || $value === '') {
+            return self::DEFAULT_AI_WORKFLOW_BASE_URL;
+        }
+
+        return $value;
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    public function setAiWorkflowBaseUrl(string $value): void
+    {
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_BASE_URL, $value);
     }
 
     public function setStepScheduleCompressedArgsStatus(bool $value): void
@@ -669,6 +778,8 @@ class SettingsFacade
 
     public function getAdvancedSettings(): array
     {
+        // AI workflow URL, model, and API key are not included.
+        // MCP SettingsService exposes this array to API clients.
         $settings = [
             'stepScheduleCompressedArgs' => $this->getStepScheduleCompressedArgsStatus(),
             'scheduledWorkflowStepsCleanup' => $this->getScheduledWorkflowStepsCleanupStatus(),

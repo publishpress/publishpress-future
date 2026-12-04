@@ -8,3 +8,67 @@
     margin: 0;
     padding: 0;
 }
+
+.pp-future-ai-create-host {
+    display: inline;
+    margin-left: 8px;
+}
+
+.pp-future-ai-create-host .button {
+    vertical-align: baseline;
+}
+
+.pp-future-ai-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 10vh 16px 16px;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.pp-future-ai-dialog {
+    box-sizing: border-box;
+    width: 520px;
+    max-width: 100%;
+    padding: 16px 20px 20px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    box-shadow: 0 3px 30px rgba(0, 0, 0, 0.2);
+}
+
+.pp-future-ai-dialog h2 {
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: 1.3em;
+    line-height: 1.4;
+}
+
+.pp-future-ai-dialog p {
+    margin: 0 0 12px;
+}
+
+.pp-future-ai-dialog textarea {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    margin: 0 0 12px;
+}
+
+.pp-future-ai-dialog-notice {
+    padding: 8px 12px;
+    background: #f0f6fc;
+    border-left: 4px solid #72aee6;
+}
+
+.pp-future-ai-dialog-error {
+    color: #d63638;
+}
+
+.pp-future-ai-dialog-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}

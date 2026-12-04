@@ -331,6 +331,8 @@ class Controller implements InitializableInterface
                 : 0;
             $this->settings->setPreserveData($preserveData);
 
+            $this->saveAiWorkflowSettings();
+
             // Redirect to the same page with a success parameter
             $redirect_url = add_query_arg(
                 'settings-updated',
@@ -340,6 +342,119 @@ class Controller implements InitializableInterface
             wp_redirect($redirect_url);
             exit;
         }
+    }
+
+    /**
+     * Saves the OpenAI-compatible workflow draft settings from the advanced form.
+     *
+     * @since 4.13.0
+     */
+    private function saveAiWorkflowSettings(): void
+    {
+        $this->saveAiWorkflowBaseUrl();
+        $this->saveAiWorkflowModel();
+        $this->saveAiWorkflowApiKey();
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    private function saveAiWorkflowBaseUrl(): void
+    {
+        // Nonce is checked in processFormSubmission(). esc_url_raw sanitizes the value below.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $raw = isset($_POST['future-ai-workflow-base-url']) ? (string) wp_unslash($_POST['future-ai-workflow-base-url']) : '';
+        $url = rtrim(esc_url_raw(trim($raw)), '/');
+
+        if ($url === '') {
+            $this->settings->setAiWorkflowBaseUrl(SettingsFacade::DEFAULT_AI_WORKFLOW_BASE_URL);
+
+            return;
+        }
+
+        if (! $this->isAllowedAiWorkflowBaseUrl($url)) {
+            return;
+        }
+
+        $this->settings->setAiWorkflowBaseUrl($url);
+    }
+
+    /**
+     * Accept only https URLs that have a host and no username or password.
+     *
+     * @since 4.13.0
+     */
+    private function isAllowedAiWorkflowBaseUrl(string $url): bool
+    {
+        $parts = wp_parse_url($url);
+
+        if (! is_array($parts)) {
+            return false;
+        }
+
+        if (($parts['scheme'] ?? '') !== 'https') {
+            return false;
+        }
+
+        if (! isset($parts['host']) || $parts['host'] === '') {
+            return false;
+        }
+
+        if (! empty($parts['user']) || ! empty($parts['pass'])) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    private function saveAiWorkflowModel(): void
+    {
+        // Nonce is checked in processFormSubmission().
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $model = isset($_POST['future-ai-workflow-model']) ? sanitize_text_field(wp_unslash((string) $_POST['future-ai-workflow-model'])) : '';
+
+        if ($model === '') {
+            $model = SettingsFacade::DEFAULT_AI_WORKFLOW_MODEL;
+        }
+
+        if (strlen($model) > 100) {
+            $model = substr($model, 0, 100);
+        }
+
+        $this->settings->setAiWorkflowModel($model);
+    }
+
+    /**
+     * A blank key does not replace the saved key. The clear checkbox deletes it.
+     *
+     * @since 4.13.0
+     */
+    private function saveAiWorkflowApiKey(): void
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if (isset($_POST['future-ai-workflow-clear-key'])) {
+            $this->settings->setAiWorkflowApiKey('');
+
+            return;
+        }
+
+        // Nonce is checked in processFormSubmission(). Tags are stripped on the next line.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $key = isset($_POST['future-ai-workflow-api-key']) ? trim((string) wp_unslash($_POST['future-ai-workflow-api-key'])) : '';
+        $key = trim(wp_strip_all_tags($key));
+
+        if ($key === '') {
+            return;
+        }
+
+        if (strlen($key) > 500) {
+            $key = substr($key, 0, 500);
+        }
+
+        $this->settings->setAiWorkflowApiKey($key);
     }
 
     private function getCurrentTab()
