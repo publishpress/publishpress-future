@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
 - Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
+- Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
 
 [4.12.0] - 24 Nov, 2026
 
