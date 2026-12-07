@@ -6062,16 +6062,16 @@
         },
         {
             "name": "publishpress/dev-workspace",
-            "version": "2.1.9",
+            "version": "2.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/publishpress/library-dev-workspace.git",
-                "reference": "b3498610f11a197d406e3ea693a6ed6b6f4b7c93"
+                "reference": "8eb68e95cd7996749ea6a03209c2cd680a3207ef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/publishpress/library-dev-workspace/zipball/b3498610f11a197d406e3ea693a6ed6b6f4b7c93",
-                "reference": "b3498610f11a197d406e3ea693a6ed6b6f4b7c93",
+                "url": "https://api.github.com/repos/publishpress/library-dev-workspace/zipball/8eb68e95cd7996749ea6a03209c2cd680a3207ef",
+                "reference": "8eb68e95cd7996749ea6a03209c2cd680a3207ef",
                 "shasum": ""
             },
             "require": {
@@ -6128,9 +6128,9 @@
             "description": "Shared Composer scripts for PublishPress plugins",
             "support": {
                 "issues": "https://github.com/publishpress/library-dev-workspace/issues",
-                "source": "https://github.com/publishpress/library-dev-workspace/tree/2.1.9"
+                "source": "https://github.com/publishpress/library-dev-workspace/tree/2.1.10"
             },
-            "time": "2026-12-07T20:04:33+00:00"
+            "time": "2026-12-07T20:16:04+00:00"
         },
         {
             "name": "publishpress/publishpress-phpcs-standards",

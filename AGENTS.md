@@ -2,6 +2,8 @@
 
 ## Release
 
+Read `vendor/publishpress/dev-workspace/.agents/skills/release-plugin/SKILL.md` before a release. That file is the canonical procedure.
+
 `composer release` with no arguments starts the browser UI and blocks.
 
 1. `composer release -- --help --json`
