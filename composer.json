@@ -46,7 +46,8 @@
         "plugin-lang-domain": "post-expirator",
         "plugin-github-repo": "publishpress/publishpress-future",
         "plugin-composer-package": "publishpress/publishpress-future",
-        "test-suites": ["unit", "integration", "e2e"]
+        "test-suites": ["unit", "integration", "e2e"],
+        "release-presets": ["plugin-free-stable", "plugin-free-unstable"]
     },
     "scripts": {
         "check:all": [
