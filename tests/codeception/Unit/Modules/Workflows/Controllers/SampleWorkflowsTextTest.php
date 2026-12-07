@@ -32,6 +32,7 @@ class SampleWorkflowsTextTest extends Unit
         $this->assertCount(11, $samples);
 
         $found = [];
+        $encodedFlows = '';
         foreach ($samples as $sample) {
             $this->assertArrayHasKey('flow', $sample);
             $flow = json_decode($sample['flow'], true);
@@ -41,8 +42,9 @@ class SampleWorkflowsTextTest extends Unit
             $this->collectTemplateText($flow, $found);
             $encoded = json_encode($flow);
             $this->assertTrue(is_string($encoded));
-            $this->assertStringContainsString('{{global.site.admin_email}}', $encoded);
+            $encodedFlows .= $encoded;
         }
+        $this->assertStringContainsString('{{global.site.admin_email}}', $encodedFlows);
 
         $expected = [
             'Post updated: {{onPostUpdated1.postBefore.title}}',

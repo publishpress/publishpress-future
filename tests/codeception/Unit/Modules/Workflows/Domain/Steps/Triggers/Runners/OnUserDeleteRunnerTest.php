@@ -54,7 +54,16 @@ namespace {
         {
             $userId = (int) $userId;
 
-            return $GLOBALS['ppf_test_userdata'][$userId] ?? false;
+            if (isset($GLOBALS['ppf_test_userdata'][$userId])) {
+                return $GLOBALS['ppf_test_userdata'][$userId];
+            }
+
+            $class = 'unit\\Modules\\Workflows\\Domain\\Steps\\Triggers\\Runners\\OnUserCreateRunnerTest';
+            if (class_exists($class, false) && isset($class::$users[$userId])) {
+                return $class::$users[$userId];
+            }
+
+            return false;
         }
     }
 
