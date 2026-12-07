@@ -2,6 +2,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
 - Added: Workflow step "Send confirmation email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
 - Added: The "Cart order created" trigger outputs `customerEmail`.
 - Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
