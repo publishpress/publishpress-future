@@ -18,6 +18,10 @@
     padding: 0 12px;
 }
 
+.workflow-editor-public-link-notice.components-notice {
+    margin: 12px 16px;
+}
+
 .components-notice-list .components-notice__dismiss {
     margin-top: 12px;
 }

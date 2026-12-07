@@ -2,6 +2,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Changed: The choice email requires a logged-in recipient by default. The editor shows a danger sign when that requirement is off.
+- Fixed: The description under a toggle field no longer covers the switch.
+- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
+- Added: Workflow step "Send choice email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
+- Added: The "Cart order created" trigger outputs `customerEmail`.
 - Changed: Sample workflow titles, descriptions, and the text inside sample steps are stored in the site locale when those samples are first created (Issue #1805).
 - Changed: The Action Workflows list shows Active or Inactive in the status column, and its Drafts and Published views use those words (Issue #1805).
 - Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).

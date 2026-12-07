@@ -97,6 +97,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\DeletePos
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\QueryPostsRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\RemovePostTermRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\ScheduleDelayRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendConfirmationEmailRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendEmailRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendRayRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SetPostTermRunner;
@@ -1646,6 +1647,13 @@ return [
                         $generalStepProcessor,
                         $container->get(ServicesAbstract::EMAIL),
                         $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case SendConfirmationEmailRunner::getNodeTypeName():
+                    $stepRunner = new SendConfirmationEmailRunner(
+                        $generalStepProcessor,
                         $workflowLogger
                     );
                     break;

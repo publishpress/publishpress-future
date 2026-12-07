@@ -554,6 +554,44 @@ a.react-flow__node-pro-badge:focus {
     margin-top: 2px;
 }
 
+.react-flow__node-danger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 100%;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    padding: 0;
+    background-color: #ffbf47;
+    color: #1d2327;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.react-flow__node-danger .node-icon {
+    display: flex;
+    margin-top: 0;
+}
+
+.react-flow__node-danger:focus-visible {
+    outline: 2px solid #1d2327;
+    outline-offset: 1px;
+}
+
+.react-flow__node-danger-popover .components-popover__content {
+    width: 360px;
+    box-sizing: border-box;
+    padding: 12px 14px;
+}
+
+.react-flow__node-danger-notice {
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+}
+
 body.workflow-editor.is-free .react-flow__node-handle-name {
     color: #646970;
 }
