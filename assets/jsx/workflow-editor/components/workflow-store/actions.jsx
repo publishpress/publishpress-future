@@ -2,14 +2,32 @@ import { dispatch, select } from '@wordpress/data';
 import { apiFetch } from '@wordpress/data-controls';
 import { STORE_NAME } from './name';
 import { __ } from '@wordpress/i18n';
+import {
+    buildEditorPayloadFromAiDraftResult,
+    consumeAiDraftHydrate,
+} from '../../../utils/workflow-ai-draft-hydrate';
 
 const { apiUrl, nonce, workflowNonce } = window.futureWorkflowEditor;
 
 const editableAttributes = ['title', 'description', 'flow', 'status', 'debugRayShowQueries', 'debugRayShowEmails', 'debugRayShowWordPressErrors', 'debugRayShowCurrentRunningStep'];
 
+let setupEditorLoadGeneration = 0;
+
 export function* setupEditor(workflowId) {
+    const loadGeneration = ++setupEditorLoadGeneration;
+
     yield {type: 'LOAD_WORKFLOW_START'};
     workflowId = parseInt(workflowId, 10);
+
+    if (workflowId > 0) {
+        const hydrated = consumeAiDraftHydrate(workflowId);
+
+        if (hydrated && loadGeneration === setupEditorLoadGeneration) {
+            yield {type: 'LOAD_WORKFLOW_SUCCESS', payload: hydrated};
+
+            return;
+        }
+    }
 
     if (workflowId == 0) {
         yield {type: 'CREATE_WORKFLOW_START'};
@@ -25,8 +43,16 @@ export function* setupEditor(workflowId) {
                 },
             });
 
+            if (loadGeneration !== setupEditorLoadGeneration) {
+                return;
+            }
+
             yield {type: 'CREATE_WORKFLOW_SUCCESS', payload: workflow};
         } catch (error) {
+            if (loadGeneration !== setupEditorLoadGeneration) {
+                return;
+            }
+
             dispatch('core/notices').createErrorNotice(
                 __('Unable to create a new workflow. Please try again.', 'post-expirator')
             );
@@ -45,8 +71,16 @@ export function* setupEditor(workflowId) {
                 },
             });
 
+            if (loadGeneration !== setupEditorLoadGeneration) {
+                return;
+            }
+
             yield {type: 'LOAD_WORKFLOW_SUCCESS', payload: workflow};
         } catch (error) {
+            if (loadGeneration !== setupEditorLoadGeneration) {
+                return;
+            }
+
             dispatch('core/notices').createErrorNotice(
                 __('Unable to load the workflow. Please try again.', 'post-expirator')
             );
@@ -251,6 +285,30 @@ export const setFlow = (flow) => {
     return {
         type: 'SET_FLOW',
         payload: flow,
+    };
+};
+
+/**
+ * Hydrate the editor from a successful workflows/ai-draft response (no extra GET).
+ *
+ * @param {Record<string, unknown>} result REST response body.
+ */
+export const applyAiDraftToEditor = (result) => {
+    const payload = buildEditorPayloadFromAiDraftResult(result);
+
+    if (!payload) {
+        return {type: 'LOAD_WORKFLOW_FAILURE'};
+    }
+
+    const id = payload.id;
+
+    if (id > 0) {
+        window.history.pushState({}, '', `?page=future_workflow_editor&workflow=${id}`);
+    }
+
+    return {
+        type: 'APPLY_AI_DRAFT_SUCCESS',
+        payload,
     };
 };
 

@@ -284,6 +284,32 @@ class PostExpirator_Display
                 echo "<div id='message' class='updated fade'><p>";
                 esc_html_e('Debugging Enabled', 'post-expirator');
                 echo '</p></div>';
+            } elseif (isset($_POST['workflow-ai-debug-disable'])) {
+                $this->settingsFacade->setWorkflowAiDebugEnabled(false);
+                $this->settingsFacade->purgeCache();
+                echo "<div id='message' class='updated fade'><p>";
+                esc_html_e('Workflow AI debug disabled', 'post-expirator');
+                echo '</p></div>';
+            } elseif (isset($_POST['workflow-ai-debug-enable'])) {
+                $this->settingsFacade->setWorkflowAiDebugEnabled(true);
+                $this->settingsFacade->purgeCache();
+                echo "<div id='message' class='updated fade'><p>";
+                esc_html_e('Workflow AI debug enabled', 'post-expirator');
+                echo '</p></div>';
+            } elseif (isset($_POST['workflow-ai-rate-limit-save'])) {
+                $maxAttempts = isset($_POST['workflow_ai_draft_max_attempts'])
+                    ? (int) $_POST['workflow_ai_draft_max_attempts']
+                    : SettingsFacade::DEFAULT_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS;
+                $windowSeconds = isset($_POST['workflow_ai_draft_window_seconds'])
+                    ? (int) $_POST['workflow_ai_draft_window_seconds']
+                    : SettingsFacade::DEFAULT_WORKFLOW_AI_DRAFT_WINDOW_SECONDS;
+
+                $this->settingsFacade->setWorkflowAiDraftMaxAttempts($maxAttempts);
+                $this->settingsFacade->setWorkflowAiDraftWindowSeconds($windowSeconds);
+                $this->settingsFacade->purgeCache();
+                echo "<div id='message' class='updated fade'><p>";
+                esc_html_e('Workflow AI rate limit updated', 'post-expirator');
+                echo '</p></div>';
             } elseif (isset($_POST['purge-debug'])) {
                 require_once POSTEXPIRATOR_LEGACYDIR . '/debug.php';
 

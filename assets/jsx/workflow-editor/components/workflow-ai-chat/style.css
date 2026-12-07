@@ -1,0 +1,158 @@
+.future-workflow-ai-chat {
+    position: fixed;
+    z-index: 1000010;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 32px);
+    box-sizing: border-box;
+}
+
+.future-workflow-ai-chat__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f6f7f7;
+    border-radius: 8px 8px 0 0;
+    flex-shrink: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.future-workflow-ai-chat__header:active {
+    cursor: grabbing;
+}
+
+.future-workflow-ai-chat__title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.future-workflow-ai-chat__header-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.future-workflow-ai-chat__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.future-workflow-ai-chat__messages {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 80px;
+    padding: 8px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.future-workflow-ai-chat__message {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.future-workflow-ai-chat__message:last-child {
+    margin-bottom: 0;
+}
+
+.future-workflow-ai-chat__message--user {
+    background: #e7f5fe;
+    margin-left: 24px;
+}
+
+.future-workflow-ai-chat__message--assistant {
+    background: #f0f0f1;
+    margin-right: 24px;
+}
+
+.future-workflow-ai-chat__message--error {
+    background: #fcf0f1;
+    color: #8a2424;
+    margin-right: 8px;
+}
+
+.future-workflow-ai-chat__message-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+    opacity: 0.75;
+}
+
+.future-workflow-ai-chat__composer textarea {
+    resize: vertical;
+    min-height: 72px;
+}
+
+.future-workflow-ai-chat__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.future-workflow-ai-chat--minimized {
+    max-height: none;
+    width: auto;
+}
+
+.future-workflow-ai-chat--minimized .future-workflow-ai-chat__body {
+    display: none;
+}
+
+.future-workflow-ai-chat__resize-handle {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+.future-workflow-ai-chat__resize-handle::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #949494;
+    border-bottom: 2px solid #949494;
+    border-radius: 0 0 2px 0;
+    pointer-events: none;
+}
+
+.future-workflow-ai-chat__resize-handle:hover::after,
+.future-workflow-ai-chat__resize-handle:focus-visible::after {
+    border-color: #2271b1;
+}

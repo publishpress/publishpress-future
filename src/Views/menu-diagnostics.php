@@ -5,6 +5,8 @@ use PublishPress\Future\Core\DI\ServicesAbstract;
 use PublishPress\Future\Modules\Debug\HooksAbstract;
 use PublishPress\Future\Framework\Database\Interfaces\DBTableSchemaInterface;
 use PublishPress\Future\Modules\Settings\HooksAbstract as SettingsHooksAbstract;
+use PublishPress\Future\Modules\Settings\SettingsFacade;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
 
 defined('ABSPATH') || exit;
 
@@ -13,6 +15,7 @@ defined('ABSPATH') || exit;
 $container = Container::getInstance();
 $debug = $container->get(ServicesAbstract::DEBUG);
 $hooks = $container->get(ServicesAbstract::HOOKS);
+$settingsFacade = $container->get(ServicesAbstract::SETTINGS);
 $dateTimeFacade = $container->get(ServicesAbstract::DATETIME);
 
 /**
@@ -42,6 +45,11 @@ $schemaHealthErrors = [
 ];
 
 $rayDebugIsInstalled = function_exists('ray');
+$aiWorkflowConfigured = WorkflowAiAvailability::isTextGenerationAvailable();
+$connectorsAdminUrl = admin_url('options-connectors.php');
+$workflowAiDebugEnabled = $settingsFacade->getWorkflowAiDebugEnabled();
+$workflowAiDraftMaxAttempts = $settingsFacade->getWorkflowAiDraftMaxAttempts();
+$workflowAiDraftWindowSeconds = $settingsFacade->getWorkflowAiDraftWindowSeconds();
 ?>
 
 <div class="pp-columns-wrapper<?php echo $showSideBar ? ' pp-enable-sidebar' : ''; ?>">
@@ -152,6 +160,104 @@ $rayDebugIsInstalled = function_exists('ray');
                                 'Enable Debugging',
                                 'post-expirator'
                             ) . '" />'; ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <tr id="diagnostics-workflow-ai-connectors">
+                    <th scope="row"><?php esc_html_e('Workflow AI connectors', 'post-expirator'); ?></th>
+                    <td>
+                        <?php if ($aiWorkflowConfigured) : ?>
+                            <i class="dashicons dashicons-yes pe-status pe-status-enabled" aria-hidden="true"></i>
+                            <span><?php esc_html_e('Configured', 'post-expirator'); ?></span>
+                        <?php else : ?>
+                            <i class="dashicons dashicons-no-alt pe-status pe-status-disabled" aria-hidden="true"></i>
+                            <span><?php esc_html_e('Not configured', 'post-expirator'); ?></span>
+                            —
+                            <a href="<?php echo esc_url($connectorsAdminUrl); ?>">
+                                <?php esc_html_e('Open Connectors', 'post-expirator'); ?>
+                            </a>
+                        <?php endif; ?>
+                        <p class="description">
+                            <?php esc_html_e(
+                                'Create with AI needs a text-generation connector in PublishPress Connectors. The plugin does not host AI models.',
+                                'post-expirator'
+                            ); ?>
+                        </p>
+                    </td>
+                </tr>
+                <tr id="diagnostics-workflow-ai-rate-limit">
+                    <th scope="row"><?php esc_html_e('Workflow AI rate limit', 'post-expirator'); ?></th>
+                    <td>
+                        <label class="screen-reader-text" for="workflow_ai_draft_max_attempts">
+                            <?php esc_html_e('Max requests per window', 'post-expirator'); ?>
+                        </label>
+                        <input
+                            type="number"
+                            class="small-text"
+                            name="workflow_ai_draft_max_attempts"
+                            id="workflow_ai_draft_max_attempts"
+                            value="<?php echo esc_attr((string) $workflowAiDraftMaxAttempts); ?>"
+                            min="1"
+                            max="100"
+                            step="1"
+                        />
+                        <?php esc_html_e('requests per', 'post-expirator'); ?>
+                        <label class="screen-reader-text" for="workflow_ai_draft_window_seconds">
+                            <?php esc_html_e('Window length in seconds', 'post-expirator'); ?>
+                        </label>
+                        <input
+                            type="number"
+                            class="small-text"
+                            name="workflow_ai_draft_window_seconds"
+                            id="workflow_ai_draft_window_seconds"
+                            value="<?php echo esc_attr((string) $workflowAiDraftWindowSeconds); ?>"
+                            min="60"
+                            max="3600"
+                            step="60"
+                        />
+                        <?php esc_html_e('seconds (per user)', 'post-expirator'); ?>
+                        <input type="submit" class="button" name="workflow-ai-rate-limit-save" value="<?php
+                            esc_attr_e('Save', 'post-expirator'); ?>" />
+                        <p class="description">
+                            <?php
+                            printf(
+                                /* translators: 1: default max attempts, 2: default window seconds */
+                                esc_html__(
+                                    'Limits Create with AI and Workflow Assistant calls. Default is %1$d requests per %2$d seconds. Workflow AI debug skips the limit.',
+                                    'post-expirator'
+                                ),
+                                SettingsFacade::DEFAULT_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS,
+                                SettingsFacade::DEFAULT_WORKFLOW_AI_DRAFT_WINDOW_SECONDS
+                            );
+                            ?>
+                        </p>
+                    </td>
+                </tr>
+                <tr id="diagnostics-workflow-ai-debug">
+                    <th scope="row"><?php esc_html_e('Workflow AI debug', 'post-expirator'); ?></th>
+                    <td>
+                        <?php if ($workflowAiDebugEnabled) : ?>
+                            <i class="dashicons dashicons-yes pe-status pe-status-enabled" aria-hidden="true"></i>
+                            <span><?php esc_html_e('Enabled', 'post-expirator'); ?></span>
+                            <input type="submit" class="button" name="workflow-ai-debug-disable" id="workflow-ai-debug-disable" value="<?php
+                                esc_attr_e('Disable Workflow AI Debug', 'post-expirator'); ?>" />
+                            <p class="description">
+                                <?php esc_html_e(
+                                    'Administrators see “Include AI debug” in Create with AI to inspect prompts, schema, catalog summary, and model output.',
+                                    'post-expirator'
+                                ); ?>
+                            </p>
+                        <?php else : ?>
+                            <i class="dashicons dashicons-no-alt pe-status pe-status-disabled" aria-hidden="true"></i>
+                            <span><?php esc_html_e('Disabled', 'post-expirator'); ?></span>
+                            <input type="submit" class="button" name="workflow-ai-debug-enable" id="workflow-ai-debug-enable" value="<?php
+                                esc_attr_e('Enable Workflow AI Debug', 'post-expirator'); ?>" />
+                            <p class="description">
+                                <?php esc_html_e(
+                                    'Independent of Debug Logging. Enables the optional AI debug payload when creating workflows with AI.',
+                                    'post-expirator'
+                                ); ?>
+                            </p>
                         <?php endif; ?>
                     </td>
                 </tr>

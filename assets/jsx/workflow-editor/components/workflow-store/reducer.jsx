@@ -849,6 +849,8 @@ export const reducer = (state = DEFAULT_STATE, action) => {
             return loadWorkflowStart(state, action);
         case 'LOAD_WORKFLOW_SUCCESS':
             return loadWorkflowSuccess(state, action);
+        case 'APPLY_AI_DRAFT_SUCCESS':
+            return loadWorkflowSuccess(state, action);
         case 'LOAD_WORKFLOW_FAILURE':
             return loadWorkflowFailure(state, action);
         case 'SAVE_AS_DRAFT_START':

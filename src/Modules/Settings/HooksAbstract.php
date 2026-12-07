@@ -12,6 +12,7 @@ abstract class HooksAbstract
 {
     public const ACTION_DELETE_ALL_SETTINGS = 'publishpressfuture_delete_settings';
     public const FILTER_DEBUG_ENABLED = 'publishpressfuture_debug_enabled';
+    public const FILTER_WORKFLOW_AI_DEBUG_ENABLED = 'publishpressfuture_workflow_ai_debug_enabled';
     public const ACTION_SAVE_TAB_PREFIX = 'publishpressfuture_save_tab_';
     public const FILTER_ALLOWED_TABS = 'publishpressfuture_allowed_tabs';
     public const FILTER_ALLOWED_SETTINGS_TABS = 'publishpressfuture_allowed_settings_tabs';
