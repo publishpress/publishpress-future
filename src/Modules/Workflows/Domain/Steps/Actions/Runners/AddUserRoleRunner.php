@@ -8,6 +8,8 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
+\defined('ABSPATH') || exit;
+
 class AddUserRoleRunner implements StepRunnerInterface
 {
     use UserRoleResolverTrait;

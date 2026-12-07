@@ -10,6 +10,8 @@ use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use WP_User;
 
+\defined('ABSPATH') || exit;
+
 /**
  * Step processor for user-related actions. Mirrors the Post processor: it reads
  * the node's "Target User" field (a `userQuery` field) and resolves it into a

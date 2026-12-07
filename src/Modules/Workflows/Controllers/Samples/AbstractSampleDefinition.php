@@ -26,7 +26,7 @@ abstract class AbstractSampleDefinition implements SampleDefinitionInterface
      */
     protected function encodeFlow(array $flow): string
     {
-        $encoded = json_encode($flow, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $encoded = wp_json_encode($flow, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return is_string($encoded) ? $encoded : '';
     }

@@ -55,7 +55,7 @@ final class BulkPostQueryArgs
             'order' => 'ASC',
             'no_found_rows' => true,
             'ignore_sticky_posts' => true,
-            'suppress_filters' => true,
+            'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- A bulk action must not let filters widen the query.
         ];
 
         if ($postIds !== []) {
@@ -67,7 +67,7 @@ final class BulkPostQueryArgs
         }
 
         if ($taxQuery !== []) {
-            $args['tax_query'] = $taxQuery;
+            $args['tax_query'] = $taxQuery; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- The stored term filter is part of the bulk query.
         }
 
         return [

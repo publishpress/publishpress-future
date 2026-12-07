@@ -8,6 +8,8 @@ use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepRunnerInterface;
 
+\defined('ABSPATH') || exit;
+
 class PpCartCancelSubscriptionRunner implements StepRunnerInterface
 {
     use PpCartResolverTrait;
