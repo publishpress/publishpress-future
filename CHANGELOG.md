@@ -2,27 +2,27 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
-- Changed: The choice email requires a logged-in recipient by default. The editor shows a danger sign when that requirement is off.
-- Fixed: The description under a toggle field no longer covers the switch.
-- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
-- Added: Workflow step "Send choice email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
+- Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
+- Added: PublishPress Authors workflow steps. Trigger: "Post authors are changed". Actions: "Set post authors", "Add post author", and "Remove post author". Post variables `ppma_authors` and `ppma_author_emails` are available when PublishPress Authors is active.
+- Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).
+- Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
 - Added: The "Cart order created" trigger outputs `customerEmail`.
+- Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
+- Added: WooCommerce workflow steps. Triggers: "Product price is changed", "Product stock is changed", "Order status is changed", and "Coupon is applied". Actions: "Expire a coupon", "Set product price", "Set product stock", "Change order status", "Add order note", "Create a coupon", "Generate a coupon code", "Create a product", and "Create an order". Pro steps for WooCommerce Subscriptions and Memberships: "Subscription status is changed", "Membership status is changed", "Change subscription status", "Cancel a subscription", "Add user to a membership", and "Remove user from a membership".
+- Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
+- Added: Workflow step "Send choice email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
+- Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.
+- Added: Workflow trigger "User is deleted". The trigger runs when a user is deleted, or when a user is removed from a site on multisite.
 - Changed: Sample workflow titles, descriptions, and the text inside sample steps are stored in the site locale when those samples are first created (Issue #1805).
 - Changed: The Action Workflows list shows Active or Inactive in the status column, and its Drafts and Published views use those words (Issue #1805).
-- Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
-- Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
-- Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.
-- Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).
-- Added: Workflow trigger "User is deleted". The trigger runs when a user is deleted, or when a user is removed from a site on multisite.
-- Added: PublishPress Authors workflow steps. Trigger: "Post authors are changed". Actions: "Set post authors", "Add post author", and "Remove post author". Post variables `ppma_authors` and `ppma_author_emails` are available when PublishPress Authors is active.
-- Added: WooCommerce workflow steps. Triggers: "Product price is changed", "Product stock is changed", "Order status is changed", and "Coupon is applied". Actions: "Expire a coupon", "Set product price", "Set product stock", "Change order status", "Add order note", "Create a coupon", "Generate a coupon code", "Create a product", and "Create an order". Pro steps for WooCommerce Subscriptions and Memberships: "Subscription status is changed", "Membership status is changed", "Change subscription status", "Cancel a subscription", "Add user to a membership", and "Remove user from a membership".
-- Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
-- Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
-- Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
-- Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
-- Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
-- Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).
+- Changed: The choice email requires a logged-in recipient by default. The editor shows a danger sign when that requirement is off.
 - Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
+- Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
+- Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
+- Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
+- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
+- Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).
+- Fixed: The description under a toggle field no longer covers the switch.
 
 [4.12.0] - 24 Nov, 2026
 
