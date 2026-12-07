@@ -1,6 +1,6 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-[Unreleased]
+[4.13.0] - Unreleased
 
 - Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
 - Added: PublishPress Authors workflow steps. Trigger: "Post authors are changed". Actions: "Set post authors", "Add post author", and "Remove post author". Post variables `ppma_authors` and `ppma_author_emails` are available when PublishPress Authors is active.
