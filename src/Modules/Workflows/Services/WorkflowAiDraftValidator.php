@@ -27,10 +27,12 @@ class WorkflowAiDraftValidator
      * @param array<string, mixed> $draft
      * @param array<string, array<string, mixed>> $catalogByName
      *
-     * @return array{nodes: list<array<string, mixed>>, edges: list<array<string, mixed>>}|\WP_Error
+     * @return array{title: string, nodes: list<array<string, mixed>>, edges: list<array<string, mixed>>}|\WP_Error
      */
     public function validateAndNormalize(array $draft, array $catalogByName)
     {
+        $title = $this->normalizeTitle(isset($draft['title']) ? (string) $draft['title'] : '');
+
         $rawNodes = $draft['nodes'] ?? null;
         $rawEdges = $draft['edges'] ?? null;
 
@@ -113,9 +115,34 @@ class WorkflowAiDraftValidator
         }
 
         return [
+            'title' => $title,
             'nodes' => $normalizedNodes,
             'edges' => $normalizedEdges,
         ];
+    }
+
+    /**
+     * Sanitize AI workflow title for post_title (max 80 chars; empty allowed).
+     */
+    private function normalizeTitle(string $rawTitle): string
+    {
+        $title = \sanitize_text_field($rawTitle);
+        $title = \wp_strip_all_tags($title);
+        $title = trim($title);
+
+        if ($title !== '') {
+            $title = (string) preg_replace('/\s+/u', ' ', $title);
+        }
+
+        if ($title === '') {
+            return '';
+        }
+
+        if (function_exists('mb_substr')) {
+            return mb_substr($title, 0, 80);
+        }
+
+        return substr($title, 0, 80);
     }
 
     /**
@@ -147,7 +174,7 @@ class WorkflowAiDraftValidator
 
         $position = $this->normalizePosition($rawNode['position'] ?? null);
         $settings = $this->filterSettings(
-            is_array($rawNode['settings'] ?? null) ? $rawNode['settings'] : [],
+            $this->parseRawSettings($rawNode['settings'] ?? null),
             $catalogEntry
         );
 
@@ -163,6 +190,26 @@ class WorkflowAiDraftValidator
                 'settings' => $settings,
             ],
         ];
+    }
+
+    /**
+     * @param mixed $rawSettings Object from legacy prompts or JSON string from structured output.
+     *
+     * @return array<string, mixed>
+     */
+    private function parseRawSettings($rawSettings): array
+    {
+        if (is_array($rawSettings)) {
+            return $rawSettings;
+        }
+
+        if (! is_string($rawSettings) || $rawSettings === '') {
+            return [];
+        }
+
+        $decoded = json_decode($rawSettings, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     /**
@@ -207,6 +254,13 @@ class WorkflowAiDraftValidator
             $normalized = $this->settingNormalizer->normalize($field, $rawValue);
 
             if ($normalized !== null) {
+                if (is_array($normalized) && isset($field['default']) && is_array($field['default'])) {
+                    $normalized = $this->settingNormalizer->mergeWithFieldDefault(
+                        $field['default'],
+                        $normalized
+                    );
+                }
+
                 $filtered[$fieldName] = $normalized;
             }
         }
@@ -288,13 +342,17 @@ class WorkflowAiDraftValidator
         $edgeId = isset($rawEdge['id']) ? \sanitize_key((string) $rawEdge['id']) : '';
 
         if ($edgeId === '') {
-            $edgeId = 'edge_' . $source . '_' . $target;
+            $edgeId = \sanitize_key($source . '-' . $sourceHandle . '-' . $target . '-' . $targetHandle);
         }
 
         $edge = [
             'id' => $edgeId,
             'source' => $source,
             'target' => $target,
+            'type' => 'genericEdge',
+            'markerEnd' => [
+                'type' => 'arrowclosed',
+            ],
         ];
 
         if ($sourceHandle !== '') {

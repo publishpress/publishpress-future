@@ -18,6 +18,7 @@ use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
 use PublishPress\Future\Modules\Workflows\Rest\RestApiV1;
 use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiDraftDebug;
 use Throwable;
 
 \defined('ABSPATH') || exit;
@@ -261,6 +262,7 @@ class WorkflowsList implements InitializableInterface
                 'nonce' => wp_create_nonce('wp_rest'),
                 'connectorsAdminUrl' => admin_url('options-connectors.php'),
                 'configured' => WorkflowAiAvailability::isTextGenerationAvailable(),
+                'debugEnabled' => WorkflowAiDraftDebug::isWorkflowAiDebugEnabled($this->hooks),
                 'i18n' => [
                     'button' => __('Create with AI', 'post-expirator'),
                     'title' => __('Create with AI', 'post-expirator'),
@@ -271,12 +273,17 @@ class WorkflowsList implements InitializableInterface
                     ),
                     'cancel' => __('Cancel', 'post-expirator'),
                     'create' => __('Create', 'post-expirator'),
+                    'creating' => __('Generating workflow…', 'post-expirator'),
                     'notConfigured' => __(
                         'Configure an AI text generation connector in PublishPress Connectors before creating workflows with AI.',
                         'post-expirator'
                     ),
                     'settingsLink' => __('Open Connectors', 'post-expirator'),
                     'failed' => __('The workflow draft could not be created.', 'post-expirator'),
+                    'debugCheckbox' => __('Include AI debug (prompt and step catalog)', 'post-expirator'),
+                    'debugTitle' => __('AI debug payload', 'post-expirator'),
+                    'debugCopy' => __('Copy JSON', 'post-expirator'),
+                    'debugOpenEditor' => __('Open workflow editor', 'post-expirator'),
                 ],
             ]
         );

@@ -21,6 +21,10 @@ class WorkflowAiSettingNormalizer
             return $default;
         }
 
+        if ($type === 'schedule') {
+            return $this->normalizeSchedule($value, $default);
+        }
+
         return match ($type) {
             'postStatus' => $this->normalizePostStatus($value),
             'expression' => $this->normalizeExpression($value),
@@ -30,6 +34,19 @@ class WorkflowAiSettingNormalizer
             'postQuery', 'userQuery', 'postFilter', 'postSearchQuery', 'conditional', 'dateOffset', 'recurrence' => $this->normalizeComplex($value, $default),
             default => $this->normalizeGeneric($value, $default),
         };
+    }
+
+    /**
+     * Deep-merge catalog field default under normalized values (normalized wins).
+     *
+     * @param array<string, mixed> $default
+     * @param array<string, mixed> $normalized
+     *
+     * @return array<string, mixed>
+     */
+    public function mergeWithFieldDefault(array $default, array $normalized): array
+    {
+        return array_replace_recursive($default, $normalized);
     }
 
     /**
@@ -169,5 +186,52 @@ class WorkflowAiSettingNormalizer
         }
 
         return $value;
+    }
+
+    /**
+     * @param mixed $default
+     *
+     * @return array<string, mixed>|null
+     */
+    private function normalizeSchedule($value, $default): ?array
+    {
+        $base = is_array($default) ? $default : [];
+        $partial = is_array($value) ? $value : [];
+
+        if ($partial === [] && $base === []) {
+            return null;
+        }
+
+        $merged = $this->mergeWithFieldDefault($base, $partial);
+
+        return $this->applyScheduleDateSourceDefault($merged, $partial);
+    }
+
+    /**
+     * @param array<string, mixed> $schedule
+     * @param array<string, mixed> $partial Raw schedule from AI before catalog defaults were merged
+     *
+     * @return array<string, mixed>
+     */
+    private function applyScheduleDateSourceDefault(array $schedule, array $partial = []): array
+    {
+        $whenToRun = isset($schedule['whenToRun']) && is_string($schedule['whenToRun'])
+            ? $schedule['whenToRun']
+            : '';
+
+        if ($whenToRun !== 'offset' && $whenToRun !== 'date') {
+            return $schedule;
+        }
+
+        $partialDateSource = $partial['dateSource'] ?? null;
+        $partialHadDateSource = is_string($partialDateSource) && $partialDateSource !== '';
+
+        if ($partialHadDateSource) {
+            return $schedule;
+        }
+
+        $schedule['dateSource'] = 'event';
+
+        return $schedule;
     }
 }

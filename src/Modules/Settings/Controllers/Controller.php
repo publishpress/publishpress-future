@@ -13,6 +13,7 @@ use PublishPress\Future\Framework\InitializableInterface;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Settings\HooksAbstract as SettingsHooksAbstract;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
+use PublishPress\Future\Modules\Workflows\HooksAbstract as WorkflowsHooksAbstract;
 use Throwable;
 
 \defined('ABSPATH') || exit;
@@ -92,6 +93,14 @@ class Controller implements InitializableInterface
             SettingsHooksAbstract::FILTER_DEBUG_ENABLED,
             [$this, 'onFilterDebugEnabled']
         );
+        $this->hooks->addFilter(
+            SettingsHooksAbstract::FILTER_WORKFLOW_AI_DEBUG_ENABLED,
+            [$this, 'onFilterWorkflowAiDebugEnabled']
+        );
+        $this->hooks->addFilter(
+            WorkflowsHooksAbstract::FILTER_WORKFLOW_AI_DRAFT_RATE_LIMIT,
+            [$this, 'onFilterWorkflowAiDraftRateLimit']
+        );
         $this->hooks->addAction(
             CoreAbstractHooks::ACTION_ADMIN_ENQUEUE_SCRIPTS,
             [$this, 'onAdminEnqueueScript'],
@@ -127,6 +136,24 @@ class Controller implements InitializableInterface
     public function onFilterDebugEnabled($enabled = false)
     {
         return $this->settings->getDebugIsEnabled($enabled);
+    }
+
+    public function onFilterWorkflowAiDebugEnabled($enabled = false)
+    {
+        return $this->settings->getWorkflowAiDebugEnabled($enabled);
+    }
+
+    /**
+     * @param array{max_attempts: int, window_seconds: int} $config
+     *
+     * @return array{max_attempts: int, window_seconds: int}
+     */
+    public function onFilterWorkflowAiDraftRateLimit(array $config): array
+    {
+        $config['max_attempts'] = $this->settings->getWorkflowAiDraftMaxAttempts();
+        $config['window_seconds'] = $this->settings->getWorkflowAiDraftWindowSeconds();
+
+        return $config;
     }
 
     public function onAdminEnqueueScript($screenId)

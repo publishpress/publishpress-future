@@ -395,4 +395,11 @@ abstract class HooksAbstract
      * @since 4.13.0
      */
     public const FILTER_VIEWS_EDIT_POST_TYPE = 'views_edit-%s';
+
+    /**
+     * AI draft rate limit: array with max_attempts (int) and window_seconds (int).
+     *
+     * @since 4.13.0
+     */
+    public const FILTER_WORKFLOW_AI_DRAFT_RATE_LIMIT = 'publishpressfuture_workflow_ai_draft_rate_limit';
 }

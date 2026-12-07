@@ -30,6 +30,16 @@ class SettingsFacade
 
     public const OPTION_EXPERIMENTAL_ENABLED = 'ppfuture_experimental_status';
 
+    public const OPTION_WORKFLOW_AI_DEBUG = 'ppfuture_workflow_ai_debug_enabled';
+
+    public const OPTION_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS = 'ppfuture_workflow_ai_draft_max_attempts';
+
+    public const OPTION_WORKFLOW_AI_DRAFT_WINDOW_SECONDS = 'ppfuture_workflow_ai_draft_window_seconds';
+
+    public const DEFAULT_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS = 20;
+
+    public const DEFAULT_WORKFLOW_AI_DRAFT_WINDOW_SECONDS = 600;
+
     public const OPTION_METABOX_TITLE = 'expirationdateMetaboxTitle';
 
     public const OPTION_METABOX_CHECKBOX_LABEL = 'expirationdateMetaboxCheckboxLabel';
@@ -103,6 +113,9 @@ class SettingsFacade
                 self::OPTION_STEP_SCHEDULE_COMPRESSED_ARGS,
                 self::OPTION_SCHEDULED_STEP_CLEANUP_STATUS,
                 self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION,
+                self::OPTION_WORKFLOW_AI_DEBUG,
+                self::OPTION_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS,
+                self::OPTION_WORKFLOW_AI_DRAFT_WINDOW_SECONDS,
             ]
         );
 
@@ -128,6 +141,9 @@ class SettingsFacade
             'expirationdateFooterStyle' => 'font-style: italic;',
             'expirationdateDisplayFooter' => '0',
             'expirationdateDebug' => '0',
+            self::OPTION_WORKFLOW_AI_DEBUG => '0',
+            self::OPTION_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS => (string) self::DEFAULT_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS,
+            self::OPTION_WORKFLOW_AI_DRAFT_WINDOW_SECONDS => (string) self::DEFAULT_WORKFLOW_AI_DRAFT_WINDOW_SECONDS,
             'expirationdateDefaultDate' => 'null',
             'expirationdateTimeFormatForDatePicker' => 'inherited',
         ];
@@ -169,6 +185,65 @@ class SettingsFacade
         }
 
         return (bool) $this->cache['debugIsEnabled'];
+    }
+
+    /**
+     * @param bool $default
+     */
+    public function getWorkflowAiDebugEnabled($default = false): bool
+    {
+        if (! isset($this->cache['workflowAiDebugEnabled'])) {
+            $this->cache['workflowAiDebugEnabled'] = (bool) $this->options->getOption(
+                self::OPTION_WORKFLOW_AI_DEBUG,
+                $default
+            );
+        }
+
+        return (bool) $this->cache['workflowAiDebugEnabled'];
+    }
+
+    public function setWorkflowAiDebugEnabled(bool $value): void
+    {
+        $this->options->updateOption(self::OPTION_WORKFLOW_AI_DEBUG, $value ? '1' : '0');
+        unset($this->cache['workflowAiDebugEnabled']);
+    }
+
+    public function getWorkflowAiDraftMaxAttempts(): int
+    {
+        if (! isset($this->cache['workflowAiDraftMaxAttempts'])) {
+            $this->cache['workflowAiDraftMaxAttempts'] = (int) $this->options->getOption(
+                self::OPTION_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS,
+                self::DEFAULT_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS
+            );
+        }
+
+        return max(1, min(100, (int) $this->cache['workflowAiDraftMaxAttempts']));
+    }
+
+    public function setWorkflowAiDraftMaxAttempts(int $value): void
+    {
+        $value = max(1, min(100, $value));
+        $this->options->updateOption(self::OPTION_WORKFLOW_AI_DRAFT_MAX_ATTEMPTS, (string) $value);
+        unset($this->cache['workflowAiDraftMaxAttempts']);
+    }
+
+    public function getWorkflowAiDraftWindowSeconds(): int
+    {
+        if (! isset($this->cache['workflowAiDraftWindowSeconds'])) {
+            $this->cache['workflowAiDraftWindowSeconds'] = (int) $this->options->getOption(
+                self::OPTION_WORKFLOW_AI_DRAFT_WINDOW_SECONDS,
+                self::DEFAULT_WORKFLOW_AI_DRAFT_WINDOW_SECONDS
+            );
+        }
+
+        return max(60, min(3600, (int) $this->cache['workflowAiDraftWindowSeconds']));
+    }
+
+    public function setWorkflowAiDraftWindowSeconds(int $value): void
+    {
+        $value = max(60, min(3600, $value));
+        $this->options->updateOption(self::OPTION_WORKFLOW_AI_DRAFT_WINDOW_SECONDS, (string) $value);
+        unset($this->cache['workflowAiDraftWindowSeconds']);
     }
 
     public function getSendEmailNotification()

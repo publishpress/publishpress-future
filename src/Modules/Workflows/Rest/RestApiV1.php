@@ -16,6 +16,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Framework\WordPress\Utils\WorkflowSanitizationUtil;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use PublishPress\Future\Modules\Workflows\Services\WorkflowAiAvailability;
+use PublishPress\Future\Modules\Workflows\Services\WorkflowAiDraftDebug;
 use PublishPress\Future\Modules\Workflows\Services\WorkflowAiDraftGenerator;
 use PublishPress\Future\Modules\Workflows\Services\WorkflowAiDraftRateLimiter;
 use PublishPress\Future\Modules\Workflows\Services\WorkflowAiStepCatalog;
@@ -148,6 +149,16 @@ class RestApiV1 implements RestApiManagerInterface
                     'workflow_id' => [
                         'description' => __('Existing workflow ID to update instead of creating a new workflow', 'post-expirator'),
                         'type' => 'integer',
+                        'required' => false,
+                    ],
+                    'debug' => [
+                        'description' => __('Return prompt and model context (requires Future debug mode and administrator)', 'post-expirator'),
+                        'type' => 'boolean',
+                        'required' => false,
+                    ],
+                    'apply_in_editor' => [
+                        'description' => __('Reserved for the workflow editor chat (response always includes flow)', 'post-expirator'),
+                        'type' => 'boolean',
                         'required' => false,
                     ],
                 ],
@@ -311,6 +322,10 @@ class RestApiV1 implements RestApiManagerInterface
 
     public function createWorkflowAiDraft($request)
     {
+        if (\function_exists('set_time_limit')) {
+            @\set_time_limit(300);
+        }
+
         if (! WorkflowAiAvailability::isTextGenerationAvailable()) {
             return new WP_Error(
                 self::ERROR_AI_NOT_CONFIGURED,
@@ -319,7 +334,7 @@ class RestApiV1 implements RestApiManagerInterface
             );
         }
 
-        $rateLimiter = new WorkflowAiDraftRateLimiter();
+        $rateLimiter = new WorkflowAiDraftRateLimiter($this->hooks);
 
         if ($rateLimiter->isLimited()) {
             return new WP_Error(
@@ -350,17 +365,56 @@ class RestApiV1 implements RestApiManagerInterface
         }
 
         $workflowId = isset($request['workflow_id']) ? (int) $request['workflow_id'] : 0;
+        $existingFlow = null;
+
+        if ($workflowId > 0) {
+            $existingModel = new WorkflowModel();
+
+            if ($existingModel->load($workflowId)) {
+                $existingFlow = $existingModel->getFlow();
+            }
+        }
 
         $catalogBuilder = new WorkflowAiStepCatalog($this->hooks);
         $catalog = $catalogBuilder->build($this->stepTypesModel);
         $generator = new WorkflowAiDraftGenerator();
-        $flow = $generator->generate($description, $catalog);
+        $collectDebug = WorkflowAiDraftDebug::shouldCollect($this->hooks, $request);
+        $aiDebug = [];
+
+        if ($collectDebug) {
+            $flow = $generator->generate($description, $catalog, $existingFlow, $aiDebug);
+        } else {
+            $flow = $generator->generate($description, $catalog, $existingFlow);
+        }
+
+        if ($collectDebug && is_array($aiDebug)) {
+            WorkflowAiDraftDebug::logSummary($this->hooks, $aiDebug);
+        }
 
         if (is_wp_error($flow)) {
+            if ($collectDebug && is_array($aiDebug)) {
+                $errorData = $flow->get_error_data();
+
+                if (! is_array($errorData)) {
+                    $errorData = [];
+                }
+
+                $errorData['aiDebug'] = $aiDebug;
+
+                return new WP_Error(
+                    $flow->get_error_code(),
+                    $flow->get_error_message(),
+                    $errorData
+                );
+            }
+
             return $flow;
         }
 
-        $sanitizedFlow = $this->sanitizeWorkflowData($flow);
+        $sanitizedFlow = $this->sanitizeWorkflowData([
+            'nodes' => $flow['nodes'],
+            'edges' => $flow['edges'],
+        ]);
 
         $workflowModel = new WorkflowModel();
 
@@ -376,10 +430,16 @@ class RestApiV1 implements RestApiManagerInterface
             $workflowModel->createNew(false);
         }
 
-        $title = wp_trim_words($description, 10, '...');
+        $aiTitle = isset($flow['title']) && is_string($flow['title']) ? $flow['title'] : '';
 
-        if ($title === '') {
-            $title = __('AI workflow draft', 'post-expirator');
+        if ($aiTitle !== '') {
+            $title = $aiTitle;
+        } else {
+            $title = wp_trim_words($description, 10, '...');
+
+            if ($title === '') {
+                $title = __('AI workflow draft', 'post-expirator');
+            }
         }
 
         $workflowModel->setTitle($title);
@@ -390,10 +450,20 @@ class RestApiV1 implements RestApiManagerInterface
 
         $savedId = $workflowModel->getId();
 
-        return rest_ensure_response([
+        $response = [
             'id' => $savedId,
+            'title' => $title,
+            'description' => $description,
+            'status' => $workflowModel->getStatus(),
             'editUrl' => admin_url('admin.php?page=future_workflow_editor&workflow=' . $savedId),
-        ]);
+            'flow' => $sanitizedFlow,
+        ];
+
+        if ($collectDebug && is_array($aiDebug)) {
+            $response['aiDebug'] = $aiDebug;
+        }
+
+        return rest_ensure_response($response);
     }
 
     public function updateWorkflow($request)

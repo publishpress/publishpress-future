@@ -54,6 +54,34 @@ class WorkflowAiStepCatalog
     }
 
     /**
+     * @param list<array<string, mixed>> $catalog
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function groupByElementaryType(array $catalog): array
+    {
+        $grouped = [
+            'trigger' => [],
+            'action' => [],
+            'advanced' => [],
+        ];
+
+        foreach ($catalog as $entry) {
+            $type = isset($entry['elementaryType']) && is_string($entry['elementaryType'])
+                ? $entry['elementaryType']
+                : 'other';
+
+            if (! isset($grouped[$type])) {
+                $grouped[$type] = [];
+            }
+
+            $grouped[$type][] = $entry;
+        }
+
+        return $grouped;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function stepToCatalogEntry(StepTypeInterface $step): array

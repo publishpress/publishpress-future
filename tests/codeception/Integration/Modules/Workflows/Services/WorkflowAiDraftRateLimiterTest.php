@@ -37,7 +37,7 @@ class WorkflowAiDraftRateLimiterTest extends WPTestCase
 
     public function testAllowsMaxAttemptsThenLimits(): void
     {
-        for ($attempt = 0; $attempt < 8; $attempt++) {
+        for ($attempt = 0; $attempt < 20; $attempt++) {
             $this->assertFalse($this->rateLimiter->isLimited());
         }
 

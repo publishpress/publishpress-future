@@ -72,3 +72,24 @@
     gap: 8px;
     justify-content: flex-end;
 }
+
+.pp-future-ai-dialog-debug-option {
+    margin: 0 0 12px;
+}
+
+.pp-future-ai-debug-panel {
+    margin: 0 0 12px;
+}
+
+.pp-future-ai-dialog-actions .button-primary.is-busy {
+    position: relative;
+}
+
+.pp-future-ai-debug-panel__textarea {
+    display: block;
+    width: 100%;
+    min-height: 200px;
+    margin: 8px 0 12px;
+    font-family: monospace, monospace;
+    font-size: 12px;
+}
