@@ -295,6 +295,12 @@ export const GenericNode = memo(({ id, data, isConnectable, selected, nodeTypeIc
         selectedWithPointerRef.current = true;
     };
 
+    const proFeatureBadgeLabel = __('Currently this step is being skipped. Upgrade to Pro to unlock this feature.', 'post-expirator');
+
+    const stopNodeGesture = (event) => {
+        event.stopPropagation();
+    };
+
     useEffect(() => {
         if (! (selected && isSingularElementSelected) || ! selectedWithPointerRef.current) {
             return;
@@ -352,11 +358,19 @@ export const GenericNode = memo(({ id, data, isConnectable, selected, nodeTypeIc
                     {(nodeHasErrors || showPublicLinkDanger || (nodeType.isProFeature && !isPro)) && (
                         <div className='react-flow__node-marker-wrapper'>
                             {nodeType.isProFeature && !isPro && (
-                                <div className='react-flow__node-pro-badge'
-                                    title={__('Currently this step is being skipped. Upgrade to Pro to unlock this feature.', 'post-expirator')}
+                                <a
+                                    className='react-flow__node-pro-badge nodrag nopan'
+                                    href='https://publishpress.com/links/future-workflow-inspector'
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                    title={proFeatureBadgeLabel}
+                                    aria-label={proFeatureBadgeLabel}
+                                    onClick={stopNodeGesture}
+                                    onDoubleClick={stopNodeGesture}
+                                    onPointerDown={stopNodeGesture}
                                 >
                                     <NodeIcon icon={'lock'} iconSize={8} />
-                                </div>
+                                </a>
                             )}
 
                             {showPublicLinkDanger && (
