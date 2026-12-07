@@ -38,23 +38,16 @@ class DatabaseSchemaMaintainer
      */
     private $workflowScheduledStepsSchema;
 
-    /**
-     * @var DBTableSchemaInterface
-     */
-    private $workflowEmailConfirmationsSchema;
-
     public function __construct(
         HookableInterface $hooks,
         DBTableSchemaInterface $actionArgsSchema,
         DBTableSchemaInterface $debugLogSchema,
-        DBTableSchemaInterface $workflowScheduledStepsSchema,
-        DBTableSchemaInterface $workflowEmailConfirmationsSchema
+        DBTableSchemaInterface $workflowScheduledStepsSchema
     ) {
         $this->hooks = $hooks;
         $this->actionArgsSchema = $actionArgsSchema;
         $this->debugLogSchema = $debugLogSchema;
         $this->workflowScheduledStepsSchema = $workflowScheduledStepsSchema;
-        $this->workflowEmailConfirmationsSchema = $workflowEmailConfirmationsSchema;
     }
 
     public function repairAllSchemas(): void
@@ -62,7 +55,6 @@ class DatabaseSchemaMaintainer
         $this->actionArgsSchema->fixTable();
         $this->debugLogSchema->fixTable();
         $this->workflowScheduledStepsSchema->fixTable();
-        $this->workflowEmailConfirmationsSchema->fixTable();
         $this->hooks->doAction(SettingsHooksAbstract::ACTION_FIX_DB_SCHEMA);
         DBTableSchemaHandler::clearTableExistenceCache();
     }

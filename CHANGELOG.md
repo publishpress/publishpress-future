@@ -2,7 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
-- Added: Workflow step "Send confirmation email". The step sends one email with a link for each option, then waits. Yes and No are the default options, and each option has its own output. The link expires, and a second confirmation does not run the branch again. For a Cart order, the recipient can be `{{onCartOrderCreated1.customerEmail}}` (Issue #1810).
+- Added: Workflow step "Send confirmation email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
+- Added: The "Cart order created" trigger outputs `customerEmail`.
 - Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
 - Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.
 - Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).

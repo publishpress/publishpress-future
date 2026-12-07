@@ -333,6 +333,6 @@ class SendConfirmationEmail implements StepTypeInterface
 
     public function isProFeature(): bool
     {
-        return false;
+        return true;
     }
 }

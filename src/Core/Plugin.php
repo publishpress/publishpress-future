@@ -21,7 +21,6 @@ use PublishPress\Future\Modules\Expirator\Migrations\V30001RestorePostMeta;
 use PublishPress\Future\Modules\Expirator\Migrations\V30104ArgsColumnLength;
 use PublishPress\Future\Modules\Expirator\PostMetaAbstract;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
-use PublishPress\Future\Modules\Workflows\Migrations\V041300WorkflowEmailConfirmationsSchema;
 use PublishPress\Future\Modules\Workflows\Migrations\V40000WorkflowScheduledStepsSchema;
 use PublishPress\Future\Modules\Workflows\Migrations\V040500OnScheduledStepsSchema;
 use PublishPress\Future\Modules\Debug\Migrations\V04905DebugLogRequestId;
@@ -202,8 +201,6 @@ class Plugin implements InitializableInterface
                 $container->get(ServicesAbstract::HOOKS)->doAction(V30000ActionArgsSchema::HOOK);
                 $container->get(ServicesAbstract::HOOKS)->doAction(V40000WorkflowScheduledStepsSchema::HOOK);
                 $container->get(ServicesAbstract::HOOKS)->doAction(V040500OnScheduledStepsSchema::HOOK);
-                $container->get(ServicesAbstract::HOOKS)->doAction(V041300WorkflowEmailConfirmationsSchema::HOOK);
-                update_option('pp_future_V041300EmailConfirmations', true);
             } else {
                 if (version_compare($version, '1.6.1') === -1) {
                     update_option('expirationdateDefaultDate', POSTEXPIRATOR_EXPIREDEFAULT);
@@ -331,13 +328,6 @@ class Plugin implements InitializableInterface
                     $container->get(ServicesAbstract::HOOKS)->doAction(
                         V04906DebugLogTimestampMilliseconds::HOOK
                     );
-                }
-
-                if (! get_option('pp_future_V041300EmailConfirmations')) {
-                    $container->get(ServicesAbstract::HOOKS)->doAction(
-                        V041300WorkflowEmailConfirmationsSchema::HOOK
-                    );
-                    update_option('pp_future_V041300EmailConfirmations', true);
                 }
             }
 

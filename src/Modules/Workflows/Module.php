@@ -2,8 +2,6 @@
 
 namespace PublishPress\Future\Modules\Workflows;
 
-use PublishPress\Future\Core\DI\Container;
-use PublishPress\Future\Core\DI\ServicesAbstract;
 use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Framework\Database\Interfaces\DBTableSchemaInterface;
 use PublishPress\Future\Framework\InitializableInterface;
@@ -14,9 +12,7 @@ use PublishPress\Future\Framework\WordPress\Facade\RequestFacade;
 use PublishPress\Future\Framework\WordPress\Facade\SanitizationFacade;
 use PublishPress\Future\Modules\Expirator\Interfaces\CronInterface;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
-use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\EmailConfirmationResume;
 use PublishPress\Future\Modules\Workflows\Interfaces\CronSchedulesModelInterface;
-use PublishPress\Future\Modules\Workflows\Models\EmailConfirmationModel;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\RestApiManagerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowEngineInterface;
@@ -204,31 +200,11 @@ final class Module implements InitializableInterface
                 $this->email,
                 $this->settingsFacade
             ),
-            $this->emailConfirmationController(),
         ];
 
         foreach ($controllers as $controller) {
             $controller->initialize();
         }
-    }
-
-    private function emailConfirmationController(): Controllers\EmailConfirmation
-    {
-        $container = Container::getInstance();
-        $logger = $container->get(ServicesAbstract::LOGGER);
-
-        return new Controllers\EmailConfirmation(
-            $this->hooks,
-            new EmailConfirmationModel(
-                $container->get(ServicesAbstract::DB_TABLE_WORKFLOW_EMAIL_CONFIRMATIONS_SCHEMA)
-            ),
-            new EmailConfirmationResume(
-                $container->get(ServicesAbstract::STEP_RUNNER_FACTORY),
-                $container->get(ServicesAbstract::EXECUTION_CONTEXT_REGISTRY),
-                $logger
-            ),
-            $logger
-        );
     }
 
     private function initializeEngine()
