@@ -2,8 +2,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Changed: The choice email requires a logged-in recipient by default. The editor shows a danger sign when that requirement is off.
+- Fixed: The description under a toggle field no longer covers the switch.
 - Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
-- Added: Workflow step "Send confirmation email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
+- Added: Workflow step "Send choice email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
 - Added: The "Cart order created" trigger outputs `customerEmail`.
 - Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
 - Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.

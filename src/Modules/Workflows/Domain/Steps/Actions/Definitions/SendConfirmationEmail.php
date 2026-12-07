@@ -13,12 +13,12 @@ class SendConfirmationEmail implements StepTypeInterface
 
     public static function getNodeTypeName(): string
     {
-        return 'advanced/core.send-confirmation-email';
+        return 'advanced/core.send-choice-email';
     }
 
     public static function getDefaultSubject(): string
     {
-        return __('Confirm: {{global.workflow.title}}', 'post-expirator');
+        return __('Choose: {{global.workflow.title}}', 'post-expirator');
     }
 
     public static function getDefaultMessage(): string
@@ -110,18 +110,18 @@ class SendConfirmationEmail implements StepTypeInterface
 
     public function getBaseSlug(): string
     {
-        return 'sendConfirmationEmail';
+        return 'sendChoiceEmail';
     }
 
     public function getLabel(): string
     {
-        return __('Send confirmation email', 'post-expirator');
+        return __('Send choice email', 'post-expirator');
     }
 
     public function getDescription(): string
     {
         return __(
-            'This step sends one email with a link for each option, then waits. The workflow continues only on the option the recipient confirms. A WordPress account is not required.',
+            'This step sends one email with a link for each option, then waits. The workflow continues only on the option the recipient chooses. The default requires a logged-in user whose email matches a recipient.',
             'post-expirator'
         );
     }
@@ -152,7 +152,7 @@ class SendConfirmationEmail implements StepTypeInterface
             [
                 'label' => __('Email Message', 'post-expirator'),
                 'description' => __(
-                    'The recipient opens one link per option and confirms it. The workflow then continues on that option only.',
+                    'The recipient opens one link per option and chooses it. The workflow then continues on that option only.',
                     'post-expirator'
                 ),
                 'fields' => [
@@ -161,12 +161,22 @@ class SendConfirmationEmail implements StepTypeInterface
                         'type' => 'expression',
                         'label' => __('Recipient', 'post-expirator'),
                         'description' => __(
-                            'A comma-separated list of email addresses. For a Cart order, use {{onCartOrderCreated1.customerEmail}}. A WordPress account is not required.',
+                            'A comma-separated list of email addresses. For a Cart order, use {{onCartOrderCreated1.customerEmail}}. The default requires a logged-in user whose email matches a recipient.',
                             'post-expirator'
                         ),
                         'default' => [
                             'expression' => '{{global.site.admin_email}}',
                         ],
+                    ],
+                    [
+                        'name' => 'requireLoggedIn',
+                        'type' => 'toggle',
+                        'label' => __('Require a logged-in user', 'post-expirator'),
+                        'description' => __(
+                            'The WordPress account email must match a recipient. Turn this off to let any person with the link confirm the choice.',
+                            'post-expirator'
+                        ),
+                        'default' => true,
                     ],
                     [
                         'name' => 'subject',
@@ -297,13 +307,13 @@ class SendConfirmationEmail implements StepTypeInterface
                 'name' => 'optionName',
                 'type' => 'string',
                 'label' => __('Option name', 'post-expirator'),
-                'description' => __('The name of the option the recipient confirmed.', 'post-expirator'),
+                'description' => __('The name of the option the recipient chose.', 'post-expirator'),
             ],
             [
                 'name' => 'recipient',
                 'type' => 'string',
                 'label' => __('Recipient', 'post-expirator'),
-                'description' => __('The email addresses the confirmation was sent to.', 'post-expirator'),
+                'description' => __('The email addresses the choice email was sent to.', 'post-expirator'),
             ],
         ];
     }
@@ -325,7 +335,7 @@ class SendConfirmationEmail implements StepTypeInterface
                 [
                     'id' => 'output',
                     'type' => '__dynamic__:options',
-                    'label' => __('After confirmation', 'post-expirator'),
+                    'label' => __('After the choice', 'post-expirator'),
                 ],
             ],
         ];

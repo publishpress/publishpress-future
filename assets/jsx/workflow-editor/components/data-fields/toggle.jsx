@@ -19,7 +19,7 @@ export function Toggle({ name, label, defaultValue, onChange, settings, descript
                 />
 
                 {description && (
-                    <p className="description">{description}</p>
+                    <p className="description margin-top">{description}</p>
                 )}
             </VStack>
         </>

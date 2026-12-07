@@ -26,7 +26,7 @@ export function ConditionalDateOffset({ name, label, defaultValue, onChange, set
                 />
 
                 {description && (
-                    <p className="description">{description}</p>
+                    <p className="description margin-top">{description}</p>
                 )}
 
                 {defaultValue?.enabled && (
