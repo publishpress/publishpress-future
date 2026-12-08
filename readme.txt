@@ -5,7 +5,7 @@ Author URI: https://publishpress.com
 Tags: automation, workflow, schedule, expire, unpublish posts
 Requires at least: 6.8
 Requires PHP: 8.2
-Tested up to: 7.1
+Tested up to: 7.2
 License: GPLv2 or later
 Stable tag: 4.12.0
 
