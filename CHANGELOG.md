@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added: Workflow trigger "User is deleted". The trigger runs when a user is deleted, or when a user is removed from a site on multisite.
 - Changed: Sample workflow titles, descriptions, and the text inside sample steps are stored in the site locale when those samples are first created (Issue #1805).
 - Changed: The Action Workflows list shows Active or Inactive in the status column, and its Drafts and Published views use those words (Issue #1805).
+- Changed: The choice email link expiry is a number of minutes. The editor shows the amount and a unit of minutes, hours, or days on one line.
 - Changed: The choice email requires a logged-in recipient by default. The editor shows a danger sign when that requirement is off.
 - Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
 - Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).

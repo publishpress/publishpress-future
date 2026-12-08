@@ -2973,6 +2973,194 @@ var DescriptionText = function DescriptionText(_ref) {
 
 /***/ },
 
+/***/ "./assets/jsx/workflow-editor/components/data-fields/duration.jsx"
+/*!************************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/duration.jsx ***!
+  \************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Duration: () => (/* binding */ Duration),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _description_text__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./description-text */ "./assets/jsx/workflow-editor/components/data-fields/description-text.jsx");
+/* harmony import */ var _style_css__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./style.css */ "./assets/jsx/workflow-editor/components/data-fields/style.css");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+
+
+
+
+
+
+var MINUTES_PER_HOUR = 60;
+var MINUTES_PER_DAY = 1440;
+var MIN_MINUTES = 1;
+var MAX_MINUTES = 525600;
+var UNIT_MINUTES = "minutes";
+var UNIT_HOURS = "hours";
+var UNIT_DAYS = "days";
+var UNIT_FACTORS = _defineProperty(_defineProperty(_defineProperty({}, UNIT_MINUTES, 1), UNIT_HOURS, MINUTES_PER_HOUR), UNIT_DAYS, MINUTES_PER_DAY);
+
+/**
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function readFiniteNumber(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  return null;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {number}
+ */
+function clampAmount(value) {
+  var amount = Number.parseInt(value, 10);
+  if (!Number.isFinite(amount) || amount < 1) {
+    return 1;
+  }
+  return amount;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {number}
+ */
+function clampMinutes(value) {
+  var minutes = Math.trunc(Number(value));
+  if (!Number.isFinite(minutes) || minutes < MIN_MINUTES) {
+    return MIN_MINUTES;
+  }
+  if (minutes > MAX_MINUTES) {
+    return MAX_MINUTES;
+  }
+  return minutes;
+}
+
+/**
+ * @param {number} minutes
+ * @returns {string}
+ */
+function deriveUnit(minutes) {
+  if (minutes % MINUTES_PER_DAY === 0 && minutes >= MINUTES_PER_DAY) {
+    return UNIT_DAYS;
+  }
+  if (minutes % MINUTES_PER_HOUR === 0 && minutes >= MINUTES_PER_HOUR) {
+    return UNIT_HOURS;
+  }
+  return UNIT_MINUTES;
+}
+
+/**
+ * @param {object|undefined} node
+ * @param {unknown} defaultValue
+ * @returns {number}
+ */
+function resolveMinutes(node, defaultValue) {
+  var _node$data$settings, _node$data;
+  var settings = (_node$data$settings = node === null || node === void 0 || (_node$data = node.data) === null || _node$data === void 0 ? void 0 : _node$data.settings) !== null && _node$data$settings !== void 0 ? _node$data$settings : {};
+  var storedMinutes = readFiniteNumber(settings.expiresInMinutes);
+  if (storedMinutes !== null) {
+    return clampMinutes(storedMinutes);
+  }
+  var storedDays = readFiniteNumber(settings.expiresInDays);
+  if (storedDays !== null) {
+    return clampMinutes(storedDays * MINUTES_PER_DAY);
+  }
+  return clampMinutes(defaultValue);
+}
+function Duration(_ref) {
+  var name = _ref.name,
+    label = _ref.label,
+    defaultValue = _ref.defaultValue,
+    onChange = _ref.onChange,
+    description = _ref.description,
+    helpUrl = _ref.helpUrl,
+    node = _ref.node;
+  var didMigrateLegacy = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(false);
+  var minutes = resolveMinutes(node, defaultValue);
+  var unit = deriveUnit(minutes);
+  var amount = minutes / UNIT_FACTORS[unit];
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(function () {
+    var _node$data$settings2, _node$data2;
+    if (didMigrateLegacy.current || typeof onChange !== "function") {
+      return;
+    }
+    var settings = (_node$data$settings2 = node === null || node === void 0 || (_node$data2 = node.data) === null || _node$data2 === void 0 ? void 0 : _node$data2.settings) !== null && _node$data$settings2 !== void 0 ? _node$data$settings2 : {};
+    if (readFiniteNumber(settings.expiresInMinutes) !== null) {
+      didMigrateLegacy.current = true;
+      return;
+    }
+    var storedDays = readFiniteNumber(settings.expiresInDays);
+    if (storedDays === null) {
+      return;
+    }
+    didMigrateLegacy.current = true;
+    onChange(name, clampMinutes(storedDays * MINUTES_PER_DAY));
+    onChange("expiresInDays", undefined);
+  }, [name, node, onChange]);
+  var writeMinutes = function writeMinutes(nextAmount, nextUnit) {
+    var _UNIT_FACTORS$nextUni;
+    var factor = (_UNIT_FACTORS$nextUni = UNIT_FACTORS[nextUnit]) !== null && _UNIT_FACTORS$nextUni !== void 0 ? _UNIT_FACTORS$nextUni : 1;
+    var storedMinutes = clampMinutes(clampAmount(nextAmount) * factor);
+    if (typeof onChange === "function") {
+      onChange(name, storedMinutes);
+    }
+  };
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalVStack, null, /*#__PURE__*/React.createElement("div", {
+    className: "workflow-editor-duration"
+  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.TextControl, {
+    className: "workflow-editor-duration__amount",
+    label: label,
+    type: "number",
+    min: 1,
+    step: 1,
+    value: amount,
+    onChange: function onChange(value) {
+      return writeMinutes(value, unit);
+    },
+    __nextHasNoMarginBottom: true
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "workflow-editor-duration__unit"
+  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.SelectControl, {
+    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Unit", "post-expirator"),
+    hideLabelFromVision: true,
+    value: unit,
+    options: [{
+      label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Minutes", "post-expirator"),
+      value: UNIT_MINUTES
+    }, {
+      label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Hours", "post-expirator"),
+      value: UNIT_HOURS
+    }, {
+      label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Days", "post-expirator"),
+      value: UNIT_DAYS
+    }],
+    onChange: function onChange(nextUnit) {
+      return writeMinutes(amount, nextUnit);
+    },
+    __nextHasNoMarginBottom: true
+  }))), description && /*#__PURE__*/React.createElement(_description_text__WEBPACK_IMPORTED_MODULE_3__.DescriptionText, {
+    text: description,
+    helpUrl: helpUrl
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Duration);
+
+/***/ },
+
 /***/ "./assets/jsx/workflow-editor/components/data-fields/expression-builder/autocompleters/post-statuses.jsx"
 /*!***************************************************************************************************************!*\
   !*** ./assets/jsx/workflow-editor/components/data-fields/expression-builder/autocompleters/post-statuses.jsx ***!
@@ -6097,6 +6285,58 @@ function Select(_ref) {
   });
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Select);
+
+/***/ },
+
+/***/ "./assets/jsx/workflow-editor/components/data-fields/style.css"
+/*!*********************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/style.css ***!
+  \*********************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/styleDomAPI.js */ "./node_modules/style-loader/dist/runtime/styleDomAPI.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/insertBySelector.js */ "./node_modules/style-loader/dist/runtime/insertBySelector.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js */ "./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/insertStyleElement.js */ "./node_modules/style-loader/dist/runtime/insertStyleElement.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/styleTagTransform.js */ "./node_modules/style-loader/dist/runtime/styleTagTransform.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! !!../../../../../node_modules/css-loader/dist/cjs.js!../../../../../node_modules/postcss-loader/dist/cjs.js!./style.css */ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/data-fields/style.css");
+
+      
+      
+      
+      
+      
+      
+      
+      
+      
+
+var options = {};
+
+options.styleTagTransform = (_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default());
+options.setAttributes = (_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default());
+options.insert = _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default().bind(null, "head");
+options.domAPI = (_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default());
+options.insertStyleElement = (_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default());
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"], options);
+
+
+
+
+       /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"] && _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals ? _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals : undefined);
+
 
 /***/ },
 
@@ -11491,9 +11731,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _data_fields_conditional_date_offset__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../data-fields/conditional-date-offset */ "./assets/jsx/workflow-editor/components/data-fields/conditional-date-offset.jsx");
 /* harmony import */ var _data_fields_action_args__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../data-fields/action-args */ "./assets/jsx/workflow-editor/components/data-fields/action-args/index.jsx");
 /* harmony import */ var _data_fields_integer__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../data-fields/integer */ "./assets/jsx/workflow-editor/components/data-fields/integer.jsx");
-/* harmony import */ var _data_fields_custom_options__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../data-fields/custom-options */ "./assets/jsx/workflow-editor/components/data-fields/custom-options/index.jsx");
-/* harmony import */ var _data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../data-fields/interactive-custom-options */ "./assets/jsx/workflow-editor/components/data-fields/interactive-custom-options/index.jsx");
-/* harmony import */ var _data_fields_select__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ../data-fields/select */ "./assets/jsx/workflow-editor/components/data-fields/select.jsx");
+/* harmony import */ var _data_fields_duration__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../data-fields/duration */ "./assets/jsx/workflow-editor/components/data-fields/duration.jsx");
+/* harmony import */ var _data_fields_custom_options__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../data-fields/custom-options */ "./assets/jsx/workflow-editor/components/data-fields/custom-options/index.jsx");
+/* harmony import */ var _data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ../data-fields/interactive-custom-options */ "./assets/jsx/workflow-editor/components/data-fields/interactive-custom-options/index.jsx");
+/* harmony import */ var _data_fields_select__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ../data-fields/select */ "./assets/jsx/workflow-editor/components/data-fields/select.jsx");
+
 
 
 
@@ -11572,12 +11814,14 @@ var MappedField = function MappedField(props) {
       return /*#__PURE__*/React.createElement(_data_fields_action_args__WEBPACK_IMPORTED_MODULE_23__["default"], props);
     case "integer":
       return /*#__PURE__*/React.createElement(_data_fields_integer__WEBPACK_IMPORTED_MODULE_24__["default"], props);
+    case "duration":
+      return /*#__PURE__*/React.createElement(_data_fields_duration__WEBPACK_IMPORTED_MODULE_25__["default"], props);
     case "customOptions":
-      return /*#__PURE__*/React.createElement(_data_fields_custom_options__WEBPACK_IMPORTED_MODULE_25__["default"], props);
+      return /*#__PURE__*/React.createElement(_data_fields_custom_options__WEBPACK_IMPORTED_MODULE_26__["default"], props);
     case "interactiveCustomOptions":
-      return /*#__PURE__*/React.createElement(_data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_26__.InteractiveCustomOptions, props);
+      return /*#__PURE__*/React.createElement(_data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__.InteractiveCustomOptions, props);
     case "select":
-      return /*#__PURE__*/React.createElement(_data_fields_select__WEBPACK_IMPORTED_MODULE_27__["default"], props);
+      return /*#__PURE__*/React.createElement(_data_fields_select__WEBPACK_IMPORTED_MODULE_28__["default"], props);
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "description"
@@ -21982,6 +22226,58 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.columns-container {
     color: #646970;
 }
 `, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/components/data-fields/expression-builder/style.css"],"names":[],"mappings":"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","sourcesContent":[".columns-container {\n    display: flex;\n    flex-direction: row;\n    border: 1px solid #ccc;\n    overflow-x: auto;\n    white-space: nowrap;\n    max-height: 212px;\n    overflow-y: hidden;\n    overflow-x: scroll;\n}\n\n.column {\n    display: flex;\n    flex-direction: column;\n    min-width: 150px;\n    flex: 0 0 auto;\n    border-right: 1px solid #ccc;\n    overflow-y: scroll;\n    max-height: 212px;\n}\n\n.column-item {\n    cursor: pointer;\n    padding: 2px 6px;\n    position: relative;\n    user-select: none;\n    -webkit-user-select: none;\n    -moz-user-select: none;\n    -ms-user-select: none;\n    padding-right: 20px;\n}\n\n.column-item:focus {\n    outline: none;\n}\n\n.column-item:focus-visible {\n    outline: 2px solid var(--wp-admin-theme-color, #2271b1);\n    outline-offset: -2px;\n}\n\n.expression-builder-modal-variables .column-item.selected .column-item-step-slug {\n    color: inherit;\n}\n\n.column-item.has-children::after {\n    content: '▶';\n    display: inline-block;\n    position: absolute;\n    right: 4px;\n    top: 50%;\n    transform: translateY(-50%);\n    color: #ccc;\n}\n\n.column-item:hover {\n    background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));\n    color: var(--wp-components-color-accent-inverted, #fff);\n    opacity: 0.4;\n}\n\n.selected {\n    background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));\n    color: var(--wp-components-color-accent-inverted, #fff);\n}\n\n.column-item.has-children.selected::after {\n    color: var(--wp-components-color-accent-inverted, #fff);\n}\n\n.column-item.selected:hover {\n    background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));\n    color: var(--wp-components-color-accent-inverted, #fff);\n    opacity: 0.8;\n}\n\n#expression-editor-full {\n    border: 1px solid #ccc;\n    margin-bottom: 10px;\n    margin-top: 10px;\n}\n\n#expression-editor-preview {\n    margin-bottom: 10px;\n    border: 1px solid #ccc;\n}\n\n.ace_editor {\n    border: 1px solid #ccc;\n    margin-bottom: 10px;\n}\n\n.ace_editor.ace_autocomplete {\n    z-index: 999999999;\n    margin-top: 5px;\n    padding-bottom: 5px;\n}\n\n.components-modal__screen-overlay {\n    z-index: 999999998;\n}\n\n.expression-builder {\n    position: relative;\n    width: 100%;\n}\n\n.expression-builder .expression-builder-button {\n    position: absolute;\n    top: 0;\n    right: 0;\n    height: 24px;\n    width: auto !important;\n    min-width: 24px;\n    display: inline-block;\n    padding-top: 4px;\n    padding-bottom: 23px;\n    padding-left: 8px;\n    padding-right: 8px;\n}\n\n.column-item-form {\n    padding: 10px;\n    max-width: 202px;\n}\n\n.column-item-form p {\n    text-wrap: auto;\n}\n\n.column-leaf-hint {\n    min-width: 202px;\n    overflow-y: auto;\n    white-space: normal;\n}\n\n.column-leaf-hint-content {\n    padding: 10px;\n    max-width: 202px;\n    white-space: normal;\n}\n\n.column-leaf-hint-content p {\n    text-wrap: auto;\n    margin-top: 0;\n    margin-bottom: 10px;\n}\n\n.expression-builder-variable-hover-hint {\n    position: fixed;\n    z-index: 999999999;\n    max-width: 280px;\n    white-space: normal;\n    padding: 8px 12px;\n    background: #1e1e1e;\n    color: #fff;\n    border-radius: 2px;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);\n    font-size: 12px;\n    line-height: 1.4;\n    pointer-events: none;\n}\n\n.expression-builder-variable-hover-hint code {\n    font-family: Menlo, Consolas, monaco, monospace;\n    font-size: 11px;\n    background: rgba(255, 255, 255, 0.1);\n    padding: 1px 4px;\n    border-radius: 2px;\n}\n\n.expression-builder-inline {\n    display: grid;\n    grid-template-columns: minmax(220px, 1fr) auto;\n    column-gap: 6px;\n    width: 100%;\n    padding-top: 0 !important;\n}\n\n.expression-builder-inline .ace_editor {\n    grid-column: 1;\n    grid-row: 1;\n    margin-top: 0 !important;\n    margin-right: 0 !important;\n    margin-bottom: 0 !important;\n    height: 40px !important;\n    width: 100% !important;\n    min-width: 0;\n}\n\n.expression-builder-inline > .expression-builder-button {\n    grid-column: 2;\n    grid-row: 1;\n    position: static !important;\n    top: auto !important;\n    right: auto !important;\n    height: 40px !important;\n    padding-top: 0;\n    padding-bottom: 0;\n    padding-left: 8px;\n    padding-right: 8px;\n}\n\n.expression-builder-inline .description {\n    grid-column: 1 / -1;\n    grid-row: 2;\n}\n\n.ace_editor.settings-panel {\n    width: 246px !important;\n    height: 180px !important;\n    margin-top: 10px !important;\n}\n\n.ace_editor.read-only-editor {\n    background-color: #f3f3f3 !important;\n}\n\n.ace_content {\n    top: 5px;\n}\n\n#expression-builder-full .ace_content {\n    top: 0 !important;\n}\n\n.expression-builder .description {\n    margin-top: 10px !important;\n}\n\n.expression-builder-modal .description:last-of-type {\n    min-height: 40px !important;\n    margin-top: 10px !important;\n}\n\n.expression-builder .expression-builder-small-heading {\n    font-size: 11px;\n    font-weight: 500;\n    line-height: 1.4;\n    text-transform: uppercase;\n    box-sizing: border-box;\n    display: block;\n    padding-top: 0px;\n    padding-bottom: 0px;\n    max-width: 100%;\n    z-index: 1;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n    color: rgb(30, 30, 30);\n    margin-bottom: 15px;\n}\n\n.expression-builder-modal-variables .column-item-step-slug {\n    color: #646970;\n}\n"],"sourceRoot":""}]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ },
+
+/***/ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/data-fields/style.css"
+/*!*****************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/data-fields/style.css ***!
+  \*****************************************************************************************************************************************************/
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/sourceMaps.js */ "./node_modules/css-loader/dist/runtime/sourceMaps.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__);
+// Imports
+
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, `.workflow-editor-duration {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    column-gap: 8px;
+    align-items: end;
+    width: 100%;
+}
+
+.components-panel__row .workflow-editor-duration__amount.components-base-control,
+.workflow-editor-duration__amount > .components-base-control__field {
+    display: contents;
+}
+
+.workflow-editor-duration__amount .components-base-control__label {
+    grid-column: 1 / -1;
+}
+
+.components-panel__row .workflow-editor-duration__unit .components-base-control {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.workflow-editor-duration .components-text-control__input {
+    width: 100%;
+    min-width: 0;
+}
+`, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/components/data-fields/style.css"],"names":[],"mappings":"AAAA;IACI,aAAa;IACb,4CAA4C;IAC5C,eAAe;IACf,gBAAgB;IAChB,WAAW;AACf;;AAEA;;IAEI,iBAAiB;AACrB;;AAEA;IACI,mBAAmB;AACvB;;AAEA;IACI,WAAW;IACX,gBAAgB;AACpB;;AAEA;IACI,WAAW;IACX,YAAY;AAChB","sourcesContent":[".workflow-editor-duration {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) 9.5rem;\n    column-gap: 8px;\n    align-items: end;\n    width: 100%;\n}\n\n.components-panel__row .workflow-editor-duration__amount.components-base-control,\n.workflow-editor-duration__amount > .components-base-control__field {\n    display: contents;\n}\n\n.workflow-editor-duration__amount .components-base-control__label {\n    grid-column: 1 / -1;\n}\n\n.components-panel__row .workflow-editor-duration__unit .components-base-control {\n    width: 100%;\n    margin-bottom: 0;\n}\n\n.workflow-editor-duration .components-text-control__input {\n    width: 100%;\n    min-width: 0;\n}\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

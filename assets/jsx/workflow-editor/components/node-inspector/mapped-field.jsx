@@ -23,6 +23,7 @@ import PostSearchQuery from "../data-fields/post-search-query";
 import ConditionalDateOffset from "../data-fields/conditional-date-offset";
 import ActionArgs from "../data-fields/action-args";
 import Integer from "../data-fields/integer";
+import Duration from "../data-fields/duration";
 import CustomOptions from "../data-fields/custom-options";
 import { InteractiveCustomOptions } from "../data-fields/interactive-custom-options";
 import Select from "../data-fields/select";
@@ -124,6 +125,10 @@ export const MappedField = (props) => {
         case "integer":
             return (
                 <Integer {...props} />
+            );
+        case "duration":
+            return (
+                <Duration {...props} />
             );
         case "customOptions":
             return (

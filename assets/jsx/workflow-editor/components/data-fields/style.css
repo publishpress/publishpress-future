@@ -1,0 +1,26 @@
+.workflow-editor-duration {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    column-gap: 8px;
+    align-items: end;
+    width: 100%;
+}
+
+.components-panel__row .workflow-editor-duration__amount.components-base-control,
+.workflow-editor-duration__amount > .components-base-control__field {
+    display: contents;
+}
+
+.workflow-editor-duration__amount .components-base-control__label {
+    grid-column: 1 / -1;
+}
+
+.components-panel__row .workflow-editor-duration__unit .components-base-control {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.workflow-editor-duration .components-text-control__input {
+    width: 100%;
+    min-width: 0;
+}

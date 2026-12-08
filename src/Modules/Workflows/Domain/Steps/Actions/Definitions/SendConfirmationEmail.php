@@ -199,14 +199,14 @@ class SendConfirmationEmail implements StepTypeInterface
                         ],
                     ],
                     [
-                        'name' => 'expiresInDays',
-                        'type' => 'integer',
-                        'label' => __('Link expires in (days)', 'post-expirator'),
+                        'name' => 'expiresInMinutes',
+                        'type' => 'duration',
+                        'label' => __('Link expires in', 'post-expirator'),
                         'description' => __(
-                            'The links stop working after this many days. Minimum 1, maximum 365.',
+                            'The links stop working after this time. The shortest time is 1 minute. The longest time is 365 days.',
                             'post-expirator'
                         ),
-                        'default' => 7,
+                        'default' => 10080,
                     ],
                 ],
             ],
