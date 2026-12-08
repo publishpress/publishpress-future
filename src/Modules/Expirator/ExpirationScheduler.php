@@ -100,12 +100,6 @@ class ExpirationScheduler implements SchedulerInterface
         $this->currentUserModelFactory = $currentUserModelFactory;
     }
 
-    private function convertLocalTimeToUtc($timestamp): int
-    {
-        // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date
-        return (int) get_gmt_from_date(date('Y-m-d H:i:s', $timestamp), 'U');
-    }
-
     /**
      * @inheritDoc
      */
@@ -137,7 +131,7 @@ class ExpirationScheduler implements SchedulerInterface
             return;
         }
 
-        $timestamp = $this->convertLocalTimeToUtc($opts['date']);
+        $timestamp = (int) $opts['date'];
 
         $this->hooks->doAction(HooksAbstract::ACTION_LEGACY_SCHEDULE, $postId, $timestamp, $opts);
 

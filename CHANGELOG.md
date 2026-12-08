@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
 - Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).
 - Fixed: The description under a toggle field no longer covers the switch.
+- Fixed: Opening the Future Actions panel in the block editor no longer marks an existing post unsaved or schedules an action when auto-create is enabled and the post has no action (Issue #1815).
+- Fixed: Auto-created and other UTC expiration timestamps are no longer shifted by the site timezone when Action Scheduler stores the run time (Issue #1830).
 
 [4.12.0] - 24 Nov, 2026
 

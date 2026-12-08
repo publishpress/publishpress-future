@@ -324,6 +324,7 @@ var FutureActionPanel = function FutureActionPanel(props) {
     _useState2 = _slicedToArray(_useState, 1),
     instanceId = _useState2[0];
   var panelRef = useRef(null);
+  var isBlockEditorStoreHydratedRef = useRef(false);
   var errorId = 'future-action-validation-error-' + instanceId;
   var _useSelect = useSelect(function (select) {
       return {
@@ -356,11 +357,6 @@ var FutureActionPanel = function FutureActionPanel(props) {
   var extraData = useSelect(function (select) {
     return select(props.storeName).getExtraData();
   }, [props.storeName]);
-  useEffect(function () {
-    if (props.context === 'block-editor' && props.onChangeData) {
-      props.onChangeData('extraData', extraData);
-    }
-  }, [extraData, props.context, props.onChangeData]);
   var hiddenFields = props.hiddenFields || {};
   var _useState3 = useState(''),
     _useState4 = _slicedToArray(_useState3, 2),
@@ -501,7 +497,15 @@ var FutureActionPanel = function FutureActionPanel(props) {
       }
       fetchTerms();
     }
+    if (props.context === 'block-editor') {
+      isBlockEditorStoreHydratedRef.current = true;
+    }
   }, []);
+  useEffect(function () {
+    if (props.context === 'block-editor' && props.onChangeData && isBlockEditorStoreHydratedRef.current) {
+      props.onChangeData('extraData', extraData);
+    }
+  }, [extraData, props.context, props.onChangeData]);
   useEffect(function () {
     storeCalendarIsVisibleOnStorage(calendarIsVisible);
   }, [calendarIsVisible]);
