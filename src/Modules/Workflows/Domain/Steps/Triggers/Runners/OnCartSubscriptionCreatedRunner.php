@@ -9,6 +9,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostRe
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionCreated;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartSubscriptionTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesCartTriggerFieldFilters;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
@@ -23,6 +24,7 @@ class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
 {
     use BuildsCartSubscriptionTriggerVariables;
     use ValidatesTriggerPostQuery;
+    use ValidatesCartTriggerFieldFilters;
 
     /**
      * @var HookableInterface
@@ -182,6 +184,18 @@ class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
         ));
 
         $this->executionContext->setVariable('global.trigger.postId', $subscriptionId);
+
+        if (! $this->passesCartStatusFilter('subscriptionStatuses', $status, $subscriptionId)) {
+            return;
+        }
+
+        if (
+            ! $this->passesCartProductFilter(function () use ($subscriptionId, $subscriptionEntity) {
+                return $this->resolveCartSubscriptionProductIdsForFilter($subscriptionId, $subscriptionEntity);
+            }, $subscriptionId)
+        ) {
+            return;
+        }
 
         if (! $this->passesPostQueryFilter($post)) {
             return;

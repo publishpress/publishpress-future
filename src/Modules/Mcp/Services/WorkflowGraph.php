@@ -211,6 +211,16 @@ class WorkflowGraph
     private function fieldSchema(array $field): array
     {
         $type = $field['type'] ?? '';
+        if ($type === 'select' && !empty($field['settings']['multiple'])) {
+            $items = ['type' => 'string', 'maxLength' => 200];
+            if (!empty($field['settings']['options'])) {
+                $items['enum'] = array_column($field['settings']['options'], 'value');
+            }
+            return ['type' => 'array', 'maxItems' => 100, 'items' => $items];
+        }
+        if ($type === 'integerList') {
+            return ['type' => 'array', 'maxItems' => 500, 'items' => ['type' => 'integer', 'minimum' => 1]];
+        }
         if (in_array($type, ['text', 'textarea', 'select', 'debugLevels', 'rayColor'], true)) {
             $schema = ['type' => 'string', 'maxLength' => 20000];
             if ($type === 'select' && !empty($field['settings']['options'])) {

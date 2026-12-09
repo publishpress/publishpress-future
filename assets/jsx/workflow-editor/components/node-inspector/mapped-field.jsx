@@ -27,6 +27,7 @@ import Duration from "../data-fields/duration";
 import CustomOptions from "../data-fields/custom-options";
 import { InteractiveCustomOptions } from "../data-fields/interactive-custom-options";
 import Select from "../data-fields/select";
+import IntegerList from "../data-fields/integer-list";
 
 export const MappedField = (props) => {
     switch (props.type) {
@@ -141,6 +142,10 @@ export const MappedField = (props) => {
         case "select":
             return (
                 <Select {...props} />
+            );
+        case "integerList":
+            return (
+                <IntegerList {...props} />
             );
     }
 

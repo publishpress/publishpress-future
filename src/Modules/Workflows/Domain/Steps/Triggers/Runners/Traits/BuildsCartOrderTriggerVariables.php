@@ -182,6 +182,47 @@ trait BuildsCartOrderTriggerVariables
         return $products;
     }
 
+    /**
+     * Product IDs for workflow field filters (includes bundled/hidden line items).
+     *
+     * @param object|null $order
+     *
+     * @return int[]
+     */
+    protected function resolveCartOrderProductIdsForFilter(int $orderId, $order = null): array
+    {
+        if (! function_exists('ppcart_get_order_items')) {
+            return [];
+        }
+
+        $orderRef = $order;
+        if (! is_object($orderRef) && class_exists('PPCart_Order')) {
+            $orderRef = new \PPCart_Order($orderId);
+        }
+        if (! is_object($orderRef)) {
+            $orderRef = $orderId;
+        }
+
+        $items = ppcart_get_order_items($orderRef, true, true);
+        if (! is_array($items)) {
+            return [];
+        }
+
+        $productIds = [];
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $productId = (int) ($item['product_id'] ?? 0);
+            if ($productId > 0) {
+                $productIds[$productId] = $productId;
+            }
+        }
+
+        return array_values($productIds);
+    }
+
     protected function readCartPostMeta(int $postId, string $key): string
     {
         if (function_exists('ppcart_get_post_meta')) {

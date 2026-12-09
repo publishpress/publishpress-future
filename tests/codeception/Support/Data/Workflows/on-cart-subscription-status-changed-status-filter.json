@@ -1,0 +1,72 @@
+{
+    "nodes": [
+        {
+            "id": "subStatus_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-subscription-status-changed",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "onCartSubscriptionStatusChanged1",
+                "settings": {
+                    "newStatuses": [
+                        "paused"
+                    ],
+                    "oldStatuses": [
+                        "active"
+                    ],
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_subscription"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "subStatus_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "subStatus fired"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "subStatus_trigger",
+            "sourceHandle": "output",
+            "target": "subStatus_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "subStatus_trigger-output-subStatus_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

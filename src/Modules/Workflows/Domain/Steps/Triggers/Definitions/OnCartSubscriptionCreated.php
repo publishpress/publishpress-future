@@ -61,7 +61,10 @@ class OnCartSubscriptionCreated implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return CartTriggerPostFilterSchema::subscriptionFilterSettingsSchema();
+        return array_merge(
+            CartTriggerFieldFilterSchema::subscriptionCreatedSettingsSchema(),
+            CartTriggerPostFilterSchema::subscriptionFilterSettingsSchema()
+        );
     }
 
     public function getValidationSchema(): array

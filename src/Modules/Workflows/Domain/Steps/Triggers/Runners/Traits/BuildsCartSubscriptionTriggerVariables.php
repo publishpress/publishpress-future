@@ -185,4 +185,50 @@ trait BuildsCartSubscriptionTriggerVariables
             ],
         ];
     }
+
+    /**
+     * Product IDs for workflow field filters (includes bundled/hidden line items from first order).
+     *
+     * @param object|null $subscription
+     *
+     * @return int[]
+     */
+    protected function resolveCartSubscriptionProductIdsForFilter(int $subscriptionId, $subscription = null): array
+    {
+        $firstOrderId = 0;
+        if (is_object($subscription) && isset($subscription->first_order)) {
+            $firstOrderId = (int) $subscription->first_order;
+        }
+
+        if ($firstOrderId <= 0) {
+            $meta = $this->readCartPostMeta($subscriptionId, 'first_order');
+            if ($meta !== '' && is_numeric($meta)) {
+                $firstOrderId = (int) $meta;
+            }
+        }
+
+        if ($firstOrderId > 0) {
+            $fromOrder = $this->resolveCartOrderProductIdsForFilter($firstOrderId, null);
+            if ($fromOrder !== []) {
+                return $fromOrder;
+            }
+        }
+
+        $productId = 0;
+        if (is_object($subscription) && isset($subscription->product_id)) {
+            $productId = (int) $subscription->product_id;
+        }
+        if ($productId <= 0) {
+            $meta = $this->readCartPostMeta($subscriptionId, 'product_id');
+            if ($meta !== '' && is_numeric($meta)) {
+                $productId = (int) $meta;
+            }
+        }
+
+        if ($productId <= 0) {
+            return [];
+        }
+
+        return [$productId];
+    }
 }

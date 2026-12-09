@@ -8,6 +8,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\Intege
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCheckoutComplete;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartOrderTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesCartTriggerFieldFilters;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
@@ -22,6 +23,8 @@ class OnCartCheckoutCompleteRunner implements TriggerRunnerInterface
 {
     use BuildsCartOrderTriggerVariables;
     use ValidatesTriggerPostQuery;
+    use ValidatesCartTriggerFieldFilters;
+
     /**
      * @var HookableInterface
      */
@@ -143,6 +146,14 @@ class OnCartCheckoutCompleteRunner implements TriggerRunnerInterface
         ));
 
         $this->executionContext->setVariable('global.trigger.postId', $orderId);
+
+        if (
+            ! $this->passesCartProductFilter(function () use ($orderId) {
+                return $this->resolveCartOrderProductIdsForFilter($orderId, null);
+            }, $orderId)
+        ) {
+            return;
+        }
 
         if (! $this->passesPostQueryFilter($post)) {
             return;

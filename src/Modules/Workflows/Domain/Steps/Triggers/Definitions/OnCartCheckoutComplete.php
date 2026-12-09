@@ -61,7 +61,10 @@ class OnCartCheckoutComplete implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return CartTriggerPostFilterSchema::orderFilterSettingsSchema();
+        return array_merge(
+            CartTriggerFieldFilterSchema::orderProductSettingsSchema(),
+            CartTriggerPostFilterSchema::orderFilterSettingsSchema()
+        );
     }
 
     public function getValidationSchema(): array

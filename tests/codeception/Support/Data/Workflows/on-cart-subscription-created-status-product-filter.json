@@ -1,0 +1,73 @@
+{
+    "nodes": [
+        {
+            "id": "subCreated_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-subscription-created",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "onCartSubscriptionCreated1",
+                "settings": {
+                    "subscriptionStatuses": [
+                        "active",
+                        "trialing"
+                    ],
+                    "productIds": [
+                        301
+                    ],
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_subscription"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "subCreated_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "subCreated fired"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "subCreated_trigger",
+            "sourceHandle": "output",
+            "target": "subCreated_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "subCreated_trigger-output-subCreated_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

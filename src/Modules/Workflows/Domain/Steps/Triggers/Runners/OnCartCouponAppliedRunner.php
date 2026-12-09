@@ -18,6 +18,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostRe
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCouponApplied;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartOrderTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesCartTriggerFieldFilters;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
@@ -32,6 +33,8 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
 {
     use BuildsCartOrderTriggerVariables;
     use ValidatesTriggerPostQuery;
+    use ValidatesCartTriggerFieldFilters;
+
     /**
      * @var HookableInterface
      */
@@ -182,6 +185,28 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
 
         if ($orderId > 0) {
             $this->executionContext->setVariable('global.trigger.postId', $orderId);
+        }
+
+        if (! $this->passesCartCouponCodeFilter($couponCode)) {
+            return;
+        }
+
+        if (
+            ! $this->passesCartProductFilter(function () use ($productId) {
+                return [$productId];
+            }, $orderId)
+        ) {
+            return;
+        }
+
+        if ($orderId <= 0 && $this->isCartRestrictToOrderEnabled()) {
+            $this->logger->debugWithArgs(
+                'Trigger skipped: Coupon %s is not on an order and step %s only runs for orders.',
+                $couponCode,
+                $this->stepSlug
+            );
+
+            return;
         }
 
         if ($orderId > 0) {

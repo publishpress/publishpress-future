@@ -9,6 +9,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostRe
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderRefunded;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartOrderTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesCartTriggerFieldFilters;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
@@ -23,6 +24,7 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
 {
     use BuildsCartOrderTriggerVariables;
     use ValidatesTriggerPostQuery;
+    use ValidatesCartTriggerFieldFilters;
 
     private $hooks;
     private $stepProcessor;
@@ -189,6 +191,14 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
         ));
 
         $this->executionContext->setVariable('global.trigger.postId', $orderId);
+
+        if (
+            ! $this->passesCartProductFilter(function () use ($orderId) {
+                return $this->resolveCartOrderProductIdsForFilter($orderId, null);
+            }, $orderId)
+        ) {
+            return;
+        }
 
         if (! $this->passesPostQueryFilter($post)) {
             return;

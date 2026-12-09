@@ -1,0 +1,67 @@
+{
+    "nodes": [
+        {
+            "id": "couponRestrict_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-coupon-applied",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "ppcartCouponApplied1",
+                "settings": {
+                    "restrictToOrder": true,
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_order"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "couponRestrict_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "couponRestrict fired"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "couponRestrict_trigger",
+            "sourceHandle": "output",
+            "target": "couponRestrict_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "couponRestrict_trigger-output-couponRestrict_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

@@ -4206,6 +4206,69 @@ var InlineSetting = function InlineSetting(_ref) {
 
 /***/ },
 
+/***/ "./assets/jsx/workflow-editor/components/data-fields/integer-list.jsx"
+/*!****************************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/integer-list.jsx ***!
+  \****************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   IntegerList: () => (/* binding */ IntegerList),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _description_text__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./description-text */ "./assets/jsx/workflow-editor/components/data-fields/description-text.jsx");
+
+
+var toPositiveIntegers = function toPositiveIntegers(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+  var unique = [];
+  values.forEach(function (value) {
+    var text = String(value).trim();
+    if (!/^\d+$/.test(text)) {
+      return;
+    }
+    var number = parseInt(text, 10);
+    if (number > 0 && !unique.includes(number)) {
+      unique.push(number);
+    }
+  });
+  return unique;
+};
+
+/**
+ * Free-entry list of positive integers (for example product IDs). Stored as number[].
+ */
+function IntegerList(_ref) {
+  var name = _ref.name,
+    label = _ref.label,
+    defaultValue = _ref.defaultValue,
+    _onChange = _ref.onChange,
+    description = _ref.description,
+    helpUrl = _ref.helpUrl;
+  var values = toPositiveIntegers(defaultValue);
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalVStack, null, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.FormTokenField, {
+    label: label,
+    value: values.map(String),
+    onChange: function onChange(tokens) {
+      return _onChange(name, toPositiveIntegers(tokens));
+    },
+    __experimentalValidateInput: function __experimentalValidateInput(token) {
+      return /^\s*\d+\s*$/.test(token) && parseInt(token, 10) > 0;
+    }
+  }), description && /*#__PURE__*/React.createElement(_description_text__WEBPACK_IMPORTED_MODULE_1__.DescriptionText, {
+    text: description,
+    helpUrl: helpUrl
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (IntegerList);
+
+/***/ },
+
 /***/ "./assets/jsx/workflow-editor/components/data-fields/integer.jsx"
 /*!***********************************************************************!*\
   !*** ./assets/jsx/workflow-editor/components/data-fields/integer.jsx ***!
@@ -5328,6 +5391,16 @@ var PostFilter = function PostFilter(props) {
     var firstPostVariable = props.stepScopedVariables.find(function (variable) {
       return variable.type === 'post';
     });
+    if (!firstPostVariable) {
+      return (0,_conditional__WEBPACK_IMPORTED_MODULE_1__.withConditional)({
+        FieldComponent: _post_field_selector__WEBPACK_IMPORTED_MODULE_2__.PostFieldSelector,
+        ValueComponent: _post_value_selector__WEBPACK_IMPORTED_MODULE_3__.PostValueSelector,
+        modalTitle: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Post Filter', 'post-expirator'),
+        modalDescription: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Create filters to query specific posts based on rules.', 'post-expirator'),
+        buttonText: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Edit rules', 'post-expirator'),
+        defaultField: ''
+      })(props);
+    }
     var jsonValue = convertLegacySettingsIntoJson(props.defaultValue, firstPostVariable.name);
     var query = (0,react_querybuilder_parseJsonLogic__WEBPACK_IMPORTED_MODULE_4__.parseJsonLogic)(jsonValue);
     props.defaultValue.json = (0,react_querybuilder__WEBPACK_IMPORTED_MODULE_5__.formatQuery)(query, {
@@ -6262,19 +6335,47 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _inline_multi_select__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../inline-multi-select */ "./assets/jsx/workflow-editor/components/inline-multi-select/index.jsx");
+/* harmony import */ var _description_text__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./description-text */ "./assets/jsx/workflow-editor/components/data-fields/description-text.jsx");
+
+
 
 function Select(_ref) {
   var name = _ref.name,
     label = _ref.label,
     defaultValue = _ref.defaultValue,
     _onChange = _ref.onChange,
-    settings = _ref.settings;
+    settings = _ref.settings,
+    description = _ref.description,
+    helpUrl = _ref.helpUrl;
   var options = settings['options'];
   if (!options) {
     console.log('No options found for list', name);
     return null;
   }
-  console.log(defaultValue);
+  if (settings !== null && settings !== void 0 && settings.multiple) {
+    var allowedValues = options.map(function (option) {
+      return option.value;
+    });
+    var selectedValues = Array.isArray(defaultValue) ? defaultValue.filter(function (value) {
+      return allowedValues.includes(value);
+    }) : [];
+    return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalVStack, null, /*#__PURE__*/React.createElement(_inline_multi_select__WEBPACK_IMPORTED_MODULE_1__["default"], {
+      label: label,
+      value: selectedValues,
+      suggestions: options,
+      expandOnFocus: true,
+      autoSelectFirstMatch: true,
+      onChange: function onChange(values) {
+        return _onChange(name, values.filter(function (value) {
+          return allowedValues.includes(value);
+        }));
+      }
+    }), description && /*#__PURE__*/React.createElement(_description_text__WEBPACK_IMPORTED_MODULE_2__.DescriptionText, {
+      text: description,
+      helpUrl: helpUrl
+    }));
+  }
   return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.SelectControl, {
     label: label,
     options: options,
@@ -11735,6 +11836,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _data_fields_custom_options__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../data-fields/custom-options */ "./assets/jsx/workflow-editor/components/data-fields/custom-options/index.jsx");
 /* harmony import */ var _data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ../data-fields/interactive-custom-options */ "./assets/jsx/workflow-editor/components/data-fields/interactive-custom-options/index.jsx");
 /* harmony import */ var _data_fields_select__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ../data-fields/select */ "./assets/jsx/workflow-editor/components/data-fields/select.jsx");
+/* harmony import */ var _data_fields_integer_list__WEBPACK_IMPORTED_MODULE_29__ = __webpack_require__(/*! ../data-fields/integer-list */ "./assets/jsx/workflow-editor/components/data-fields/integer-list.jsx");
+
 
 
 
@@ -11822,6 +11925,8 @@ var MappedField = function MappedField(props) {
       return /*#__PURE__*/React.createElement(_data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__.InteractiveCustomOptions, props);
     case "select":
       return /*#__PURE__*/React.createElement(_data_fields_select__WEBPACK_IMPORTED_MODULE_28__["default"], props);
+    case "integerList":
+      return /*#__PURE__*/React.createElement(_data_fields_integer_list__WEBPACK_IMPORTED_MODULE_29__["default"], props);
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "description"
