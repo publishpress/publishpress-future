@@ -73,7 +73,7 @@ class OnCartCouponApplied implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return CartTriggerPostFilterSchema::orderFilterSettingsSchema();
     }
 
     public function getValidationSchema(): array
@@ -90,6 +90,15 @@ class OnCartCouponApplied implements StepTypeInterface
     public function getStepScopedVariablesSchema(): array
     {
         return [
+            [
+                "name" => "post",
+                "type" => "post",
+                "label" => __("Order post", "post-expirator"),
+                "description" => __(
+                    "The Cart order when the coupon was applied. Available when checkout is tied to an order.",
+                    "post-expirator"
+                ),
+            ],
             [
                 "name" => "couponCode",
                 "type" => "string",
@@ -113,6 +122,15 @@ class OnCartCouponApplied implements StepTypeInterface
                 "type" => "integer",
                 "label" => __("Order ID", "post-expirator"),
                 "description" => __("The ID of the PublishPress Cart order.", "post-expirator"),
+            ],
+            [
+                "name" => "customerEmail",
+                "type" => "string",
+                "label" => __("Customer email", "post-expirator"),
+                "description" => __(
+                    "The customer email stored on the Cart order. A WordPress account is not required.",
+                    "post-expirator"
+                ),
             ],
         ];
     }

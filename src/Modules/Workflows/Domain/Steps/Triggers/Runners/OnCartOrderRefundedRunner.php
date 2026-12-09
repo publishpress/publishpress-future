@@ -8,8 +8,11 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\Intege
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderRefunded;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartOrderTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\InputValidatorsInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\TriggerRunnerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardInterface;
@@ -18,6 +21,9 @@ use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardI
 
 class OnCartOrderRefundedRunner implements TriggerRunnerInterface
 {
+    use BuildsCartOrderTriggerVariables;
+    use ValidatesTriggerPostQuery;
+
     private $hooks;
     private $stepProcessor;
     private $logger;
@@ -28,6 +34,11 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
     private $stepSlug;
     private $workflowId;
 
+    /**
+     * @var InputValidatorsInterface
+     */
+    private $postQueryValidator;
+
     /** @var array<int, string> */
     private $postStatusBefore = [];
 
@@ -37,6 +48,7 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
     public function __construct(
         HookableInterface $hooks,
         StepProcessorInterface $stepProcessor,
+        InputValidatorsInterface $postQueryValidator,
         LoggerInterface $logger,
         \Closure $expirablePostModelFactory,
         WorkflowExecutionSafeguardInterface $executionSafeguard,
@@ -44,6 +56,7 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
     ) {
         $this->hooks = $hooks;
         $this->stepProcessor = $stepProcessor;
+        $this->postQueryValidator = $postQueryValidator;
         $this->logger = $logger;
         $this->expirablePostModelFactory = $expirablePostModelFactory;
         $this->executionSafeguard = $executionSafeguard;
@@ -163,13 +176,23 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
             $refundAmount = (string) get_post_meta($orderId, '_ppcart_refund_amount', true);
         }
 
-        $this->executionContext->setVariable($this->stepSlug, [
-            'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
-            'orderId' => new IntegerResolver($orderId),
-            'refundAmount' => new StringResolver($refundAmount),
-        ]);
+        $status = $newStatus !== '' ? $newStatus : (string) $post->post_status;
+
+        $this->executionContext->setVariable($this->stepSlug, array_merge(
+            [
+                'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
+                'orderId' => new IntegerResolver($orderId),
+                'refundAmount' => new StringResolver($refundAmount),
+            ],
+            $this->buildCartOrderStatusAndEmailVariables($orderId, $status, $order),
+            $this->buildCartOrderTriggerVariables($orderId, $post)
+        ));
 
         $this->executionContext->setVariable('global.trigger.postId', $orderId);
+
+        if (! $this->passesPostQueryFilter($post)) {
+            return;
+        }
 
         if ($this->shouldAbortExecution($orderId, $refundAmount)) {
             return;

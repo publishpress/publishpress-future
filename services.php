@@ -1251,9 +1251,15 @@ return [
                     break;
 
                 case OnCartOrderCreatedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartOrderCreatedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1262,9 +1268,15 @@ return [
                     break;
 
                 case OnCartOrderRefundedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartOrderRefundedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1273,9 +1285,15 @@ return [
                     break;
 
                 case OnCartSubscriptionStatusChangedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartSubscriptionStatusChangedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1284,9 +1302,15 @@ return [
                     break;
 
                 case OnCartSubscriptionCreatedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartSubscriptionCreatedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1295,9 +1319,15 @@ return [
                     break;
 
                 case OnCartCheckoutCompleteRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartCheckoutCompleteRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1307,9 +1337,15 @@ return [
 
                 case OnCartCouponAppliedRunner::getNodeTypeName():
                     if (class_exists('PPCart_Order')) {
+                        $inputValidatorPostQuery = $container->build(
+                            ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                            $workflowExecutionId
+                        );
+
                         $stepRunner = new OnCartCouponAppliedRunner(
                             $container->get(ServicesAbstract::HOOKS),
                             $generalStepProcessor,
+                            $inputValidatorPostQuery,
                             $workflowLogger,
                             $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                             $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),

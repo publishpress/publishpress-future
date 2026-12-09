@@ -65,7 +65,7 @@ class OnCartSubscriptionStatusChanged implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return CartTriggerPostFilterSchema::subscriptionFilterSettingsSchema();
     }
 
     public function getValidationSchema(): array
@@ -81,26 +81,32 @@ class OnCartSubscriptionStatusChanged implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [
+        return array_merge(
             [
-                "name" => "post",
-                "type" => "post",
-                "label" => __("Subscription post", "post-expirator"),
-                "description" => __("The subscription post.", "post-expirator"),
+                [
+                    "name" => "post",
+                    "type" => "post",
+                    "label" => __("Subscription post", "post-expirator"),
+                    "description" => __("The subscription post.", "post-expirator"),
+                ],
+                [
+                    "name" => "subscriptionId",
+                    "type" => "integer",
+                    "label" => __("Subscription ID", "post-expirator"),
+                    "description" => __("The ID of the subscription.", "post-expirator"),
+                ],
+                [
+                    "name" => "status",
+                    "type" => "string",
+                    "label" => __("Subscription status", "post-expirator"),
+                    "description" => __(
+                        "The current status of the subscription (same as new status).",
+                        "post-expirator"
+                    ),
+                ],
             ],
-            [
-                "name" => "subscriptionId",
-                "type" => "integer",
-                "label" => __("Subscription ID", "post-expirator"),
-                "description" => __("The ID of the subscription.", "post-expirator"),
-            ],
-            [
-                "name" => "status",
-                "type" => "string",
-                "label" => __("Subscription status", "post-expirator"),
-                "description" => __("The current status of the subscription.", "post-expirator"),
-            ],
-        ];
+            CartSubscriptionTriggerOutputSchema::sharedOutputVariablesSchema()
+        );
     }
 
     public function getOutputSchema(): array

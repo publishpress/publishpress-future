@@ -8,8 +8,11 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\Intege
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartOrderTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\InputValidatorsInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\TriggerRunnerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardInterface;
@@ -18,6 +21,8 @@ use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardI
 
 class OnCartOrderCreatedRunner implements TriggerRunnerInterface
 {
+    use BuildsCartOrderTriggerVariables;
+    use ValidatesTriggerPostQuery;
     /**
      * @var HookableInterface
      */
@@ -27,6 +32,11 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
      * @var StepProcessorInterface
      */
     private $stepProcessor;
+
+    /**
+     * @var InputValidatorsInterface
+     */
+    private $postQueryValidator;
 
     /**
      * @var LoggerInterface
@@ -66,6 +76,7 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
     public function __construct(
         HookableInterface $hooks,
         StepProcessorInterface $stepProcessor,
+        InputValidatorsInterface $postQueryValidator,
         LoggerInterface $logger,
         \Closure $expirablePostModelFactory,
         WorkflowExecutionSafeguardInterface $executionSafeguard,
@@ -73,6 +84,7 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
     ) {
         $this->hooks = $hooks;
         $this->stepProcessor = $stepProcessor;
+        $this->postQueryValidator = $postQueryValidator;
         $this->logger = $logger;
         $this->expirablePostModelFactory = $expirablePostModelFactory;
         $this->executionSafeguard = $executionSafeguard;
@@ -142,14 +154,20 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
             return;
         }
 
-        $this->executionContext->setVariable($this->stepSlug, [
-            'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
-            'orderId' => new IntegerResolver($postId),
-            'status' => new StringResolver($status),
-            'customerEmail' => new StringResolver($this->customerEmail($postId)),
-        ]);
+        $this->executionContext->setVariable($this->stepSlug, array_merge(
+            [
+                'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
+                'orderId' => new IntegerResolver($postId),
+            ],
+            $this->buildCartOrderStatusAndEmailVariables($postId, $status),
+            $this->buildCartOrderTriggerVariables($postId, $post)
+        ));
 
         $this->executionContext->setVariable('global.trigger.postId', $postId);
+
+        if (! $this->passesPostQueryFilter($post)) {
+            return;
+        }
 
         if ($this->shouldAbortExecution($postId)) {
             return;
@@ -160,23 +178,6 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
             [$this, 'processTriggerExecution'],
             $postId
         );
-    }
-
-    private function customerEmail(int $postId): string
-    {
-        $email = '';
-
-        if (function_exists('ppcart_get_post_meta')) {
-            $email = (string) ppcart_get_post_meta($postId, 'email', true);
-        }
-
-        if ($email === '') {
-            $email = (string) get_post_meta($postId, '_ppcart_email', true);
-        }
-
-        $email = sanitize_email($email);
-
-        return is_email($email) ? $email : '';
     }
 
     private function isCartOrderPostType(int $postId): bool

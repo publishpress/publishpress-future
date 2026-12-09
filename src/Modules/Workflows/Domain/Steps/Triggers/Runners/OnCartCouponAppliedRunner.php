@@ -14,10 +14,14 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners;
 use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\IntegerResolver;
+use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCouponApplied;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartOrderTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\InputValidatorsInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\TriggerRunnerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardInterface;
@@ -26,6 +30,8 @@ use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardI
 
 class OnCartCouponAppliedRunner implements TriggerRunnerInterface
 {
+    use BuildsCartOrderTriggerVariables;
+    use ValidatesTriggerPostQuery;
     /**
      * @var HookableInterface
      */
@@ -71,9 +77,15 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
      */
     private $workflowId;
 
+    /**
+     * @var InputValidatorsInterface
+     */
+    private $postQueryValidator;
+
     public function __construct(
         HookableInterface $hooks,
         StepProcessorInterface $stepProcessor,
+        InputValidatorsInterface $postQueryValidator,
         LoggerInterface $logger,
         \Closure $expirablePostModelFactory,
         WorkflowExecutionSafeguardInterface $executionSafeguard,
@@ -81,6 +93,7 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
     ) {
         $this->hooks = $hooks;
         $this->stepProcessor = $stepProcessor;
+        $this->postQueryValidator = $postQueryValidator;
         $this->logger = $logger;
         $this->expirablePostModelFactory = $expirablePostModelFactory;
         $this->executionSafeguard = $executionSafeguard;
@@ -142,15 +155,49 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
             $orderId = (int) $order->ID;
         }
 
-        $this->executionContext->setVariable($this->stepSlug, [
+        $stepVariables = [
             'couponCode' => new StringResolver($couponCode),
             'couponId' => new IntegerResolver($couponId),
             'productId' => new IntegerResolver($productId),
             'orderId' => new IntegerResolver($orderId),
-        ]);
+        ];
+
+        $orderPost = null;
+        if ($orderId > 0) {
+            $orderPost = get_post($orderId);
+            if ($orderPost instanceof \WP_Post) {
+                $stepVariables['post'] = new PostResolver(
+                    $orderPost,
+                    $this->hooks,
+                    '',
+                    $this->expirablePostModelFactory
+                );
+            }
+        }
+
+        $this->executionContext->setVariable(
+            $this->stepSlug,
+            array_merge($stepVariables, $this->buildCartCustomerEmailVariable($orderId, $order))
+        );
 
         if ($orderId > 0) {
             $this->executionContext->setVariable('global.trigger.postId', $orderId);
+        }
+
+        if ($orderId > 0) {
+            if (! ($orderPost instanceof \WP_Post)) {
+                $this->logger->debugWithArgs(
+                    'Trigger skipped: Cart order post not found for step %s and order #%d.',
+                    $this->stepSlug,
+                    $orderId
+                );
+
+                return;
+            }
+
+            if (! $this->passesPostQueryFilter($orderPost)) {
+                return;
+            }
         }
 
         if ($this->shouldAbortExecution($couponCode, $productId)) {

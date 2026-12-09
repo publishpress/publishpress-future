@@ -61,7 +61,7 @@ class OnCartSubscriptionCreated implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return CartTriggerPostFilterSchema::subscriptionFilterSettingsSchema();
     }
 
     public function getValidationSchema(): array
@@ -77,9 +77,10 @@ class OnCartSubscriptionCreated implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [
+        return array_merge(
             [
-                "name" => "post",
+                [
+                    "name" => "post",
                 "type" => "post",
                 "label" => __("Subscription post", "post-expirator"),
                 "description" => __("The subscription that was created.", "post-expirator"),
@@ -95,8 +96,10 @@ class OnCartSubscriptionCreated implements StepTypeInterface
                 "type" => "string",
                 "label" => __("Subscription status", "post-expirator"),
                 "description" => __("The status of the created subscription.", "post-expirator"),
+                ],
             ],
-        ];
+            CartSubscriptionTriggerOutputSchema::createdOutputVariablesSchema()
+        );
     }
 
     public function getOutputSchema(): array

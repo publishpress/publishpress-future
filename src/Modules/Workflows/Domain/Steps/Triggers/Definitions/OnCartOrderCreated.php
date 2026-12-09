@@ -61,7 +61,7 @@ class OnCartOrderCreated implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return CartTriggerPostFilterSchema::orderFilterSettingsSchema();
     }
 
     public function getValidationSchema(): array
@@ -77,7 +77,7 @@ class OnCartOrderCreated implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [
+        return array_merge([
             [
                 "name" => "post",
                 "type" => "post",
@@ -96,16 +96,7 @@ class OnCartOrderCreated implements StepTypeInterface
                 "label" => __("Order status", "post-expirator"),
                 "description" => __("The status of the created order.", "post-expirator"),
             ],
-            [
-                "name" => "customerEmail",
-                "type" => "string",
-                "label" => __("Customer email", "post-expirator"),
-                "description" => __(
-                    "The customer email stored on the Cart order. A WordPress account is not required.",
-                    "post-expirator"
-                ),
-            ],
-        ];
+        ], CartOrderTriggerOutputSchema::additionalOutputVariablesSchema());
     }
 
     public function getOutputSchema(): array
