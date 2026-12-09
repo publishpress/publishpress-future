@@ -1,4 +1,7 @@
 /******/ (() => { // webpackBootstrap
+/*!***************************************!*\
+  !*** ./assets/jsx/future-actions.jsx ***!
+  \***************************************/
 jQuery(document).ready(function ($) {
   var config = window.publishpressFutureActionsConfig || {};
   var closeLabel = config.closeLabel || (window.wp && window.wp.i18n ? window.wp.i18n.__('Close', 'post-expirator') : 'Close');

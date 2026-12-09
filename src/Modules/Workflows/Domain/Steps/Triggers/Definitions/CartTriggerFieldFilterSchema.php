@@ -57,7 +57,7 @@ class CartTriggerFieldFilterSchema
 
         return [
             'name' => 'productIds',
-            'type' => 'cartProductPicker',
+            'type' => 'cartProductPickerInline',
             'label' => __('Products', 'post-expirator'),
             'description' => $description,
             'default' => [],
@@ -114,7 +114,7 @@ class CartTriggerFieldFilterSchema
     {
         return [
             'name' => 'eventDateRange',
-            'type' => 'dateRange',
+            'type' => 'dateRangeInline',
             'label' => __('Event date range', 'post-expirator'),
             'description' => __(
                 'Run only when the event date and time fall within this range. Leave either bound empty for no limit.',

@@ -122,6 +122,40 @@ var DateOffsetPreview = function DateOffsetPreview(_ref) {
 
 /***/ },
 
+/***/ "./assets/jsx/components/DateTimePicker.jsx"
+/*!**************************************************!*\
+  !*** ./assets/jsx/components/DateTimePicker.jsx ***!
+  \**************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DateTimePicker: () => (/* binding */ DateTimePicker)
+/* harmony export */ });
+/* harmony import */ var _time__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../time */ "./assets/jsx/time.jsx");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
+
+
+var DateTimePicker = function DateTimePicker(_ref) {
+  var currentDate = _ref.currentDate,
+    onChange = _ref.onChange,
+    is12Hour = _ref.is12Hour,
+    startOfWeek = _ref.startOfWeek;
+  if (typeof currentDate === 'number') {
+    currentDate = (0,_time__WEBPACK_IMPORTED_MODULE_0__.normalizeUnixTimeToMilliseconds)(currentDate);
+  }
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.DateTimePicker, {
+    currentDate: currentDate,
+    onChange: onChange,
+    __nextRemoveHelpButton: true,
+    is12Hour: is12Hour,
+    startOfWeek: startOfWeek
+  });
+};
+
+/***/ },
+
 /***/ "./assets/jsx/components/a11yUtils.jsx"
 /*!*********************************************!*\
   !*** ./assets/jsx/components/a11yUtils.jsx ***!
@@ -262,6 +296,56 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
        /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_dateOffsetPreview_css__WEBPACK_IMPORTED_MODULE_6__["default"] && _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_dateOffsetPreview_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals ? _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_dateOffsetPreview_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals : undefined);
 
+
+/***/ },
+
+/***/ "./assets/jsx/time.jsx"
+/*!*****************************!*\
+  !*** ./assets/jsx/time.jsx ***!
+  \*****************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   formatTimestampToUnixTime: () => (/* binding */ formatTimestampToUnixTime),
+/* harmony export */   formatUnixTimeToTimestamp: () => (/* binding */ formatUnixTimeToTimestamp),
+/* harmony export */   getCurrentTimeAsTimestamp: () => (/* binding */ getCurrentTimeAsTimestamp),
+/* harmony export */   getCurrentTimeInSeconds: () => (/* binding */ getCurrentTimeInSeconds),
+/* harmony export */   normalizeUnixTimeToMilliseconds: () => (/* binding */ normalizeUnixTimeToMilliseconds),
+/* harmony export */   normalizeUnixTimeToSeconds: () => (/* binding */ normalizeUnixTimeToSeconds),
+/* harmony export */   timeIsInSeconds: () => (/* binding */ timeIsInSeconds)
+/* harmony export */ });
+var getCurrentTimeInSeconds = function getCurrentTimeInSeconds() {
+  return normalizeUnixTimeToSeconds(new Date().getTime());
+};
+var getCurrentTimeAsTimestamp = function getCurrentTimeAsTimestamp() {
+  return formatUnixTimeToTimestamp(getCurrentTimeInSeconds());
+};
+var formatUnixTimeToTimestamp = function formatUnixTimeToTimestamp(unixTimestamp) {
+  var date = new Date(normalizeUnixTimeToSeconds(unixTimestamp));
+  var year = date.getFullYear();
+  var month = ("0" + (date.getMonth() + 1)).slice(-2); // Months are zero-based
+  var day = ("0" + date.getDate()).slice(-2);
+  var hours = ("0" + date.getHours()).slice(-2);
+  var minutes = ("0" + date.getMinutes()).slice(-2);
+  var seconds = ("0" + date.getSeconds()).slice(-2);
+  return "".concat(year, "-").concat(month, "-").concat(day, " ").concat(hours, ":").concat(minutes, ":").concat(seconds);
+};
+var formatTimestampToUnixTime = function formatTimestampToUnixTime(time) {
+  var date = new Date(time);
+  return normalizeUnixTimeToSeconds(date.getTime());
+};
+var timeIsInSeconds = function timeIsInSeconds(time) {
+  return parseInt(time).toString().length <= 10;
+};
+var normalizeUnixTimeToSeconds = function normalizeUnixTimeToSeconds(time) {
+  time = parseInt(time);
+  return timeIsInSeconds() ? time : time / 1000;
+};
+var normalizeUnixTimeToMilliseconds = function normalizeUnixTimeToMilliseconds(time) {
+  time = parseInt(time);
+  return timeIsInSeconds() ? time * 1000 : time;
+};
 
 /***/ },
 
@@ -897,6 +981,259 @@ function AskForConfirmation(_ref) {
   })));
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (AskForConfirmation);
+
+/***/ },
+
+/***/ "./assets/jsx/workflow-editor/components/data-fields/cart-product-picker-inline.jsx"
+/*!******************************************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/cart-product-picker-inline.jsx ***!
+  \******************************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   CartProductPickerInline: () => (/* binding */ CartProductPickerInline),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _inline_setting__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./inline-setting */ "./assets/jsx/workflow-editor/components/data-fields/inline-setting/index.jsx");
+/* harmony import */ var _cart_product_picker__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./cart-product-picker */ "./assets/jsx/workflow-editor/components/data-fields/cart-product-picker.jsx");
+
+
+
+
+var normalizeIds = function normalizeIds(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter(function (id) {
+    return parseInt(id, 10) > 0;
+  });
+};
+function CartProductPickerInline(_ref) {
+  var name = _ref.name,
+    label = _ref.label,
+    defaultValue = _ref.defaultValue,
+    onChange = _ref.onChange,
+    description = _ref.description,
+    helpUrl = _ref.helpUrl;
+  var selectedIds = normalizeIds(defaultValue);
+  var valuePreview = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
+    if (selectedIds.length === 0) {
+      return (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)("Any product", "post-expirator");
+    }
+    return (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.sprintf)(/* translators: %d is the number of selected products. */
+    (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__._n)("%d product", "%d products", selectedIds.length, "post-expirator"), selectedIds.length);
+  }, [selectedIds.length]);
+  return /*#__PURE__*/React.createElement(_inline_setting__WEBPACK_IMPORTED_MODULE_2__["default"], {
+    name: name,
+    label: label,
+    valuePreview: valuePreview
+  }, /*#__PURE__*/React.createElement(_cart_product_picker__WEBPACK_IMPORTED_MODULE_3__["default"], {
+    name: name,
+    label: label,
+    defaultValue: defaultValue,
+    onChange: onChange,
+    description: description,
+    helpUrl: helpUrl
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CartProductPickerInline);
+
+/***/ },
+
+/***/ "./assets/jsx/workflow-editor/components/data-fields/cart-product-picker.jsx"
+/*!***********************************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/cart-product-picker.jsx ***!
+  \***********************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   CartProductPicker: () => (/* binding */ CartProductPicker),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_compose__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/compose */ "./node_modules/@wordpress/compose/build-module/hooks/use-debounce/index.js");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _wordpress_api_fetch__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/api-fetch */ "./node_modules/@wordpress/api-fetch/build-module/index.js");
+/* harmony import */ var _wordpress_url__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/url */ "@wordpress/url");
+/* harmony import */ var _wordpress_url__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_url__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _description_text__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./description-text */ "./assets/jsx/workflow-editor/components/data-fields/description-text.jsx");
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+
+
+var _window$futureWorkflo = window.futureWorkflowEditor,
+  apiUrl = _window$futureWorkflo.apiUrl,
+  nonce = _window$futureWorkflo.nonce,
+  workflowNonce = _window$futureWorkflo.workflowNonce;
+var requestHeaders = {
+  "X-WP-Nonce": nonce,
+  "X-PP-Workflow-Nonce": workflowNonce
+};
+var normalizeIds = function normalizeIds(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  var unique = [];
+  value.forEach(function (item) {
+    var number = parseInt(item, 10);
+    if (number > 0 && !unique.includes(number)) {
+      unique.push(number);
+    }
+  });
+  return unique;
+};
+var mergeProductRows = function mergeProductRows(existing, incoming) {
+  var byId = new Map();
+  existing.forEach(function (row) {
+    byId.set(row.id, row);
+  });
+  incoming.forEach(function (row) {
+    byId.set(row.id, row);
+  });
+  return Array.from(byId.values());
+};
+function CartProductPicker(_ref) {
+  var name = _ref.name,
+    label = _ref.label,
+    defaultValue = _ref.defaultValue,
+    onChange = _ref.onChange,
+    description = _ref.description,
+    helpUrl = _ref.helpUrl;
+  var selectedIds = normalizeIds(defaultValue);
+  var selectedIdsKey = selectedIds.join(",");
+  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)([]),
+    _useState2 = _slicedToArray(_useState, 2),
+    catalog = _useState2[0],
+    setCatalog = _useState2[1];
+  var _useState3 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)([]),
+    _useState4 = _slicedToArray(_useState3, 2),
+    suggestionLabels = _useState4[0],
+    setSuggestionLabels = _useState4[1];
+  var _useState5 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
+    _useState6 = _slicedToArray(_useState5, 2),
+    isHydrating = _useState6[0],
+    setIsHydrating = _useState6[1];
+  var searchSeqRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useRef)(0);
+  var hydrateSeqRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useRef)(0);
+  var labelById = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
+    var map = new Map();
+    catalog.forEach(function (product) {
+      map.set(product.id, product.label);
+    });
+    return map;
+  }, [catalog]);
+  var selectedLabels = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
+    return selectedIds.map(function (id) {
+      if (labelById.has(id)) {
+        return labelById.get(id);
+      }
+      return (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.sprintf)(/* translators: %d is the product post ID. */
+      (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.__)("Product #%d", "post-expirator"), id);
+    });
+  }, [selectedIds, labelById]);
+  var runSearch = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (searchTerm) {
+    var seq = ++searchSeqRef.current;
+    var path = (0,_wordpress_url__WEBPACK_IMPORTED_MODULE_4__.addQueryArgs)("".concat(apiUrl, "/cart-products/search"), {
+      search: searchTerm,
+      limit: 20
+    });
+    return (0,_wordpress_api_fetch__WEBPACK_IMPORTED_MODULE_3__["default"])({
+      path: path,
+      headers: requestHeaders
+    }).then(function (results) {
+      if (seq !== searchSeqRef.current) {
+        return;
+      }
+      var rows = Array.isArray(results) ? results : [];
+      setCatalog(function (current) {
+        return mergeProductRows(current, rows);
+      });
+      setSuggestionLabels(rows.map(function (row) {
+        return row.label;
+      }));
+    });
+  }, []);
+  var debouncedSearch = (0,_wordpress_compose__WEBPACK_IMPORTED_MODULE_1__["default"])(runSearch, 300);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    if (selectedIds.length === 0) {
+      return;
+    }
+    var seq = ++hydrateSeqRef.current;
+    setIsHydrating(true);
+    var path = (0,_wordpress_url__WEBPACK_IMPORTED_MODULE_4__.addQueryArgs)("".concat(apiUrl, "/cart-products"), {
+      ids: selectedIds.join(",")
+    });
+    (0,_wordpress_api_fetch__WEBPACK_IMPORTED_MODULE_3__["default"])({
+      path: path,
+      headers: requestHeaders
+    }).then(function (results) {
+      if (seq !== hydrateSeqRef.current) {
+        return;
+      }
+      var rows = Array.isArray(results) ? results : [];
+      setCatalog(function (current) {
+        return mergeProductRows(current, rows);
+      });
+    }).finally(function () {
+      if (seq === hydrateSeqRef.current) {
+        setIsHydrating(false);
+      }
+    });
+  }, [selectedIdsKey]);
+  var onInputChange = function onInputChange(inputValue) {
+    debouncedSearch(inputValue);
+  };
+  var onTokensChange = function onTokensChange(labels) {
+    var ids = labels.map(function (tokenLabel) {
+      var match = catalog.find(function (product) {
+        return product.label === tokenLabel;
+      });
+      if (match) {
+        return match.id;
+      }
+      var idSuffix = tokenLabel.match(/#(\d+)$/);
+      if (idSuffix) {
+        return parseInt(idSuffix[1], 10);
+      }
+      return null;
+    }).filter(function (id) {
+      return id !== null;
+    });
+    onChange(name, normalizeIds(ids));
+  };
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.__experimentalVStack, null, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.FormTokenField, {
+    label: label,
+    value: selectedLabels,
+    suggestions: suggestionLabels,
+    disabled: isHydrating,
+    onInputChange: onInputChange,
+    onChange: onTokensChange,
+    __experimentalExpandOnFocus: false
+  }), description && /*#__PURE__*/React.createElement(_description_text__WEBPACK_IMPORTED_MODULE_6__.DescriptionText, {
+    text: description,
+    helpUrl: helpUrl
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CartProductPicker);
 
 /***/ },
 
@@ -2766,6 +3103,151 @@ var DateOffset = function DateOffset(_ref) {
   })))))))));
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DateOffset);
+
+/***/ },
+
+/***/ "./assets/jsx/workflow-editor/components/data-fields/date-range-inline.jsx"
+/*!*********************************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/date-range-inline.jsx ***!
+  \*********************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DateRangeInline: () => (/* binding */ DateRangeInline),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _inline_setting__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./inline-setting */ "./assets/jsx/workflow-editor/components/data-fields/inline-setting/index.jsx");
+/* harmony import */ var _date_range__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./date-range */ "./assets/jsx/workflow-editor/components/data-fields/date-range.jsx");
+
+
+
+
+var formatBound = function formatBound(val) {
+  if (!val) {
+    return (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)("open", "post-expirator");
+  }
+  try {
+    return new Date(val).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric"
+    });
+  } catch (_unused) {
+    return (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)("open", "post-expirator");
+  }
+};
+function DateRangeInline(_ref) {
+  var name = _ref.name,
+    label = _ref.label,
+    defaultValue = _ref.defaultValue,
+    onChange = _ref.onChange,
+    description = _ref.description;
+  var start = (defaultValue === null || defaultValue === void 0 ? void 0 : defaultValue.start) || "";
+  var end = (defaultValue === null || defaultValue === void 0 ? void 0 : defaultValue.end) || "";
+  var valuePreview = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useMemo)(function () {
+    if (!start && !end) {
+      return (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)("Any date", "post-expirator");
+    }
+    return "".concat(formatBound(start), " \u2013 ").concat(formatBound(end));
+  }, [start, end]);
+  return /*#__PURE__*/React.createElement(_inline_setting__WEBPACK_IMPORTED_MODULE_2__["default"], {
+    name: name,
+    label: label,
+    valuePreview: valuePreview
+  }, /*#__PURE__*/React.createElement(_date_range__WEBPACK_IMPORTED_MODULE_3__["default"], {
+    name: name,
+    label: label,
+    defaultValue: defaultValue,
+    onChange: onChange,
+    description: description
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DateRangeInline);
+
+/***/ },
+
+/***/ "./assets/jsx/workflow-editor/components/data-fields/date-range.jsx"
+/*!**************************************************************************!*\
+  !*** ./assets/jsx/workflow-editor/components/data-fields/date-range.jsx ***!
+  \**************************************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DateRange: () => (/* binding */ DateRange),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _components_DateTimePicker__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../components/DateTimePicker */ "./assets/jsx/components/DateTimePicker.jsx");
+/* harmony import */ var _description_text__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./description-text */ "./assets/jsx/workflow-editor/components/data-fields/description-text.jsx");
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+
+
+
+
+var EMPTY_RANGE = {
+  start: "",
+  end: ""
+};
+function normalizeRange(value) {
+  if (!value || _typeof(value) !== "object") {
+    return _objectSpread({}, EMPTY_RANGE);
+  }
+  return {
+    start: typeof value.start === "string" ? value.start : "",
+    end: typeof value.end === "string" ? value.end : ""
+  };
+}
+
+/**
+ * Optional inclusive start/end bounds for workflow trigger event dates.
+ */
+function DateRange(_ref) {
+  var name = _ref.name,
+    label = _ref.label,
+    defaultValue = _ref.defaultValue,
+    onChange = _ref.onChange,
+    description = _ref.description;
+  var value = normalizeRange(defaultValue);
+  var onChangeBound = function onChangeBound(bound, dateValue) {
+    if (onChange) {
+      onChange(name, _objectSpread(_objectSpread({}, value), {}, _defineProperty({}, bound, dateValue || "")));
+    }
+  };
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalVStack, null, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("fieldset", {
+    className: "pp-future-workflow-date-range"
+  }, /*#__PURE__*/React.createElement("legend", null, label), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("div", {
+    className: "pp-future-workflow-date-range__bound"
+  }, /*#__PURE__*/React.createElement("label", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)("Start", "post-expirator")), /*#__PURE__*/React.createElement(_components_DateTimePicker__WEBPACK_IMPORTED_MODULE_2__.DateTimePicker, {
+    currentDate: value.start || undefined,
+    onChange: function onChange(nextValue) {
+      return onChangeBound("start", nextValue);
+    }
+  }))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("div", {
+    className: "pp-future-workflow-date-range__bound"
+  }, /*#__PURE__*/React.createElement("label", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)("End", "post-expirator")), /*#__PURE__*/React.createElement(_components_DateTimePicker__WEBPACK_IMPORTED_MODULE_2__.DateTimePicker, {
+    currentDate: value.end || undefined,
+    onChange: function onChange(nextValue) {
+      return onChangeBound("end", nextValue);
+    }
+  }))))), description && /*#__PURE__*/React.createElement(_description_text__WEBPACK_IMPORTED_MODULE_3__.DescriptionText, {
+    text: description
+  }));
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DateRange);
 
 /***/ },
 
@@ -11837,6 +12319,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ../data-fields/interactive-custom-options */ "./assets/jsx/workflow-editor/components/data-fields/interactive-custom-options/index.jsx");
 /* harmony import */ var _data_fields_select__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ../data-fields/select */ "./assets/jsx/workflow-editor/components/data-fields/select.jsx");
 /* harmony import */ var _data_fields_integer_list__WEBPACK_IMPORTED_MODULE_29__ = __webpack_require__(/*! ../data-fields/integer-list */ "./assets/jsx/workflow-editor/components/data-fields/integer-list.jsx");
+/* harmony import */ var _data_fields_cart_product_picker__WEBPACK_IMPORTED_MODULE_30__ = __webpack_require__(/*! ../data-fields/cart-product-picker */ "./assets/jsx/workflow-editor/components/data-fields/cart-product-picker.jsx");
+/* harmony import */ var _data_fields_cart_product_picker_inline__WEBPACK_IMPORTED_MODULE_31__ = __webpack_require__(/*! ../data-fields/cart-product-picker-inline */ "./assets/jsx/workflow-editor/components/data-fields/cart-product-picker-inline.jsx");
+/* harmony import */ var _data_fields_date_range__WEBPACK_IMPORTED_MODULE_32__ = __webpack_require__(/*! ../data-fields/date-range */ "./assets/jsx/workflow-editor/components/data-fields/date-range.jsx");
+/* harmony import */ var _data_fields_date_range_inline__WEBPACK_IMPORTED_MODULE_33__ = __webpack_require__(/*! ../data-fields/date-range-inline */ "./assets/jsx/workflow-editor/components/data-fields/date-range-inline.jsx");
+
+
+
+
 
 
 
@@ -11927,6 +12417,14 @@ var MappedField = function MappedField(props) {
       return /*#__PURE__*/React.createElement(_data_fields_select__WEBPACK_IMPORTED_MODULE_28__["default"], props);
     case "integerList":
       return /*#__PURE__*/React.createElement(_data_fields_integer_list__WEBPACK_IMPORTED_MODULE_29__["default"], props);
+    case "cartProductPicker":
+      return /*#__PURE__*/React.createElement(_data_fields_cart_product_picker__WEBPACK_IMPORTED_MODULE_30__["default"], props);
+    case "cartProductPickerInline":
+      return /*#__PURE__*/React.createElement(_data_fields_cart_product_picker_inline__WEBPACK_IMPORTED_MODULE_31__["default"], props);
+    case "dateRange":
+      return /*#__PURE__*/React.createElement(_data_fields_date_range__WEBPACK_IMPORTED_MODULE_32__["default"], props);
+    case "dateRangeInline":
+      return /*#__PURE__*/React.createElement(_data_fields_date_range_inline__WEBPACK_IMPORTED_MODULE_33__["default"], props);
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "description"
@@ -13822,6 +14320,36 @@ function NodeValidator(_ref) {
                       (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.__)('The field %s must be an integer list separated by commas.', 'post-expirator'), fieldLabel));
                       break;
                     }
+                  }
+                } else if (type === 'cartProductPicker') {
+                  var _integer;
+                  for (var _i2 = 0; _i2 < settingValue.length; _i2++) {
+                    _integer = typeof settingValue[_i2] === 'number' ? String(settingValue[_i2]) : String(settingValue[_i2]).trim();
+                    if (!validator_lib_isInt__WEBPACK_IMPORTED_MODULE_8___default()(_integer)) {
+                      addNodeError(node.id, "".concat(fieldName, "-cartProductPicker"), (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.sprintf)(/* translators: %s is the field label. */
+                      (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.__)('The field %s must contain only product IDs.', 'post-expirator'), fieldLabel));
+                      break;
+                    }
+                  }
+                } else if (type === 'dateRange') {
+                  if (!settingValue || _typeof(settingValue) !== 'object') {
+                    return;
+                  }
+                  var start = typeof settingValue.start === 'string' ? settingValue.start.trim() : '';
+                  var end = typeof settingValue.end === 'string' ? settingValue.end.trim() : '';
+                  var startMs = start ? Date.parse(start) : null;
+                  var endMs = end ? Date.parse(end) : null;
+                  if (start && !Number.isFinite(startMs)) {
+                    addNodeError(node.id, "".concat(fieldName, "-dateRange-start"), (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.sprintf)(/* translators: %s is the field label. */
+                    (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.__)('The start date in %s is not valid.', 'post-expirator'), fieldLabel));
+                  }
+                  if (end && !Number.isFinite(endMs)) {
+                    addNodeError(node.id, "".concat(fieldName, "-dateRange-end"), (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.sprintf)(/* translators: %s is the field label. */
+                    (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.__)('The end date in %s is not valid.', 'post-expirator'), fieldLabel));
+                  }
+                  if (Number.isFinite(startMs) && Number.isFinite(endMs) && startMs > endMs) {
+                    addNodeError(node.id, "".concat(fieldName, "-dateRange-order"), (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.sprintf)(/* translators: %s is the field label. */
+                    (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_5__.__)('The start date in %s must be on or before the end date.', 'post-expirator'), fieldLabel));
                   }
                 } else if (type === 'nameValuePairList') {
                   if (!settingValue) {
