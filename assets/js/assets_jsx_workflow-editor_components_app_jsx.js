@@ -882,7 +882,7 @@ function AskForConfirmation(_ref) {
       });
     }
   }), description && /*#__PURE__*/React.createElement("p", {
-    className: "description margin-top"
+    className: "description"
   }, description), (defaultValue === null || defaultValue === void 0 ? void 0 : defaultValue.enabled) && /*#__PURE__*/React.createElement(_expression_builder__WEBPACK_IMPORTED_MODULE_1__["default"], {
     name: "confirmationMessage",
     label: "Confirmation message",
@@ -953,7 +953,7 @@ function ConditionalDateOffset(_ref) {
       });
     }
   }), description && /*#__PURE__*/React.createElement("p", {
-    className: "description margin-top"
+    className: "description"
   }, description), (defaultValue === null || defaultValue === void 0 ? void 0 : defaultValue.enabled) && /*#__PURE__*/React.createElement(_date_offset__WEBPACK_IMPORTED_MODULE_2__["default"], {
     name: name,
     label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("When to expire", "post-expirator"),
@@ -2970,194 +2970,6 @@ var DescriptionText = function DescriptionText(_ref) {
     url: helpUrl
   })));
 };
-
-/***/ },
-
-/***/ "./assets/jsx/workflow-editor/components/data-fields/duration.jsx"
-/*!************************************************************************!*\
-  !*** ./assets/jsx/workflow-editor/components/data-fields/duration.jsx ***!
-  \************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   Duration: () => (/* binding */ Duration),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _description_text__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./description-text */ "./assets/jsx/workflow-editor/components/data-fields/description-text.jsx");
-/* harmony import */ var _style_css__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./style.css */ "./assets/jsx/workflow-editor/components/data-fields/style.css");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
-
-
-
-
-
-
-var MINUTES_PER_HOUR = 60;
-var MINUTES_PER_DAY = 1440;
-var MIN_MINUTES = 1;
-var MAX_MINUTES = 525600;
-var UNIT_MINUTES = "minutes";
-var UNIT_HOURS = "hours";
-var UNIT_DAYS = "days";
-var UNIT_FACTORS = _defineProperty(_defineProperty(_defineProperty({}, UNIT_MINUTES, 1), UNIT_HOURS, MINUTES_PER_HOUR), UNIT_DAYS, MINUTES_PER_DAY);
-
-/**
- * @param {unknown} value
- * @returns {number|null}
- */
-function readFiniteNumber(value) {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
-  }
-  return null;
-}
-
-/**
- * @param {unknown} value
- * @returns {number}
- */
-function clampAmount(value) {
-  var amount = Number.parseInt(value, 10);
-  if (!Number.isFinite(amount) || amount < 1) {
-    return 1;
-  }
-  return amount;
-}
-
-/**
- * @param {unknown} value
- * @returns {number}
- */
-function clampMinutes(value) {
-  var minutes = Math.trunc(Number(value));
-  if (!Number.isFinite(minutes) || minutes < MIN_MINUTES) {
-    return MIN_MINUTES;
-  }
-  if (minutes > MAX_MINUTES) {
-    return MAX_MINUTES;
-  }
-  return minutes;
-}
-
-/**
- * @param {number} minutes
- * @returns {string}
- */
-function deriveUnit(minutes) {
-  if (minutes % MINUTES_PER_DAY === 0 && minutes >= MINUTES_PER_DAY) {
-    return UNIT_DAYS;
-  }
-  if (minutes % MINUTES_PER_HOUR === 0 && minutes >= MINUTES_PER_HOUR) {
-    return UNIT_HOURS;
-  }
-  return UNIT_MINUTES;
-}
-
-/**
- * @param {object|undefined} node
- * @param {unknown} defaultValue
- * @returns {number}
- */
-function resolveMinutes(node, defaultValue) {
-  var _node$data$settings, _node$data;
-  var settings = (_node$data$settings = node === null || node === void 0 || (_node$data = node.data) === null || _node$data === void 0 ? void 0 : _node$data.settings) !== null && _node$data$settings !== void 0 ? _node$data$settings : {};
-  var storedMinutes = readFiniteNumber(settings.expiresInMinutes);
-  if (storedMinutes !== null) {
-    return clampMinutes(storedMinutes);
-  }
-  var storedDays = readFiniteNumber(settings.expiresInDays);
-  if (storedDays !== null) {
-    return clampMinutes(storedDays * MINUTES_PER_DAY);
-  }
-  return clampMinutes(defaultValue);
-}
-function Duration(_ref) {
-  var name = _ref.name,
-    label = _ref.label,
-    defaultValue = _ref.defaultValue,
-    onChange = _ref.onChange,
-    description = _ref.description,
-    helpUrl = _ref.helpUrl,
-    node = _ref.node;
-  var didMigrateLegacy = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)(false);
-  var minutes = resolveMinutes(node, defaultValue);
-  var unit = deriveUnit(minutes);
-  var amount = minutes / UNIT_FACTORS[unit];
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(function () {
-    var _node$data$settings2, _node$data2;
-    if (didMigrateLegacy.current || typeof onChange !== "function") {
-      return;
-    }
-    var settings = (_node$data$settings2 = node === null || node === void 0 || (_node$data2 = node.data) === null || _node$data2 === void 0 ? void 0 : _node$data2.settings) !== null && _node$data$settings2 !== void 0 ? _node$data$settings2 : {};
-    if (readFiniteNumber(settings.expiresInMinutes) !== null) {
-      didMigrateLegacy.current = true;
-      return;
-    }
-    var storedDays = readFiniteNumber(settings.expiresInDays);
-    if (storedDays === null) {
-      return;
-    }
-    didMigrateLegacy.current = true;
-    onChange(name, clampMinutes(storedDays * MINUTES_PER_DAY));
-    onChange("expiresInDays", undefined);
-  }, [name, node, onChange]);
-  var writeMinutes = function writeMinutes(nextAmount, nextUnit) {
-    var _UNIT_FACTORS$nextUni;
-    var factor = (_UNIT_FACTORS$nextUni = UNIT_FACTORS[nextUnit]) !== null && _UNIT_FACTORS$nextUni !== void 0 ? _UNIT_FACTORS$nextUni : 1;
-    var storedMinutes = clampMinutes(clampAmount(nextAmount) * factor);
-    if (typeof onChange === "function") {
-      onChange(name, storedMinutes);
-    }
-  };
-  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalVStack, null, /*#__PURE__*/React.createElement("div", {
-    className: "workflow-editor-duration"
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.TextControl, {
-    className: "workflow-editor-duration__amount",
-    label: label,
-    type: "number",
-    min: 1,
-    step: 1,
-    value: amount,
-    onChange: function onChange(value) {
-      return writeMinutes(value, unit);
-    },
-    __nextHasNoMarginBottom: true
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "workflow-editor-duration__unit"
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.SelectControl, {
-    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Unit", "post-expirator"),
-    hideLabelFromVision: true,
-    value: unit,
-    options: [{
-      label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Minutes", "post-expirator"),
-      value: UNIT_MINUTES
-    }, {
-      label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Hours", "post-expirator"),
-      value: UNIT_HOURS
-    }, {
-      label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Days", "post-expirator"),
-      value: UNIT_DAYS
-    }],
-    onChange: function onChange(nextUnit) {
-      return writeMinutes(amount, nextUnit);
-    },
-    __nextHasNoMarginBottom: true
-  }))), description && /*#__PURE__*/React.createElement(_description_text__WEBPACK_IMPORTED_MODULE_3__.DescriptionText, {
-    text: description,
-    helpUrl: helpUrl
-  }));
-}
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Duration);
 
 /***/ },
 
@@ -6288,58 +6100,6 @@ function Select(_ref) {
 
 /***/ },
 
-/***/ "./assets/jsx/workflow-editor/components/data-fields/style.css"
-/*!*********************************************************************!*\
-  !*** ./assets/jsx/workflow-editor/components/data-fields/style.css ***!
-  \*********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/styleDomAPI.js */ "./node_modules/style-loader/dist/runtime/styleDomAPI.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/insertBySelector.js */ "./node_modules/style-loader/dist/runtime/insertBySelector.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js */ "./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/insertStyleElement.js */ "./node_modules/style-loader/dist/runtime/insertStyleElement.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/styleTagTransform.js */ "./node_modules/style-loader/dist/runtime/styleTagTransform.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! !!../../../../../node_modules/css-loader/dist/cjs.js!../../../../../node_modules/postcss-loader/dist/cjs.js!./style.css */ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/data-fields/style.css");
-
-      
-      
-      
-      
-      
-      
-      
-      
-      
-
-var options = {};
-
-options.styleTagTransform = (_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default());
-options.setAttributes = (_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default());
-options.insert = _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default().bind(null, "head");
-options.domAPI = (_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default());
-options.insertStyleElement = (_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default());
-
-var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"], options);
-
-
-
-
-       /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"] && _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals ? _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals : undefined);
-
-
-/***/ },
-
 /***/ "./assets/jsx/workflow-editor/components/data-fields/taxonomy-terms.jsx"
 /*!******************************************************************************!*\
   !*** ./assets/jsx/workflow-editor/components/data-fields/taxonomy-terms.jsx ***!
@@ -6619,7 +6379,7 @@ function Toggle(_ref) {
       });
     }
   }), description && /*#__PURE__*/React.createElement("p", {
-    className: "description margin-top"
+    className: "description"
   }, description)));
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Toggle);
@@ -6644,22 +6404,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _inline_multi_select__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../inline-multi-select */ "./assets/jsx/workflow-editor/components/inline-multi-select/index.jsx");
-/* harmony import */ var _list_input__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./list-input */ "./assets/jsx/workflow-editor/components/data-fields/list-input.jsx");
-/* harmony import */ var _utils__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../utils */ "./assets/jsx/workflow-editor/utils.jsx");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
-
-
 
 
 
@@ -6671,9 +6421,7 @@ function UserQuery(_ref) {
     label = _ref.label,
     defaultValue = _ref.defaultValue,
     onChange = _ref.onChange,
-    settings = _ref.settings,
-    _ref$variables = _ref.variables,
-    variables = _ref$variables === void 0 ? [] : _ref$variables;
+    settings = _ref.settings;
   var userRoles = futureWorkflowEditor.userRoles;
   var onChangeSetting = function onChangeSetting(_ref2) {
     var settingName = _ref2.settingName,
@@ -6728,16 +6476,6 @@ function UserQuery(_ref) {
         value: value
       });
     }
-  }), acceptsInput && !showCustomQueryFields && /*#__PURE__*/React.createElement(_list_input__WEBPACK_IMPORTED_MODULE_4__.ListInput, {
-    tree: [{
-      id: "",
-      name: "",
-      children: []
-    }].concat(_toConsumableArray((0,_utils__WEBPACK_IMPORTED_MODULE_5__.filterVariablesTreeByDataType)(variables, ['user']))),
-    name: name,
-    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('User from a previous step', 'post-expirator'),
-    defaultValue: defaultValue,
-    onChange: onChange
   }), showCustomQueryFields && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(_inline_multi_select__WEBPACK_IMPORTED_MODULE_3__.InlineMultiSelect, {
     label: userRoleFieldLabel,
     value: ((_defaultValue3 = defaultValue) === null || _defaultValue3 === void 0 ? void 0 : _defaultValue3.userRole) || [],
@@ -6766,7 +6504,7 @@ function UserQuery(_ref) {
     }
   }), (descriptions === null || descriptions === void 0 ? void 0 : descriptions.userRoleAfter) && /*#__PURE__*/React.createElement("p", {
     className: "description"
-  }, descriptions.userRoleAfter)), (settings === null || settings === void 0 ? void 0 : settings.showUserId) !== false && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.FormTokenField, {
+  }, descriptions.userRoleAfter)), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.FormTokenField, {
     label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('User ID', 'post-expirator'),
     value: ((_defaultValue5 = defaultValue) === null || _defaultValue5 === void 0 ? void 0 : _defaultValue5.userId) || [],
     onChange: function onChange(value) {
@@ -6777,7 +6515,7 @@ function UserQuery(_ref) {
     }
   }), (descriptions === null || descriptions === void 0 ? void 0 : descriptions.userId) && /*#__PURE__*/React.createElement("p", {
     className: "description"
-  }, descriptions.userId)), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("p", {
+  }, descriptions.userId), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("p", {
     className: "description"
   }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Separate multiple values with commas or Enter key.', 'post-expirator'))), isUserRoleRequired && /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("p", {
     className: "description"
@@ -7303,16 +7041,6 @@ function PostData() {
       type: "future_action",
       label: "Future Action",
       description: "The future action properties of the post."
-    }, {
-      name: "ppma_authors",
-      type: "array",
-      label: "PublishPress Authors",
-      description: "Display names of the PublishPress Authors on the post."
-    }, {
-      name: "ppma_author_emails",
-      type: "string",
-      label: "PublishPress Author emails",
-      description: "Comma-separated email addresses of the PublishPress Authors on the post."
     }]
   };
 }
@@ -11731,11 +11459,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _data_fields_conditional_date_offset__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../data-fields/conditional-date-offset */ "./assets/jsx/workflow-editor/components/data-fields/conditional-date-offset.jsx");
 /* harmony import */ var _data_fields_action_args__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../data-fields/action-args */ "./assets/jsx/workflow-editor/components/data-fields/action-args/index.jsx");
 /* harmony import */ var _data_fields_integer__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../data-fields/integer */ "./assets/jsx/workflow-editor/components/data-fields/integer.jsx");
-/* harmony import */ var _data_fields_duration__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../data-fields/duration */ "./assets/jsx/workflow-editor/components/data-fields/duration.jsx");
-/* harmony import */ var _data_fields_custom_options__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../data-fields/custom-options */ "./assets/jsx/workflow-editor/components/data-fields/custom-options/index.jsx");
-/* harmony import */ var _data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ../data-fields/interactive-custom-options */ "./assets/jsx/workflow-editor/components/data-fields/interactive-custom-options/index.jsx");
-/* harmony import */ var _data_fields_select__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ../data-fields/select */ "./assets/jsx/workflow-editor/components/data-fields/select.jsx");
-
+/* harmony import */ var _data_fields_custom_options__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../data-fields/custom-options */ "./assets/jsx/workflow-editor/components/data-fields/custom-options/index.jsx");
+/* harmony import */ var _data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../data-fields/interactive-custom-options */ "./assets/jsx/workflow-editor/components/data-fields/interactive-custom-options/index.jsx");
+/* harmony import */ var _data_fields_select__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ../data-fields/select */ "./assets/jsx/workflow-editor/components/data-fields/select.jsx");
 
 
 
@@ -11814,14 +11540,12 @@ var MappedField = function MappedField(props) {
       return /*#__PURE__*/React.createElement(_data_fields_action_args__WEBPACK_IMPORTED_MODULE_23__["default"], props);
     case "integer":
       return /*#__PURE__*/React.createElement(_data_fields_integer__WEBPACK_IMPORTED_MODULE_24__["default"], props);
-    case "duration":
-      return /*#__PURE__*/React.createElement(_data_fields_duration__WEBPACK_IMPORTED_MODULE_25__["default"], props);
     case "customOptions":
-      return /*#__PURE__*/React.createElement(_data_fields_custom_options__WEBPACK_IMPORTED_MODULE_26__["default"], props);
+      return /*#__PURE__*/React.createElement(_data_fields_custom_options__WEBPACK_IMPORTED_MODULE_25__["default"], props);
     case "interactiveCustomOptions":
-      return /*#__PURE__*/React.createElement(_data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_27__.InteractiveCustomOptions, props);
+      return /*#__PURE__*/React.createElement(_data_fields_interactive_custom_options__WEBPACK_IMPORTED_MODULE_26__.InteractiveCustomOptions, props);
     case "select":
-      return /*#__PURE__*/React.createElement(_data_fields_select__WEBPACK_IMPORTED_MODULE_28__["default"], props);
+      return /*#__PURE__*/React.createElement(_data_fields_select__WEBPACK_IMPORTED_MODULE_27__["default"], props);
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "description"
@@ -12044,22 +11768,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _workflow_store__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../workflow-store */ "./assets/jsx/workflow-editor/components/workflow-store/index.jsx");
-/* harmony import */ var _editor_store__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../editor-store */ "./assets/jsx/workflow-editor/components/editor-store/index.jsx");
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/data */ "@wordpress/data");
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_data__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var _utils__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../utils */ "./assets/jsx/workflow-editor/utils.jsx");
-/* harmony import */ var _mapped_field__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./mapped-field */ "./assets/jsx/workflow-editor/components/node-inspector/mapped-field.jsx");
-/* harmony import */ var _persistent_panel_body__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../persistent-panel-body */ "./assets/jsx/workflow-editor/components/persistent-panel-body/index.jsx");
+/* harmony import */ var _workflow_store__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../workflow-store */ "./assets/jsx/workflow-editor/components/workflow-store/index.jsx");
+/* harmony import */ var _editor_store__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../editor-store */ "./assets/jsx/workflow-editor/components/editor-store/index.jsx");
+/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/data */ "@wordpress/data");
+/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_wordpress_data__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _utils__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../utils */ "./assets/jsx/workflow-editor/utils.jsx");
+/* harmony import */ var _mapped_field__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./mapped-field */ "./assets/jsx/workflow-editor/components/node-inspector/mapped-field.jsx");
+/* harmony import */ var _persistent_panel_body__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../persistent-panel-body */ "./assets/jsx/workflow-editor/components/persistent-panel-body/index.jsx");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
-
 
 
 
@@ -12079,11 +11800,11 @@ var FieldErrorState = function FieldErrorState(_ref) {
     _ref$errorMessages = _ref.errorMessages,
     errorMessages = _ref$errorMessages === void 0 ? [] : _ref$errorMessages,
     children = _ref.children;
-  var wrapperRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_5__.useRef)(null);
+  var wrapperRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useRef)(null);
   var hasErrors = errorMessages.length > 0;
   var errorId = "workflow-editor-field-error-".concat(fieldId);
   var errorsKey = errorMessages.join('|');
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_5__.useEffect)(function () {
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useEffect)(function () {
     var wrapper = wrapperRef.current;
     if (!wrapper) {
       return;
@@ -12129,14 +11850,14 @@ var FieldErrorState = function FieldErrorState(_ref) {
   }, errorMessages.join(' ')));
 };
 var NodeSettingsPanel = function NodeSettingsPanel(_ref2) {
-  var _node$data2, _node$data3, _nodeSettings2;
+  var _node$data2;
   var node = _ref2.node;
-  var _useSelect = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_4__.useSelect)(function (select) {
+  var _useSelect = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_3__.useSelect)(function (select) {
       var _node$data;
       return {
-        globalVariables: select(_workflow_store__WEBPACK_IMPORTED_MODULE_2__.store).getGlobalVariables(),
-        nodeType: select(_editor_store__WEBPACK_IMPORTED_MODULE_3__.store).getNodeTypeByName(node === null || node === void 0 || (_node$data = node.data) === null || _node$data === void 0 ? void 0 : _node$data.name),
-        nodeErrors: select(_workflow_store__WEBPACK_IMPORTED_MODULE_2__.store).getNodeErrors(node === null || node === void 0 ? void 0 : node.id) || {}
+        globalVariables: select(_workflow_store__WEBPACK_IMPORTED_MODULE_1__.store).getGlobalVariables(),
+        nodeType: select(_editor_store__WEBPACK_IMPORTED_MODULE_2__.store).getNodeTypeByName(node === null || node === void 0 || (_node$data = node.data) === null || _node$data === void 0 ? void 0 : _node$data.name),
+        nodeErrors: select(_workflow_store__WEBPACK_IMPORTED_MODULE_1__.store).getNodeErrors(node === null || node === void 0 ? void 0 : node.id) || {}
       };
     }),
     globalVariables = _useSelect.globalVariables,
@@ -12150,7 +11871,7 @@ var NodeSettingsPanel = function NodeSettingsPanel(_ref2) {
       return (_nodeErrors$errorKey = nodeErrors[errorKey]) === null || _nodeErrors$errorKey === void 0 ? void 0 : _nodeErrors$errorKey.message;
     }).filter(Boolean);
   };
-  var _useDispatch = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_4__.useDispatch)(_workflow_store__WEBPACK_IMPORTED_MODULE_2__.store),
+  var _useDispatch = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_3__.useDispatch)(_workflow_store__WEBPACK_IMPORTED_MODULE_1__.store),
     updateNode = _useDispatch.updateNode;
   var onChangeSetting = function onChangeSetting(fieldName, value) {
     var newNode = {
@@ -12166,29 +11887,29 @@ var NodeSettingsPanel = function NodeSettingsPanel(_ref2) {
     nodeSettings = {};
   }
   var settingsSchema = (nodeType === null || nodeType === void 0 ? void 0 : nodeType.settingsSchema) || {};
-  var variableListOptions = (0,_utils__WEBPACK_IMPORTED_MODULE_6__.getNodeVariablesTree)(node, globalVariables);
-  var stepScopedVariables = (0,_utils__WEBPACK_IMPORTED_MODULE_6__.getExpandedStepScopedVariables)(node);
-  var settingsPanels = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_5__.useMemo)(function () {
+  var variableListOptions = (0,_utils__WEBPACK_IMPORTED_MODULE_5__.getNodeVariablesTree)(node, globalVariables);
+  var stepScopedVariables = (0,_utils__WEBPACK_IMPORTED_MODULE_5__.getExpandedStepScopedVariables)(node);
+  var settingsPanels = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useMemo)(function () {
     return settingsSchema.map(function (settingPanel) {
-      return /*#__PURE__*/React.createElement(_persistent_panel_body__WEBPACK_IMPORTED_MODULE_8__["default"], {
+      return /*#__PURE__*/React.createElement(_persistent_panel_body__WEBPACK_IMPORTED_MODULE_7__["default"], {
         title: settingPanel.label,
         key: "settings-panel-".concat(node.id, "-").concat(settingPanel.label)
       }, (settingPanel === null || settingPanel === void 0 ? void 0 : settingPanel.description) && /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, null, /*#__PURE__*/React.createElement("div", {
         className: "settings-field-description"
       }, settingPanel === null || settingPanel === void 0 ? void 0 : settingPanel.description)), settingPanel.fields.map(function (field) {
-        var _nodeSettings$field$n, _nodeSettings;
+        var _nodeSettings;
         return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.PanelRow, {
           key: settingPanel.label + '-' + node.id + '-' + field.name
         }, /*#__PURE__*/React.createElement(FieldErrorState, {
           fieldId: "".concat(node.id, "-").concat(field.name).replace(/[^a-zA-Z0-9_-]/g, '-'),
           errorMessages: getFieldErrorMessages(field.name)
-        }, /*#__PURE__*/React.createElement(_mapped_field__WEBPACK_IMPORTED_MODULE_7__["default"], {
+        }, /*#__PURE__*/React.createElement(_mapped_field__WEBPACK_IMPORTED_MODULE_6__["default"], {
           type: field.type,
           name: field.name,
           description: field === null || field === void 0 ? void 0 : field.description,
           helpUrl: field === null || field === void 0 ? void 0 : field.helpUrl,
           label: field.label,
-          defaultValue: (_nodeSettings$field$n = (_nodeSettings = nodeSettings) === null || _nodeSettings === void 0 ? void 0 : _nodeSettings[field.name]) !== null && _nodeSettings$field$n !== void 0 ? _nodeSettings$field$n : field.default,
+          defaultValue: (_nodeSettings = nodeSettings) === null || _nodeSettings === void 0 ? void 0 : _nodeSettings[field.name],
           onChange: onChangeSetting,
           variables: variableListOptions,
           settings: field === null || field === void 0 ? void 0 : field.settings,
@@ -12199,12 +11920,7 @@ var NodeSettingsPanel = function NodeSettingsPanel(_ref2) {
       }));
     });
   }, [settingsSchema, nodeSettings, nodeErrors]);
-  var showPublicLinkWarning = (node === null || node === void 0 || (_node$data3 = node.data) === null || _node$data3 === void 0 ? void 0 : _node$data3.name) === 'advanced/core.send-choice-email' && ((_nodeSettings2 = nodeSettings) === null || _nodeSettings2 === void 0 ? void 0 : _nodeSettings2.requireLoggedIn) === false;
-  return /*#__PURE__*/React.createElement(React.Fragment, null, showPublicLinkWarning && /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.Notice, {
-    className: "workflow-editor-public-link-notice",
-    status: "warning",
-    isDismissible: false
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Anyone with this link can run the next step. The link is the only check. A forwarded email, a shared inbox, or a form that a mail scanner submits can run the branch.', 'post-expirator')), settingsPanels);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, settingsPanels);
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (NodeSettingsPanel);
 
@@ -12358,12 +12074,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var json_logic_js__WEBPACK_IMPORTED_MODULE_11___default = /*#__PURE__*/__webpack_require__.n(json_logic_js__WEBPACK_IMPORTED_MODULE_11__);
 /* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../../constants */ "./assets/jsx/workflow-editor/constants.jsx");
 /* harmony import */ var _utils__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../../utils */ "./assets/jsx/workflow-editor/utils.jsx");
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 
 
@@ -12379,7 +12089,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 
 var GenericNode = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.memo)(function (_ref) {
-  var _data$settings, _nodeType;
+  var _nodeType;
   var id = _ref.id,
     data = _ref.data,
     isConnectable = _ref.isConnectable,
@@ -12405,17 +12115,6 @@ var GenericNode = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.memo)(funct
     removeNode = _useDispatch.removeNode;
   var _useDispatch2 = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_3__.useDispatch)(_editor_store__WEBPACK_IMPORTED_MODULE_5__.store),
     openGeneralSidebar = _useDispatch2.openGeneralSidebar;
-  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false),
-    _useState2 = _slicedToArray(_useState, 2),
-    isDangerNoticeOpen = _useState2[0],
-    setIsDangerNoticeOpen = _useState2[1];
-  var showPublicLinkDanger = data.name === 'advanced/core.send-choice-email' && ((_data$settings = data.settings) === null || _data$settings === void 0 ? void 0 : _data$settings.requireLoggedIn) === false;
-  var publicLinkDangerText = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('Anyone with this link can run the next step. The link is the only check. A forwarded email, a shared inbox, or a form that a mail scanner submits can run the branch.', 'post-expirator');
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(function () {
-    if (!showPublicLinkDanger) {
-      setIsDangerNoticeOpen(false);
-    }
-  }, [showPublicLinkDanger]);
   var previousHandlesCountRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)();
   var previousSourceHandlesRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useRef)();
   var nodeType = getNodeTypeByName(data.name);
@@ -12610,10 +12309,6 @@ var GenericNode = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.memo)(funct
   var onPointerDown = function onPointerDown() {
     selectedWithPointerRef.current = true;
   };
-  var proFeatureBadgeLabel = (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('Currently this step is being skipped. Upgrade to Pro to unlock this feature.', 'post-expirator');
-  var stopNodeGesture = function stopNodeGesture(event) {
-    event.stopPropagation();
-  };
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(function () {
     if (!(selected && isSingularElementSelected) || !selectedWithPointerRef.current) {
       return;
@@ -12653,52 +12348,15 @@ var GenericNode = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.memo)(funct
     className: "node-slug"
   }, data.slug)), /*#__PURE__*/React.createElement("div", {
     className: nodeDescription ? 'react-flow__node-inner-body with-description' : 'react-flow__node-inner-body'
-  }, (nodeHasErrors || showPublicLinkDanger || nodeType.isProFeature && !isPro) && /*#__PURE__*/React.createElement("div", {
+  }, (nodeHasErrors || nodeType.isProFeature && !isPro) && /*#__PURE__*/React.createElement("div", {
     className: "react-flow__node-marker-wrapper"
-  }, nodeType.isProFeature && !isPro && /*#__PURE__*/React.createElement("a", {
-    className: "react-flow__node-pro-badge nodrag nopan",
-    href: "https://publishpress.com/links/future-workflow-inspector",
-    target: "_blank",
-    rel: "noopener noreferrer",
-    title: proFeatureBadgeLabel,
-    "aria-label": proFeatureBadgeLabel,
-    onClick: stopNodeGesture,
-    onDoubleClick: stopNodeGesture,
-    onPointerDown: stopNodeGesture
+  }, nodeType.isProFeature && !isPro && /*#__PURE__*/React.createElement("div", {
+    className: "react-flow__node-pro-badge",
+    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('Currently this step is being skipped. Upgrade to Pro to unlock this feature.', 'post-expirator')
   }, /*#__PURE__*/React.createElement(_node_icon__WEBPACK_IMPORTED_MODULE_2__["default"], {
     icon: 'lock',
     iconSize: 8
-  })), showPublicLinkDanger && /*#__PURE__*/React.createElement("span", {
-    className: "react-flow__node-danger-anchor"
-  }, /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "react-flow__node-danger nodrag nopan",
-    "aria-label": publicLinkDangerText,
-    "aria-expanded": isDangerNoticeOpen,
-    onPointerDown: function onPointerDown(event) {
-      return event.stopPropagation();
-    },
-    onClick: function onClick(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      setIsDangerNoticeOpen(function (open) {
-        return !open;
-      });
-    }
-  }, /*#__PURE__*/React.createElement(_node_icon__WEBPACK_IMPORTED_MODULE_2__["default"], {
-    icon: 'warning',
-    iconSize: 8
-  })), isDangerNoticeOpen && /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_7__.Popover, {
-    placement: "top",
-    offset: 8,
-    className: "react-flow__node-danger-popover",
-    onClose: function onClose() {
-      return setIsDangerNoticeOpen(false);
-    },
-    focusOnMount: true
-  }, /*#__PURE__*/React.createElement("p", {
-    className: "react-flow__node-danger-notice"
-  }, publicLinkDangerText))), nodeHasErrors && /*#__PURE__*/React.createElement("div", {
+  })), nodeHasErrors && /*#__PURE__*/React.createElement("div", {
     className: "react-flow__node-error",
     title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('This node has errors', 'post-expirator'),
     role: "img",
@@ -21271,11 +20929,15 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.react-flow__node {
 
 /* The placeholder is a Button: reset the component styles to keep the node look. */
 .components-button.react-flow__node-placeholder-button {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     width: 100%;
     height: auto;
     min-height: 0;
     padding: 0;
+    gap: 0;
     font-size: 10px;
     line-height: normal;
     text-align: left;
@@ -21300,45 +20962,37 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.react-flow__node {
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    padding-left: 0;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon {
     color: #fff;
     background-color: #646970;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    flex: 0 0 16px;
     width: 16px;
     height: 16px;
-    padding: 0;
-    margin: 0;
     box-sizing: border-box;
-    position: static;
-    border-radius: 2px;
-    overflow: hidden;
+    border-radius: 1px;
 }
 
-.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon,
+.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon {
+    width: 10px !important;
+    height: 10px !important;
+}
+
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon svg {
-    position: static;
-    top: auto;
-    left: auto;
-    transform: none;
-    display: block;
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .react-flow__node-label {
     color: #646970;
     margin-left: 0;
     margin-right: 0;
-}
-
-.react-flow__node-triggerPlaceholderNode .react-flow__node-header {
-    padding-left: 0;
 }
 
 .react-flow__node-triggerPlaceholderNode:hover {
@@ -21443,20 +21097,6 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.react-flow__node {
     color: #000;
 }
 
-a.react-flow__node-pro-badge,
-a.react-flow__node-pro-badge:hover,
-a.react-flow__node-pro-badge:focus,
-a.react-flow__node-pro-badge:active {
-    color: #000;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-a.react-flow__node-pro-badge:focus {
-    outline: 2px solid #2271b1;
-    outline-offset: 1px;
-}
-
 .react-flow__node-pro-badge .node-icon {
     margin-top: -2px;
 }
@@ -21474,44 +21114,6 @@ a.react-flow__node-pro-badge:focus {
 
 .react-flow__node-error .node-icon {
     margin-top: 2px;
-}
-
-.react-flow__node-danger {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: 100%;
-    width: 14px;
-    height: 14px;
-    box-sizing: border-box;
-    padding: 0;
-    background-color: #ffbf47;
-    color: #1d2327;
-    cursor: pointer;
-    line-height: 1;
-}
-
-.react-flow__node-danger .node-icon {
-    display: flex;
-    margin-top: 0;
-}
-
-.react-flow__node-danger:focus-visible {
-    outline: 2px solid #1d2327;
-    outline-offset: 1px;
-}
-
-.react-flow__node-danger-popover .components-popover__content {
-    width: 360px;
-    box-sizing: border-box;
-    padding: 12px 14px;
-}
-
-.react-flow__node-danger-notice {
-    margin: 0;
-    padding: 0;
-    line-height: 1.5;
 }
 
 body.workflow-editor.is-free .react-flow__node-handle-name {
@@ -21553,7 +21155,7 @@ body.workflow-editor.is-free .react-flow__node-handle-name.handle-area-source-tr
     border-radius: 8px;
     box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wp-admin-theme-color, #2271b1);
 }
-`, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/css/node-types.css"],"names":[],"mappings":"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","sourcesContent":[".react-flow__node {\n    max-width: 210px;\n}\n\n.react-flow__node-body {\n    border-radius: 8px;\n    color: #171717;\n    font-size: 10px;\n    min-width: 140px;\n    box-sizing: border-box;\n    border: 1px solid transparent;\n    cursor: pointer;\n}\n\n.react-flow__node-inner-body {\n    padding: 6px;\n    box-sizing: border-box;\n}\n\n.react-flow__node-header {\n    text-align: center;\n    width: 100%;\n    position: relative;\n    text-align: left;\n}\n\n.react-flow__node-header .react-flow__node-label {\n    margin-left: 22px;\n    margin-right: 5px;\n}\n\n.react-flow__node-header .dashicon {\n    margin-right: 4px;\n    position: absolute;\n    left: 2px;\n    top: 2px;\n}\n\n.react-flow__node-header .node-icon {\n    margin-right: 4px;\n    position: absolute;\n    top: 1px;\n    left: 2px;\n}\n\n.react-flow__node-description {\n    font-size: 8px;\n    line-height: 10px;\n    color: rgba(0, 0, 0, 0.85);\n    margin-top: 0px;\n    margin-left: 16px;\n    padding: 0px 6px;\n    border-radius: 6px;\n    overflow-wrap: break-word;\n    max-width: 140px;\n    margin-bottom: 6px;\n}\n\n.react-flow__node-inner-body.with-description {\n    padding-bottom: 4px;\n}\n\n.react-flow__node-slug {\n    font-size: 8px;\n    display: inline-block;\n    height: 6px;\n    line-height: 6px;\n    padding: 2px;\n    position: absolute;\n    top: 45px;\n    left: 27px;\n}\n\n.react-flow__handle {\n    width: 8px !important;\n    height: 8px !important;\n    box-sizing: border-box;\n}\n\n/*\n * Enlarge the handle hit area to 24x24 while keeping the visible dot at 8x8.\n * The area is shifted outward so it barely overlaps the node body, where a click should select the step.\n */\n.react-flow__handle::before {\n    content: \"\";\n    position: absolute;\n    top: 50%;\n    left: 50%;\n    width: 24px;\n    height: 24px;\n    transform: translate(-50%, -50%);\n    background: transparent;\n    border-radius: 50%;\n}\n\n.react-flow__handle.react-flow__handle-top::before {\n    transform: translate(-50%, -80%);\n}\n\n.react-flow__handle.react-flow__handle-bottom::before {\n    transform: translate(-50%, -20%);\n}\n\n.react-flow__handle.react-flow__handle-bottom {\n    bottom: -4px !important;\n}\n\n.react-flow__handle.react-flow__handle-top {\n    top: -4px !important;\n}\n\n.react-flow__node-top {\n    font-size: 8px;\n    padding: 0 8px;\n    border-top-left-radius: 8px;\n    border-top-right-radius: 8px;\n    border-bottom: 1px solid silver;\n    position: relative;\n    padding-left: 18px;\n}\n\n.react-flow__node-top .publishpress-icon {\n    margin-right: 4px;\n    position: absolute;\n    top: 1px;\n    left: 8px;\n}\n\n.react-flow__node-inserter-popover .components-popover__content {\n    width: 350px;\n}\n\n.react-flow__node-inserter-popover {\n    display: flex;\n    flex-direction: column;\n    position: relative;\n}\n\n.react-flow__node-inserter-popover-content {\n    height: 100%;\n    overflow-y: auto;\n    height: 340px;\n}\n\n.react-flow__node-inserter-popover-close {\n    cursor: pointer;\n    background-color: #000;\n    color: #fff;\n    display: block;\n    width: 100%;\n    padding: 6px;\n    height: 44px;\n}\n\n/* DEFAULT STYLE FOR NODES */\n\n.react-flow__node-genericNode,\n.react-flow__node-genericTrigger,\n.react-flow__node-unknownNode,\n.react-flow__node-genericAction,\n.react-flow__node-genericAdvanced,\n.react-flow__node-queryAction,\n.react-flow__node-debugAction,\n.react-flow__handle {\n    border-width: 1px;\n    border-style: solid;\n}\n\n.react-flow__node-inner-body {\n    border-bottom-width: 1px;\n    border-bottom-style: solid;\n}\n\n/* GENERIC NODE */\n\n.react-flow__node-genericNode {\n    background-color: #b2b2c9;\n    border-color: #8c8f94;\n}\n\n.react-flow__node-genericNode .react-flow__handle {\n    background-color: #fff;\n    border-color: #8c8f94;\n}\n\n.react-flow__node-genericNode .react-flow__node-top {\n    border-color: #b2b2c9;\n}\n\n.react-flow__node-genericNode .react-flow__node-slug {\n    color: #b2b2c9;\n}\n\n.react-flow__node-genericNode .react-flow__node-inner-body {\n    border-bottom-color: #b2b2c9;\n}\n\n/* TRIGGER */\n\n.react-flow__node-genericTrigger {\n    background-color: #dce5df;\n    border-color: #b9c0bb;\n}\n\n.react-flow__node-genericTrigger .react-flow__handle {\n    background-color: #fff;\n    border-color: #B594B6;\n}\n\n.react-flow__node-genericTrigger  .react-flow__node-slug {\n    color: #939895;\n}\n\n.react-flow__node-genericTrigger .react-flow__node-top {\n    border-color: #b9c0bb;\n}\n\n.react-flow__node-genericTrigger .react-flow__node-slug {\n    color: #808882;\n}\n\n.react-flow__node-genericTrigger .react-flow__node-inner-body {\n    border-bottom-color: #b9c0bb;\n}\n\n/* GENERIC ACTION */\n\n.react-flow__node-unknownNode {\n    background-color: #afafaf;\n    border-color: #bbbbbb;\n}\n\n.react-flow__node-genericAction {\n    background-color: #89bae4;\n    border-color: #7199bc;\n}\n\n.react-flow__node-unknownNode .react-flow__handle,\n.react-flow__node-genericAction .react-flow__handle {\n    background-color: #fff;\n    border-color: #7199bc;\n}\n\n.react-flow__node-unknownNode .react-flow__node-slug,\n.react-flow__node-genericAction .react-flow__node-slug {\n    color: #8a62be;\n}\n\n.react-flow__node-unknownNode .react-flow__node-top,\n.react-flow__node-genericAction .react-flow__node-top {\n    border-color: #7199bc;\n}\n\n.react-flow__node-unknownNode .react-flow__node-slug,\n.react-flow__node-genericAction .react-flow__node-slug {\n    color: #526e87;\n}\n\n.react-flow__node-genericAction .react-flow__node-inner-body {\n    border-bottom-color: #7199bc;\n}\n\n/* GENERIC ADVANCED */\n\n.react-flow__node-genericAdvanced {\n    background-color: #f8ddad;\n    border-color: #d3bc94;\n}\n\n.react-flow__node-genericAdvanced .react-flow__handle {\n    background-color: #fff;\n    border-color: #d3bc94;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-slug {\n    color: #b19f80;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-top {\n    border-color: #d3bc94;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-slug {\n    color: #908065;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-inner-body {\n    border-bottom-color: #d3bc94;\n}\n\n/* QUERY ACTION */\n\n.react-flow__node-queryAction {\n    background-color: #d8b6f2;\n    border-color: #b891c2;\n}\n\n.react-flow__node-queryAction .react-flow__handle {\n    background-color: #fff;\n    border-color: #b891c2;\n}\n\n.react-flow__node-queryAction .react-flow__node-slug {\n    color: #9079a1;\n}\n\n.react-flow__node-queryAction .react-flow__node-top {\n    border-color: #b891c2;\n}\n\n.react-flow__node-queryAction .react-flow__node-slug {\n    color: rgb(110, 110, 125);\n}\n\n.react-flow__node-queryAction .react-flow__node-inner-body {\n    border-bottom-color: #b891c2;\n}\n\n/* DEBUG ACTION */\n\n.react-flow__node-debugAction {\n    background-color: #f0aec6;\n    border-color: #cf96ab;\n}\n\n.react-flow__node-debugAction .react-flow__handle {\n    background-color: #fff;\n    border-color: #cf96ab;\n}\n\n.react-flow__node-debugAction .react-flow__node-slug {\n    color: #916877;\n}\n\n.react-flow__node-debugAction .react-flow__node-top {\n    border-color: #cf96ab;\n}\n\n.react-flow__node-debugAction .react-flow__node-inner-body {\n    border-bottom-color: #cf96ab;\n}\n\n/* PLACEHOLDER FOR EMPTY FLOW */\n.react-flow__node-triggerPlaceholderNode {\n    background-color: #fff;\n    border: 1px dashed #8c8f94;\n    cursor: pointer;\n}\n\n/* The placeholder is a Button: reset the component styles to keep the node look. */\n.components-button.react-flow__node-placeholder-button {\n    display: block;\n    width: 100%;\n    height: auto;\n    min-height: 0;\n    padding: 0;\n    font-size: 10px;\n    line-height: normal;\n    text-align: left;\n    color: #171717;\n    background-color: #fff;\n    border: 1px dashed #8c8f94;\n    border-radius: 8px;\n    box-shadow: none;\n}\n\n.components-button.react-flow__node-placeholder-button:hover {\n    border: 1px dashed #50575e;\n    background-color: #fff;\n}\n\n.components-button.react-flow__node-placeholder-button:focus-visible {\n    outline: 2px solid var(--wp-admin-theme-color, #2271b1);\n    outline-offset: 2px;\n    box-shadow: none;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon {\n    color: #fff;\n    background-color: #646970;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    flex: 0 0 16px;\n    width: 16px;\n    height: 16px;\n    padding: 0;\n    margin: 0;\n    box-sizing: border-box;\n    position: static;\n    border-radius: 2px;\n    overflow: hidden;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon,\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon svg {\n    position: static;\n    top: auto;\n    left: auto;\n    transform: none;\n    display: block;\n    width: 12px;\n    height: 12px;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .react-flow__node-label {\n    color: #646970;\n    margin-left: 0;\n    margin-right: 0;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header {\n    padding-left: 0;\n}\n\n.react-flow__node-triggerPlaceholderNode:hover {\n    border: 1px dashed #50575e;\n}\n\n.react-flow__node-triggerPlaceholderNode:hover .react-flow__node-header .icon {\n    background-color: #50575e;\n}\n\n.react-flow__node-triggerPlaceholderNode:hover .react-flow__node-header .react-flow__node-label {\n    color: #3c434a;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-inner-body {\n    border-bottom: none;\n}\n\n/* SELECTED NODES */\n.react-flow__node.selected {\n    background-color: transparent;\n}\n\n.react-flow__node.selected .react-flow__node-body {\n    border: 1px dashed #555;\n}\n\n.react-flow__node-genericNode .react-flow__node-slug {\n    color: #b2b2c9;\n}\n\n/* HANDLE AREA */\n\n.react-flow__node-handle-area {\n    font-size: 6px;\n    background-color: #fff;\n    border-bottom-left-radius: 8px;\n    border-bottom-right-radius: 8px;\n    display: flex;\n    flex-direction: row;\n}\n\n.react-flow__node-handle-name {\n    padding: 4px 2px 6px 2px;\n    text-align: center;\n    line-height: 100%;\n    flex: 1;\n    border-left: 1px solid silver;\n    min-width: 36px;\n}\n\n.react-flow__node-handle-name:first-child {\n    border-left: 0;\n}\n\n/* Node Content */\n.react-flow__node-content {\n    font-size: 6px;\n    margin-top: 6px;\n}\n\n.react-flow__node-content table {\n    border-spacing: 0;\n    width: 100%;\n}\n\n.react-flow__node-content table th {\n    text-align: left;\n}\n\n.react-flow__node-content table th,\n.react-flow__node-content table td {\n    padding: 0 6px;\n    font-size: 6px;\n    border: 1px solid rgba(0, 0, 0, 0.1);\n}\n\n/* Node Markers */\n.react-flow__node-marker-wrapper {\n    position: absolute;\n    top: -17px;\n    right: 0;\n    display: flex;\n    flex-direction: row;\n    gap: 2px;\n    justify-content: right;\n}\n\n.react-flow__node-error,\n.react-flow__node-pro-badge {\n    display: flex;\n    border-radius: 100%;\n    width: 14px;\n    height: 14px;\n    box-sizing: border-box;\n    justify-content: center;\n    vertical-align: middle;\n}\n\n.react-flow__node-pro-badge {\n    background-color: #ffb200;\n    color: #000;\n}\n\na.react-flow__node-pro-badge,\na.react-flow__node-pro-badge:hover,\na.react-flow__node-pro-badge:focus,\na.react-flow__node-pro-badge:active {\n    color: #000;\n    text-decoration: none;\n    cursor: pointer;\n}\n\na.react-flow__node-pro-badge:focus {\n    outline: 2px solid #2271b1;\n    outline-offset: 1px;\n}\n\n.react-flow__node-pro-badge .node-icon {\n    margin-top: -2px;\n}\n\n.react-flow__node-error {\n    background-color: #d90f0f;\n    color: #fff;\n    font-size: 10px;\n    text-align: center;\n    line-height: 12px;\n    font-family: monospace;\n    font-weight: 900;\n    padding-left: 0px;\n}\n\n.react-flow__node-error .node-icon {\n    margin-top: 2px;\n}\n\n.react-flow__node-danger {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    border: 0;\n    border-radius: 100%;\n    width: 14px;\n    height: 14px;\n    box-sizing: border-box;\n    padding: 0;\n    background-color: #ffbf47;\n    color: #1d2327;\n    cursor: pointer;\n    line-height: 1;\n}\n\n.react-flow__node-danger .node-icon {\n    display: flex;\n    margin-top: 0;\n}\n\n.react-flow__node-danger:focus-visible {\n    outline: 2px solid #1d2327;\n    outline-offset: 1px;\n}\n\n.react-flow__node-danger-popover .components-popover__content {\n    width: 360px;\n    box-sizing: border-box;\n    padding: 12px 14px;\n}\n\n.react-flow__node-danger-notice {\n    margin: 0;\n    padding: 0;\n    line-height: 1.5;\n}\n\nbody.workflow-editor.is-free .react-flow__node-handle-name {\n    color: #646970;\n}\n\nbody.workflow-editor.is-free .react-flow__node-handle-name.handle-area-source-output,\nbody.workflow-editor.is-free .react-flow__node-handle-name.handle-area-source-true {\n    color: #000;\n}\n\n.react-flow__node-top .node-slug {\n    color: rgba(0, 0, 0, 0.85);\n}\n\n/* EDGES: non-text contrast (WCAG 1.4.11) */\n.react-flow__edge:not(.selected) .react-flow__edge-path {\n    stroke: #8c8f94;\n}\n\n.react-flow__arrowhead polyline {\n    stroke: #8c8f94 !important;\n    fill: #8c8f94 !important;\n}\n\n/* KEYBOARD FOCUS FOR CUSTOM NODE TYPES */\n.react-flow__node-generic:focus,\n.react-flow__node-trigger:focus,\n.react-flow__node-triggerPlaceholder:focus,\n.react-flow__node-nodePlaceholder:focus {\n    outline: none;\n}\n\n.react-flow__node-generic:focus-visible,\n.react-flow__node-trigger:focus-visible,\n.react-flow__node-triggerPlaceholder:focus-visible,\n.react-flow__node-nodePlaceholder:focus-visible {\n    outline: none;\n    border-radius: 8px;\n    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wp-admin-theme-color, #2271b1);\n}\n"],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/css/node-types.css"],"names":[],"mappings":"AAAA;IACI,gBAAgB;AACpB;;AAEA;IACI,kBAAkB;IAClB,cAAc;IACd,eAAe;IACf,gBAAgB;IAChB,sBAAsB;IACtB,6BAA6B;IAC7B,eAAe;AACnB;;AAEA;IACI,YAAY;IACZ,sBAAsB;AAC1B;;AAEA;IACI,kBAAkB;IAClB,WAAW;IACX,kBAAkB;IAClB,gBAAgB;AACpB;;AAEA;IACI,iBAAiB;IACjB,iBAAiB;AACrB;;AAEA;IACI,iBAAiB;IACjB,kBAAkB;IAClB,SAAS;IACT,QAAQ;AACZ;;AAEA;IACI,iBAAiB;IACjB,kBAAkB;IAClB,QAAQ;IACR,SAAS;AACb;;AAEA;IACI,cAAc;IACd,iBAAiB;IACjB,0BAA0B;IAC1B,eAAe;IACf,iBAAiB;IACjB,gBAAgB;IAChB,kBAAkB;IAClB,yBAAyB;IACzB,gBAAgB;IAChB,kBAAkB;AACtB;;AAEA;IACI,mBAAmB;AACvB;;AAEA;IACI,cAAc;IACd,qBAAqB;IACrB,WAAW;IACX,gBAAgB;IAChB,YAAY;IACZ,kBAAkB;IAClB,SAAS;IACT,UAAU;AACd;;AAEA;IACI,qBAAqB;IACrB,sBAAsB;IACtB,sBAAsB;AAC1B;;AAEA;;;EAGE;AACF;IACI,WAAW;IACX,kBAAkB;IAClB,QAAQ;IACR,SAAS;IACT,WAAW;IACX,YAAY;IACZ,gCAAgC;IAChC,uBAAuB;IACvB,kBAAkB;AACtB;;AAEA;IACI,gCAAgC;AACpC;;AAEA;IACI,gCAAgC;AACpC;;AAEA;IACI,uBAAuB;AAC3B;;AAEA;IACI,oBAAoB;AACxB;;AAEA;IACI,cAAc;IACd,cAAc;IACd,2BAA2B;IAC3B,4BAA4B;IAC5B,+BAA+B;IAC/B,kBAAkB;IAClB,kBAAkB;AACtB;;AAEA;IACI,iBAAiB;IACjB,kBAAkB;IAClB,QAAQ;IACR,SAAS;AACb;;AAEA;IACI,YAAY;AAChB;;AAEA;IACI,aAAa;IACb,sBAAsB;IACtB,kBAAkB;AACtB;;AAEA;IACI,YAAY;IACZ,gBAAgB;IAChB,aAAa;AACjB;;AAEA;IACI,eAAe;IACf,sBAAsB;IACtB,WAAW;IACX,cAAc;IACd,WAAW;IACX,YAAY;IACZ,YAAY;AAChB;;AAEA,4BAA4B;;AAE5B;;;;;;;;IAQI,iBAAiB;IACjB,mBAAmB;AACvB;;AAEA;IACI,wBAAwB;IACxB,0BAA0B;AAC9B;;AAEA,iBAAiB;;AAEjB;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;IACI,sBAAsB;IACtB,qBAAqB;AACzB;;AAEA;IACI,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,4BAA4B;AAChC;;AAEA,YAAY;;AAEZ;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;IACI,sBAAsB;IACtB,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,4BAA4B;AAChC;;AAEA,mBAAmB;;AAEnB;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;;IAEI,sBAAsB;IACtB,qBAAqB;AACzB;;AAEA;;IAEI,cAAc;AAClB;;AAEA;;IAEI,qBAAqB;AACzB;;AAEA;;IAEI,cAAc;AAClB;;AAEA;IACI,4BAA4B;AAChC;;AAEA,qBAAqB;;AAErB;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;IACI,sBAAsB;IACtB,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,4BAA4B;AAChC;;AAEA,iBAAiB;;AAEjB;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;IACI,sBAAsB;IACtB,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,qBAAqB;AACzB;;AAEA;IACI,yBAAyB;AAC7B;;AAEA;IACI,4BAA4B;AAChC;;AAEA,iBAAiB;;AAEjB;IACI,yBAAyB;IACzB,qBAAqB;AACzB;;AAEA;IACI,sBAAsB;IACtB,qBAAqB;AACzB;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,qBAAqB;AACzB;;AAEA;IACI,4BAA4B;AAChC;;AAEA,+BAA+B;AAC/B;IACI,sBAAsB;IACtB,0BAA0B;IAC1B,eAAe;AACnB;;AAEA,mFAAmF;AACnF;IACI,aAAa;IACb,sBAAsB;IACtB,oBAAoB;IACpB,2BAA2B;IAC3B,WAAW;IACX,YAAY;IACZ,aAAa;IACb,UAAU;IACV,MAAM;IACN,eAAe;IACf,mBAAmB;IACnB,gBAAgB;IAChB,cAAc;IACd,sBAAsB;IACtB,0BAA0B;IAC1B,kBAAkB;IAClB,gBAAgB;AACpB;;AAEA;IACI,0BAA0B;IAC1B,sBAAsB;AAC1B;;AAEA;IACI,uDAAuD;IACvD,mBAAmB;IACnB,gBAAgB;AACpB;;AAEA;IACI,aAAa;IACb,mBAAmB;IACnB,QAAQ;IACR,eAAe;AACnB;;AAEA;IACI,WAAW;IACX,yBAAyB;IACzB,oBAAoB;IACpB,cAAc;IACd,mBAAmB;IACnB,uBAAuB;IACvB,WAAW;IACX,YAAY;IACZ,sBAAsB;IACtB,kBAAkB;AACtB;;AAEA;IACI,sBAAsB;IACtB,uBAAuB;AAC3B;;AAEA;IACI,WAAW;IACX,YAAY;AAChB;;AAEA;IACI,cAAc;IACd,cAAc;IACd,eAAe;AACnB;;AAEA;IACI,0BAA0B;AAC9B;;AAEA;IACI,yBAAyB;AAC7B;;AAEA;IACI,cAAc;AAClB;;AAEA;IACI,mBAAmB;AACvB;;AAEA,mBAAmB;AACnB;IACI,6BAA6B;AACjC;;AAEA;IACI,uBAAuB;AAC3B;;AAEA;IACI,cAAc;AAClB;;AAEA,gBAAgB;;AAEhB;IACI,cAAc;IACd,sBAAsB;IACtB,8BAA8B;IAC9B,+BAA+B;IAC/B,aAAa;IACb,mBAAmB;AACvB;;AAEA;IACI,wBAAwB;IACxB,kBAAkB;IAClB,iBAAiB;IACjB,OAAO;IACP,6BAA6B;IAC7B,eAAe;AACnB;;AAEA;IACI,cAAc;AAClB;;AAEA,iBAAiB;AACjB;IACI,cAAc;IACd,eAAe;AACnB;;AAEA;IACI,iBAAiB;IACjB,WAAW;AACf;;AAEA;IACI,gBAAgB;AACpB;;AAEA;;IAEI,cAAc;IACd,cAAc;IACd,oCAAoC;AACxC;;AAEA,iBAAiB;AACjB;IACI,kBAAkB;IAClB,UAAU;IACV,QAAQ;IACR,aAAa;IACb,mBAAmB;IACnB,QAAQ;IACR,sBAAsB;AAC1B;;AAEA;;IAEI,aAAa;IACb,mBAAmB;IACnB,WAAW;IACX,YAAY;IACZ,sBAAsB;IACtB,uBAAuB;IACvB,sBAAsB;AAC1B;;AAEA;IACI,yBAAyB;IACzB,WAAW;AACf;;AAEA;IACI,gBAAgB;AACpB;;AAEA;IACI,yBAAyB;IACzB,WAAW;IACX,eAAe;IACf,kBAAkB;IAClB,iBAAiB;IACjB,sBAAsB;IACtB,gBAAgB;IAChB,iBAAiB;AACrB;;AAEA;IACI,eAAe;AACnB;;AAEA;IACI,cAAc;AAClB;;AAEA;;IAEI,WAAW;AACf;;AAEA;IACI,0BAA0B;AAC9B;;AAEA,2CAA2C;AAC3C;IACI,eAAe;AACnB;;AAEA;IACI,0BAA0B;IAC1B,wBAAwB;AAC5B;;AAEA,yCAAyC;AACzC;;;;IAII,aAAa;AACjB;;AAEA;;;;IAII,aAAa;IACb,kBAAkB;IAClB,0EAA0E;AAC9E","sourcesContent":[".react-flow__node {\n    max-width: 210px;\n}\n\n.react-flow__node-body {\n    border-radius: 8px;\n    color: #171717;\n    font-size: 10px;\n    min-width: 140px;\n    box-sizing: border-box;\n    border: 1px solid transparent;\n    cursor: pointer;\n}\n\n.react-flow__node-inner-body {\n    padding: 6px;\n    box-sizing: border-box;\n}\n\n.react-flow__node-header {\n    text-align: center;\n    width: 100%;\n    position: relative;\n    text-align: left;\n}\n\n.react-flow__node-header .react-flow__node-label {\n    margin-left: 22px;\n    margin-right: 5px;\n}\n\n.react-flow__node-header .dashicon {\n    margin-right: 4px;\n    position: absolute;\n    left: 2px;\n    top: 2px;\n}\n\n.react-flow__node-header .node-icon {\n    margin-right: 4px;\n    position: absolute;\n    top: 1px;\n    left: 2px;\n}\n\n.react-flow__node-description {\n    font-size: 8px;\n    line-height: 10px;\n    color: rgba(0, 0, 0, 0.85);\n    margin-top: 0px;\n    margin-left: 16px;\n    padding: 0px 6px;\n    border-radius: 6px;\n    overflow-wrap: break-word;\n    max-width: 140px;\n    margin-bottom: 6px;\n}\n\n.react-flow__node-inner-body.with-description {\n    padding-bottom: 4px;\n}\n\n.react-flow__node-slug {\n    font-size: 8px;\n    display: inline-block;\n    height: 6px;\n    line-height: 6px;\n    padding: 2px;\n    position: absolute;\n    top: 45px;\n    left: 27px;\n}\n\n.react-flow__handle {\n    width: 8px !important;\n    height: 8px !important;\n    box-sizing: border-box;\n}\n\n/*\n * Enlarge the handle hit area to 24x24 while keeping the visible dot at 8x8.\n * The area is shifted outward so it barely overlaps the node body, where a click should select the step.\n */\n.react-flow__handle::before {\n    content: \"\";\n    position: absolute;\n    top: 50%;\n    left: 50%;\n    width: 24px;\n    height: 24px;\n    transform: translate(-50%, -50%);\n    background: transparent;\n    border-radius: 50%;\n}\n\n.react-flow__handle.react-flow__handle-top::before {\n    transform: translate(-50%, -80%);\n}\n\n.react-flow__handle.react-flow__handle-bottom::before {\n    transform: translate(-50%, -20%);\n}\n\n.react-flow__handle.react-flow__handle-bottom {\n    bottom: -4px !important;\n}\n\n.react-flow__handle.react-flow__handle-top {\n    top: -4px !important;\n}\n\n.react-flow__node-top {\n    font-size: 8px;\n    padding: 0 8px;\n    border-top-left-radius: 8px;\n    border-top-right-radius: 8px;\n    border-bottom: 1px solid silver;\n    position: relative;\n    padding-left: 18px;\n}\n\n.react-flow__node-top .publishpress-icon {\n    margin-right: 4px;\n    position: absolute;\n    top: 1px;\n    left: 8px;\n}\n\n.react-flow__node-inserter-popover .components-popover__content {\n    width: 350px;\n}\n\n.react-flow__node-inserter-popover {\n    display: flex;\n    flex-direction: column;\n    position: relative;\n}\n\n.react-flow__node-inserter-popover-content {\n    height: 100%;\n    overflow-y: auto;\n    height: 340px;\n}\n\n.react-flow__node-inserter-popover-close {\n    cursor: pointer;\n    background-color: #000;\n    color: #fff;\n    display: block;\n    width: 100%;\n    padding: 6px;\n    height: 44px;\n}\n\n/* DEFAULT STYLE FOR NODES */\n\n.react-flow__node-genericNode,\n.react-flow__node-genericTrigger,\n.react-flow__node-unknownNode,\n.react-flow__node-genericAction,\n.react-flow__node-genericAdvanced,\n.react-flow__node-queryAction,\n.react-flow__node-debugAction,\n.react-flow__handle {\n    border-width: 1px;\n    border-style: solid;\n}\n\n.react-flow__node-inner-body {\n    border-bottom-width: 1px;\n    border-bottom-style: solid;\n}\n\n/* GENERIC NODE */\n\n.react-flow__node-genericNode {\n    background-color: #b2b2c9;\n    border-color: #8c8f94;\n}\n\n.react-flow__node-genericNode .react-flow__handle {\n    background-color: #fff;\n    border-color: #8c8f94;\n}\n\n.react-flow__node-genericNode .react-flow__node-top {\n    border-color: #b2b2c9;\n}\n\n.react-flow__node-genericNode .react-flow__node-slug {\n    color: #b2b2c9;\n}\n\n.react-flow__node-genericNode .react-flow__node-inner-body {\n    border-bottom-color: #b2b2c9;\n}\n\n/* TRIGGER */\n\n.react-flow__node-genericTrigger {\n    background-color: #dce5df;\n    border-color: #b9c0bb;\n}\n\n.react-flow__node-genericTrigger .react-flow__handle {\n    background-color: #fff;\n    border-color: #B594B6;\n}\n\n.react-flow__node-genericTrigger  .react-flow__node-slug {\n    color: #939895;\n}\n\n.react-flow__node-genericTrigger .react-flow__node-top {\n    border-color: #b9c0bb;\n}\n\n.react-flow__node-genericTrigger .react-flow__node-slug {\n    color: #808882;\n}\n\n.react-flow__node-genericTrigger .react-flow__node-inner-body {\n    border-bottom-color: #b9c0bb;\n}\n\n/* GENERIC ACTION */\n\n.react-flow__node-unknownNode {\n    background-color: #afafaf;\n    border-color: #bbbbbb;\n}\n\n.react-flow__node-genericAction {\n    background-color: #89bae4;\n    border-color: #7199bc;\n}\n\n.react-flow__node-unknownNode .react-flow__handle,\n.react-flow__node-genericAction .react-flow__handle {\n    background-color: #fff;\n    border-color: #7199bc;\n}\n\n.react-flow__node-unknownNode .react-flow__node-slug,\n.react-flow__node-genericAction .react-flow__node-slug {\n    color: #8a62be;\n}\n\n.react-flow__node-unknownNode .react-flow__node-top,\n.react-flow__node-genericAction .react-flow__node-top {\n    border-color: #7199bc;\n}\n\n.react-flow__node-unknownNode .react-flow__node-slug,\n.react-flow__node-genericAction .react-flow__node-slug {\n    color: #526e87;\n}\n\n.react-flow__node-genericAction .react-flow__node-inner-body {\n    border-bottom-color: #7199bc;\n}\n\n/* GENERIC ADVANCED */\n\n.react-flow__node-genericAdvanced {\n    background-color: #f8ddad;\n    border-color: #d3bc94;\n}\n\n.react-flow__node-genericAdvanced .react-flow__handle {\n    background-color: #fff;\n    border-color: #d3bc94;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-slug {\n    color: #b19f80;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-top {\n    border-color: #d3bc94;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-slug {\n    color: #908065;\n}\n\n.react-flow__node-genericAdvanced .react-flow__node-inner-body {\n    border-bottom-color: #d3bc94;\n}\n\n/* QUERY ACTION */\n\n.react-flow__node-queryAction {\n    background-color: #d8b6f2;\n    border-color: #b891c2;\n}\n\n.react-flow__node-queryAction .react-flow__handle {\n    background-color: #fff;\n    border-color: #b891c2;\n}\n\n.react-flow__node-queryAction .react-flow__node-slug {\n    color: #9079a1;\n}\n\n.react-flow__node-queryAction .react-flow__node-top {\n    border-color: #b891c2;\n}\n\n.react-flow__node-queryAction .react-flow__node-slug {\n    color: rgb(110, 110, 125);\n}\n\n.react-flow__node-queryAction .react-flow__node-inner-body {\n    border-bottom-color: #b891c2;\n}\n\n/* DEBUG ACTION */\n\n.react-flow__node-debugAction {\n    background-color: #f0aec6;\n    border-color: #cf96ab;\n}\n\n.react-flow__node-debugAction .react-flow__handle {\n    background-color: #fff;\n    border-color: #cf96ab;\n}\n\n.react-flow__node-debugAction .react-flow__node-slug {\n    color: #916877;\n}\n\n.react-flow__node-debugAction .react-flow__node-top {\n    border-color: #cf96ab;\n}\n\n.react-flow__node-debugAction .react-flow__node-inner-body {\n    border-bottom-color: #cf96ab;\n}\n\n/* PLACEHOLDER FOR EMPTY FLOW */\n.react-flow__node-triggerPlaceholderNode {\n    background-color: #fff;\n    border: 1px dashed #8c8f94;\n    cursor: pointer;\n}\n\n/* The placeholder is a Button: reset the component styles to keep the node look. */\n.components-button.react-flow__node-placeholder-button {\n    display: flex;\n    flex-direction: column;\n    align-items: stretch;\n    justify-content: flex-start;\n    width: 100%;\n    height: auto;\n    min-height: 0;\n    padding: 0;\n    gap: 0;\n    font-size: 10px;\n    line-height: normal;\n    text-align: left;\n    color: #171717;\n    background-color: #fff;\n    border: 1px dashed #8c8f94;\n    border-radius: 8px;\n    box-shadow: none;\n}\n\n.components-button.react-flow__node-placeholder-button:hover {\n    border: 1px dashed #50575e;\n    background-color: #fff;\n}\n\n.components-button.react-flow__node-placeholder-button:focus-visible {\n    outline: 2px solid var(--wp-admin-theme-color, #2271b1);\n    outline-offset: 2px;\n    box-shadow: none;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    padding-left: 0;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon {\n    color: #fff;\n    background-color: #646970;\n    display: inline-flex;\n    flex-shrink: 0;\n    align-items: center;\n    justify-content: center;\n    width: 16px;\n    height: 16px;\n    box-sizing: border-box;\n    border-radius: 1px;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon {\n    width: 10px !important;\n    height: 10px !important;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon svg {\n    width: 10px;\n    height: 10px;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-header .react-flow__node-label {\n    color: #646970;\n    margin-left: 0;\n    margin-right: 0;\n}\n\n.react-flow__node-triggerPlaceholderNode:hover {\n    border: 1px dashed #50575e;\n}\n\n.react-flow__node-triggerPlaceholderNode:hover .react-flow__node-header .icon {\n    background-color: #50575e;\n}\n\n.react-flow__node-triggerPlaceholderNode:hover .react-flow__node-header .react-flow__node-label {\n    color: #3c434a;\n}\n\n.react-flow__node-triggerPlaceholderNode .react-flow__node-inner-body {\n    border-bottom: none;\n}\n\n/* SELECTED NODES */\n.react-flow__node.selected {\n    background-color: transparent;\n}\n\n.react-flow__node.selected .react-flow__node-body {\n    border: 1px dashed #555;\n}\n\n.react-flow__node-genericNode .react-flow__node-slug {\n    color: #b2b2c9;\n}\n\n/* HANDLE AREA */\n\n.react-flow__node-handle-area {\n    font-size: 6px;\n    background-color: #fff;\n    border-bottom-left-radius: 8px;\n    border-bottom-right-radius: 8px;\n    display: flex;\n    flex-direction: row;\n}\n\n.react-flow__node-handle-name {\n    padding: 4px 2px 6px 2px;\n    text-align: center;\n    line-height: 100%;\n    flex: 1;\n    border-left: 1px solid silver;\n    min-width: 36px;\n}\n\n.react-flow__node-handle-name:first-child {\n    border-left: 0;\n}\n\n/* Node Content */\n.react-flow__node-content {\n    font-size: 6px;\n    margin-top: 6px;\n}\n\n.react-flow__node-content table {\n    border-spacing: 0;\n    width: 100%;\n}\n\n.react-flow__node-content table th {\n    text-align: left;\n}\n\n.react-flow__node-content table th,\n.react-flow__node-content table td {\n    padding: 0 6px;\n    font-size: 6px;\n    border: 1px solid rgba(0, 0, 0, 0.1);\n}\n\n/* Node Markers */\n.react-flow__node-marker-wrapper {\n    position: absolute;\n    top: -17px;\n    right: 0;\n    display: flex;\n    flex-direction: row;\n    gap: 2px;\n    justify-content: right;\n}\n\n.react-flow__node-error,\n.react-flow__node-pro-badge {\n    display: flex;\n    border-radius: 100%;\n    width: 14px;\n    height: 14px;\n    box-sizing: border-box;\n    justify-content: center;\n    vertical-align: middle;\n}\n\n.react-flow__node-pro-badge {\n    background-color: #ffb200;\n    color: #000;\n}\n\n.react-flow__node-pro-badge .node-icon {\n    margin-top: -2px;\n}\n\n.react-flow__node-error {\n    background-color: #d90f0f;\n    color: #fff;\n    font-size: 10px;\n    text-align: center;\n    line-height: 12px;\n    font-family: monospace;\n    font-weight: 900;\n    padding-left: 0px;\n}\n\n.react-flow__node-error .node-icon {\n    margin-top: 2px;\n}\n\nbody.workflow-editor.is-free .react-flow__node-handle-name {\n    color: #646970;\n}\n\nbody.workflow-editor.is-free .react-flow__node-handle-name.handle-area-source-output,\nbody.workflow-editor.is-free .react-flow__node-handle-name.handle-area-source-true {\n    color: #000;\n}\n\n.react-flow__node-top .node-slug {\n    color: rgba(0, 0, 0, 0.85);\n}\n\n/* EDGES: non-text contrast (WCAG 1.4.11) */\n.react-flow__edge:not(.selected) .react-flow__edge-path {\n    stroke: #8c8f94;\n}\n\n.react-flow__arrowhead polyline {\n    stroke: #8c8f94 !important;\n    fill: #8c8f94 !important;\n}\n\n/* KEYBOARD FOCUS FOR CUSTOM NODE TYPES */\n.react-flow__node-generic:focus,\n.react-flow__node-trigger:focus,\n.react-flow__node-triggerPlaceholder:focus,\n.react-flow__node-nodePlaceholder:focus {\n    outline: none;\n}\n\n.react-flow__node-generic:focus-visible,\n.react-flow__node-trigger:focus-visible,\n.react-flow__node-triggerPlaceholder:focus-visible,\n.react-flow__node-nodePlaceholder:focus-visible {\n    outline: none;\n    border-radius: 8px;\n    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wp-admin-theme-color, #2271b1);\n}\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -22232,58 +21834,6 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.columns-container {
 
 /***/ },
 
-/***/ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/data-fields/style.css"
-/*!*****************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/data-fields/style.css ***!
-  \*****************************************************************************************************************************************************/
-(module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/sourceMaps.js */ "./node_modules/css-loader/dist/runtime/sourceMaps.js");
-/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
-/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__);
-// Imports
-
-
-var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
-// Module
-___CSS_LOADER_EXPORT___.push([module.id, `.workflow-editor-duration {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 9.5rem;
-    column-gap: 8px;
-    align-items: end;
-    width: 100%;
-}
-
-.components-panel__row .workflow-editor-duration__amount.components-base-control,
-.workflow-editor-duration__amount > .components-base-control__field {
-    display: contents;
-}
-
-.workflow-editor-duration__amount .components-base-control__label {
-    grid-column: 1 / -1;
-}
-
-.components-panel__row .workflow-editor-duration__unit .components-base-control {
-    width: 100%;
-    margin-bottom: 0;
-}
-
-.workflow-editor-duration .components-text-control__input {
-    width: 100%;
-    min-width: 0;
-}
-`, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/components/data-fields/style.css"],"names":[],"mappings":"AAAA;IACI,aAAa;IACb,4CAA4C;IAC5C,eAAe;IACf,gBAAgB;IAChB,WAAW;AACf;;AAEA;;IAEI,iBAAiB;AACrB;;AAEA;IACI,mBAAmB;AACvB;;AAEA;IACI,WAAW;IACX,gBAAgB;AACpB;;AAEA;IACI,WAAW;IACX,YAAY;AAChB","sourcesContent":[".workflow-editor-duration {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) 9.5rem;\n    column-gap: 8px;\n    align-items: end;\n    width: 100%;\n}\n\n.components-panel__row .workflow-editor-duration__amount.components-base-control,\n.workflow-editor-duration__amount > .components-base-control__field {\n    display: contents;\n}\n\n.workflow-editor-duration__amount .components-base-control__label {\n    grid-column: 1 / -1;\n}\n\n.components-panel__row .workflow-editor-duration__unit .components-base-control {\n    width: 100%;\n    margin-bottom: 0;\n}\n\n.workflow-editor-duration .components-text-control__input {\n    width: 100%;\n    min-width: 0;\n}\n"],"sourceRoot":""}]);
-// Exports
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
-
-
-/***/ },
-
 /***/ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/node-validation-panel/style.css"
 /*!***************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/workflow-editor/components/node-validation-panel/style.css ***!
@@ -22396,14 +21946,10 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.reactflow-wrapper {
     padding: 0 12px;
 }
 
-.workflow-editor-public-link-notice.components-notice {
-    margin: 12px 16px;
-}
-
 .components-notice-list .components-notice__dismiss {
     margin-top: 12px;
 }
-`, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/css/index.css"],"names":[],"mappings":"AAYA;IACI,YAAY;AAChB;;AAEA;IACI,eAAe;AACnB;;AAEA;IACI,iBAAiB;AACrB;;AAEA;IACI,gBAAgB;AACpB","sourcesContent":["@import url('custom.css');\n@import url('block-types-list.css');\n@import url('inserter.css');\n@import url('inspector.css');\n@import url('node-types.css');\n@import url('dev.css');\n@import url('guide.css');\n@import url('toolbar.css');\n@import url('notices.css');\n@import url('pro-features.css');\n@import url('conditionals.css');\n\n.reactflow-wrapper {\n    height: 100%;\n}\n\n.components-notice {\n    padding: 0 12px;\n}\n\n.workflow-editor-public-link-notice.components-notice {\n    margin: 12px 16px;\n}\n\n.components-notice-list .components-notice__dismiss {\n    margin-top: 12px;\n}\n"],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./assets/jsx/workflow-editor/css/index.css"],"names":[],"mappings":"AAYA;IACI,YAAY;AAChB;;AAEA;IACI,eAAe;AACnB;;AAEA;IACI,gBAAgB;AACpB","sourcesContent":["@import url('custom.css');\n@import url('block-types-list.css');\n@import url('inserter.css');\n@import url('inspector.css');\n@import url('node-types.css');\n@import url('dev.css');\n@import url('guide.css');\n@import url('toolbar.css');\n@import url('notices.css');\n@import url('pro-features.css');\n@import url('conditionals.css');\n\n.reactflow-wrapper {\n    height: 100%;\n}\n\n.components-notice {\n    padding: 0 12px;\n}\n\n.components-notice-list .components-notice__dismiss {\n    margin-top: 12px;\n}\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
