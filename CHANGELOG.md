@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
 - Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
-- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory.
+- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory (Issue #1831).
 - Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).
 - Fixed: The description under a toggle field no longer covers the switch.
 - Fixed: Opening the Future Actions panel in the block editor no longer marks an existing post unsaved or schedules an action when auto-create is enabled and the post has no action (Issue #1815).
