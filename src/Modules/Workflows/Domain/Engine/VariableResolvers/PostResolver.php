@@ -31,7 +31,7 @@ class PostResolver implements VariableResolverInterface
     private $cachedTerms;
 
     /**
-     * @var \Closure
+     * @var \Closure|null
      */
     private $expirablePostModelFactory;
 
@@ -39,7 +39,7 @@ class PostResolver implements VariableResolverInterface
         object $post,
         HookableInterface $hooks,
         string $cachedPermalink = '',
-        \Closure $expirablePostModelFactory = null,
+        ?\Closure $expirablePostModelFactory = null,
         $cachedTerms = []
     ) {
         $this->post = $post;
