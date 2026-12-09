@@ -246,6 +246,10 @@ class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
             return;
         }
 
+        if (! $this->passesCartEventDateRangeFilter($this->resolveCartTriggerEventTimestampFromPost($post), $postId)) {
+            return;
+        }
+
         if (! $this->passesPostQueryFilter($post)) {
             return;
         }

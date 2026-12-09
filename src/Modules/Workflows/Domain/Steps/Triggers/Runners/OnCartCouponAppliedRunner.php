@@ -199,6 +199,15 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
             return;
         }
 
+        if (
+            ! $this->passesCartEventDateRangeFilter(
+                $this->resolveCartCouponTriggerEventTimestamp($orderId, $orderPost),
+                $orderId > 0 ? $orderId : $productId
+            )
+        ) {
+            return;
+        }
+
         if ($orderId <= 0 && $this->isCartRestrictToOrderEnabled()) {
             $this->logger->debugWithArgs(
                 'Trigger skipped: Coupon %s is not on an order and step %s only runs for orders.',

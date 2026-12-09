@@ -8,6 +8,7 @@ use WP_Error;
 use WP_REST_Server;
 use PublishPress\Future\Modules\Workflows\Interfaces\RestApiManagerInterface;
 use PublishPress\Future\Modules\Workflows\Models\PostAuthorsModel;
+use PublishPress\Future\Modules\Workflows\Models\CartProductsModel;
 use PublishPress\Future\Modules\Workflows\Models\PostModel;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowModel;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowsModel;
@@ -219,6 +220,59 @@ class RestApiV1 implements RestApiManagerInterface
                     return $this->hasValidNonce($request)
                         && current_user_can(self::PERMISSION_READ);
                 },
+                'show_in_index' => false,
+                'show_in_rest' => true,
+            ]
+        );
+
+        register_rest_route(
+            self::BASE_PATH,
+            '/cart-products/search',
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'searchCartProducts'],
+                'permission_callback' => function ($request) {
+                    return $this->hasValidNonce($request)
+                        && current_user_can(self::PERMISSION_READ);
+                },
+                'args' => [
+                    'search' => [
+                        'description' => __('Search term for Cart products', 'post-expirator'),
+                        'type' => 'string',
+                        'required' => false,
+                        'default' => '',
+                    ],
+                    'limit' => [
+                        'description' => __('Maximum number of products to return', 'post-expirator'),
+                        'type' => 'integer',
+                        'required' => false,
+                        'default' => 20,
+                        'minimum' => 1,
+                        'maximum' => 100,
+                    ],
+                ],
+                'show_in_index' => false,
+                'show_in_rest' => true,
+            ]
+        );
+
+        register_rest_route(
+            self::BASE_PATH,
+            '/cart-products',
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'getCartProductsByIds'],
+                'permission_callback' => function ($request) {
+                    return $this->hasValidNonce($request)
+                        && current_user_can(self::PERMISSION_READ);
+                },
+                'args' => [
+                    'ids' => [
+                        'description' => __('Comma-separated Cart product post IDs', 'post-expirator'),
+                        'type' => 'string',
+                        'required' => true,
+                    ],
+                ],
                 'show_in_index' => false,
                 'show_in_rest' => true,
             ]
@@ -504,6 +558,26 @@ class RestApiV1 implements RestApiManagerInterface
         }, $authors);
 
         return rest_ensure_response($authors);
+    }
+
+    public function searchCartProducts($request)
+    {
+        $search = sanitize_text_field((string) ($request['search'] ?? ''));
+        $limit = (int) ($request['limit'] ?? 20);
+
+        $model = new CartProductsModel();
+
+        return rest_ensure_response($model->search($search, $limit));
+    }
+
+    public function getCartProductsByIds($request)
+    {
+        $idsParam = sanitize_text_field((string) ($request['ids'] ?? ''));
+        $ids = array_filter(array_map('intval', explode(',', $idsParam)));
+
+        $model = new CartProductsModel();
+
+        return rest_ensure_response($model->getByIds($ids));
     }
 
     private function validateWorkflowData($flowData)

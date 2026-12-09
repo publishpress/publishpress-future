@@ -155,6 +155,10 @@ class OnCartCheckoutCompleteRunner implements TriggerRunnerInterface
             return;
         }
 
+        if (! $this->passesCartEventDateRangeFilter($this->resolveCartTriggerEventTimestampFromPost($post), $orderId)) {
+            return;
+        }
+
         if (! $this->passesPostQueryFilter($post)) {
             return;
         }

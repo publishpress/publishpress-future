@@ -107,13 +107,20 @@ abstract class CartTriggerRunnerTestCase extends WPTestCase
     /**
      * @param int[] $productIds
      */
-    protected function haveCartOrder(array $productIds = [], string $status = 'publish'): int
+    protected function haveCartOrder(array $productIds = [], string $status = 'publish', string $postDate = ''): int
     {
-        $orderId = wp_insert_post([
+        $orderArgs = [
             'post_type' => 'ppcart_order',
             'post_title' => 'Cart order',
             'post_status' => $status,
-        ]);
+        ];
+
+        if ($postDate !== '') {
+            $orderArgs['post_date'] = $postDate;
+            $orderArgs['post_date_gmt'] = get_gmt_from_date($postDate);
+        }
+
+        $orderId = wp_insert_post($orderArgs);
 
         $GLOBALS['ppfuture_test_cart_order_items'][$orderId] = array_map(
             static function (int $productId): array {
@@ -130,13 +137,20 @@ abstract class CartTriggerRunnerTestCase extends WPTestCase
         return $orderId;
     }
 
-    protected function haveCartSubscription(string $status): int
+    protected function haveCartSubscription(string $status, string $postDate = ''): int
     {
-        return wp_insert_post([
+        $subscriptionArgs = [
             'post_type' => 'ppcart_subscription',
             'post_title' => 'Cart subscription',
             'post_status' => $status,
-        ]);
+        ];
+
+        if ($postDate !== '') {
+            $subscriptionArgs['post_date'] = $postDate;
+            $subscriptionArgs['post_date_gmt'] = get_gmt_from_date($postDate);
+        }
+
+        return wp_insert_post($subscriptionArgs);
     }
 
     protected function assertTriggerFired(int $workflowId): void

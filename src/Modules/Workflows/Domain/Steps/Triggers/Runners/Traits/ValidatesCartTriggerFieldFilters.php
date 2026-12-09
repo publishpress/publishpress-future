@@ -190,4 +190,117 @@ trait ValidatesCartTriggerFieldFilters
     {
         return (bool) $this->getCartTriggerFilterSetting('restrictToOrder');
     }
+
+    private function resolveCartTriggerEventTimestampFromPost(\WP_Post $post): int
+    {
+        $timestamp = get_post_time('U', false, $post, false);
+
+        return is_numeric($timestamp) ? (int) $timestamp : 0;
+    }
+
+    private function resolveCartCouponTriggerEventTimestamp(int $orderId, ?\WP_Post $orderPost): int
+    {
+        if ($orderId > 0 && $orderPost instanceof \WP_Post) {
+            return $this->resolveCartTriggerEventTimestampFromPost($orderPost);
+        }
+
+        $timestamp = mysql2date('U', current_time('mysql'), false);
+
+        return is_numeric($timestamp) ? (int) $timestamp : 0;
+    }
+
+    /**
+     * @return int|null Unix timestamp, or null when the value is missing or invalid.
+     */
+    private function parseCartTriggerIsoDateBound(string $isoDate): ?int
+    {
+        $isoDate = trim($isoDate);
+        if ($isoDate === '') {
+            return null;
+        }
+
+        $timestamp = strtotime($isoDate);
+
+        return $timestamp === false ? null : (int) $timestamp;
+    }
+
+    private function isCartEventDateRangeFilterActive(): bool
+    {
+        $range = $this->getCartTriggerFilterSetting('eventDateRange');
+        if (! is_array($range)) {
+            return false;
+        }
+
+        $start = isset($range['start']) ? trim((string) $range['start']) : '';
+        $end = isset($range['end']) ? trim((string) $range['end']) : '';
+
+        return $start !== '' || $end !== '';
+    }
+
+    private function passesCartEventDateRangeFilter(int $eventTimestamp, int $entityId): bool
+    {
+        if (! $this->isCartEventDateRangeFilterActive()) {
+            return true;
+        }
+
+        $range = $this->getCartTriggerFilterSetting('eventDateRange');
+        if (! is_array($range)) {
+            return true;
+        }
+
+        $startRaw = isset($range['start']) ? trim((string) $range['start']) : '';
+        $endRaw = isset($range['end']) ? trim((string) $range['end']) : '';
+
+        if ($startRaw === '' && $endRaw === '') {
+            return true;
+        }
+
+        if ($startRaw !== '') {
+            $startTimestamp = $this->parseCartTriggerIsoDateBound($startRaw);
+            if ($startTimestamp === null) {
+                $this->logger->debugWithArgs(
+                    'Trigger skipped: Event date range start is invalid for step %s and #%d.',
+                    $this->stepSlug,
+                    $entityId
+                );
+
+                return false;
+            }
+
+            if ($eventTimestamp < $startTimestamp) {
+                $this->logger->debugWithArgs(
+                    'Trigger skipped: Event date is before the start of the event date range for step %s and #%d.',
+                    $this->stepSlug,
+                    $entityId
+                );
+
+                return false;
+            }
+        }
+
+        if ($endRaw !== '') {
+            $endTimestamp = $this->parseCartTriggerIsoDateBound($endRaw);
+            if ($endTimestamp === null) {
+                $this->logger->debugWithArgs(
+                    'Trigger skipped: Event date range end is invalid for step %s and #%d.',
+                    $this->stepSlug,
+                    $entityId
+                );
+
+                return false;
+            }
+
+            if ($eventTimestamp > $endTimestamp) {
+                $this->logger->debugWithArgs(
+                    'Trigger skipped: Event date is after the end of the event date range for step %s and #%d.',
+                    $this->stepSlug,
+                    $entityId
+                );
+
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

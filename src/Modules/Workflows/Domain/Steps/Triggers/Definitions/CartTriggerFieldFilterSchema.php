@@ -50,14 +50,14 @@ class CartTriggerFieldFilterSchema
     {
         if ($description === '') {
             $description = __(
-                'Run only when the order has one of these Cart product IDs. Type an ID and press Enter.',
+                'Search and select Cart products. When you choose more than one, the trigger runs if any of them match.',
                 'post-expirator'
             );
         }
 
         return [
             'name' => 'productIds',
-            'type' => 'integerList',
+            'type' => 'cartProductPicker',
             'label' => __('Products', 'post-expirator'),
             'description' => $description,
             'default' => [],
@@ -110,6 +110,40 @@ class CartTriggerFieldFilterSchema
      *
      * @since 4.13.0
      */
+    public static function eventDateRangeField(): array
+    {
+        return [
+            'name' => 'eventDateRange',
+            'type' => 'dateRange',
+            'label' => __('Event date range', 'post-expirator'),
+            'description' => __(
+                'Run only when the event date and time fall within this range. Leave either bound empty for no limit.',
+                'post-expirator'
+            ),
+            'default' => [
+                'start' => '',
+                'end' => '',
+            ],
+        ];
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $fields
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function withEventDateRange(array $fields): array
+    {
+        $fields[] = self::eventDateRangeField();
+
+        return $fields;
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @since 4.13.0
+     */
     public static function subscriptionStatusField(string $name, string $label, string $description): array
     {
         return [
@@ -132,7 +166,7 @@ class CartTriggerFieldFilterSchema
      */
     public static function orderProductSettingsSchema(): array
     {
-        return self::section([self::productIdsField()]);
+        return self::section(self::withEventDateRange([self::productIdsField()]));
     }
 
     /**
@@ -142,16 +176,16 @@ class CartTriggerFieldFilterSchema
      */
     public static function couponSettingsSchema(): array
     {
-        return self::section([
+        return self::section(self::withEventDateRange([
             self::couponCodesField(),
             self::productIdsField(
                 __(
-                    'Run only when the order product is one of these Cart product IDs. Type an ID and press Enter.',
+                    'Search and select Cart products on the order. When you choose more than one, the trigger runs if any of them match.',
                     'post-expirator'
                 )
             ),
             self::restrictToOrderField(),
-        ]);
+        ]));
     }
 
     /**
@@ -161,14 +195,14 @@ class CartTriggerFieldFilterSchema
      */
     public static function subscriptionCreatedSettingsSchema(): array
     {
-        return self::section([
+        return self::section(self::withEventDateRange([
             self::subscriptionStatusField(
                 'subscriptionStatuses',
                 __('Subscription status', 'post-expirator'),
                 __('Run only when the new subscription has one of these statuses.', 'post-expirator')
             ),
             self::subscriptionProductIdsField(),
-        ]);
+        ]));
     }
 
     /**
@@ -178,7 +212,7 @@ class CartTriggerFieldFilterSchema
      */
     public static function subscriptionStatusChangedSettingsSchema(): array
     {
-        return self::section([
+        return self::section(self::withEventDateRange([
             self::subscriptionStatusField(
                 'newStatuses',
                 __('New status', 'post-expirator'),
@@ -194,7 +228,7 @@ class CartTriggerFieldFilterSchema
                 )
             ),
             self::subscriptionProductIdsField(),
-        ]);
+        ]));
     }
 
     /**
@@ -204,8 +238,8 @@ class CartTriggerFieldFilterSchema
     {
         return self::productIdsField(
             __(
-                'Run only when the subscription is for one of these Cart product IDs. '
-                . 'Products come from the first order, so any product on that order matches.',
+                'Search and select Cart products for the subscription. Products come from the first order. '
+                . 'When you choose more than one, the trigger runs if any of them match.',
                 'post-expirator'
             )
         );

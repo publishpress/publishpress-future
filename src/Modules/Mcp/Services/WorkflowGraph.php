@@ -218,7 +218,7 @@ class WorkflowGraph
             }
             return ['type' => 'array', 'maxItems' => 100, 'items' => $items];
         }
-        if ($type === 'integerList') {
+        if ($type === 'integerList' || $type === 'cartProductPicker') {
             return ['type' => 'array', 'maxItems' => 500, 'items' => ['type' => 'integer', 'minimum' => 1]];
         }
         if (in_array($type, ['text', 'textarea', 'select', 'debugLevels', 'rayColor'], true)) {
@@ -239,6 +239,12 @@ class WorkflowGraph
         }
         if ($type === 'integer') {
             return ['type' => 'integer', 'minimum' => -1000000, 'maximum' => 1000000];
+        }
+        if ($type === 'dateRange') {
+            return Registry::object([
+                'start' => ['type' => 'string', 'maxLength' => 100],
+                'end' => ['type' => 'string', 'maxLength' => 100],
+            ]);
         }
         if ($type === 'postStatus') {
             return Registry::object(['status' => ['type' => 'string', 'enum' => array_keys($this->wordpress->statuses())],

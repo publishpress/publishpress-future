@@ -2,39 +2,76 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./assets/jsx/workflow-editor/constants.jsx"
-/*!**************************************************!*\
-  !*** ./assets/jsx/workflow-editor/constants.jsx ***!
-  \**************************************************/
+/***/ 1386
+(module) {
+
+module.exports = wp.element;
+
+/***/ },
+
+/***/ 1594
+(module) {
+
+module.exports = React;
+
+/***/ },
+
+/***/ 2214
+(module) {
+
+module.exports = wp.components;
+
+/***/ },
+
+/***/ 2470
+(module) {
+
+module.exports = wp.i18n;
+
+/***/ },
+
+/***/ 4011
+(module) {
+
+module.exports = wp.url;
+
+/***/ },
+
+/***/ 5206
+(module) {
+
+module.exports = ReactDOM;
+
+/***/ },
+
+/***/ 7199
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
-__webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   CUSTOM_EVENT_HANDLES_COUNT_CHANGED: () => (/* binding */ CUSTOM_EVENT_HANDLES_COUNT_CHANGED),
-/* harmony export */   EVENT_DROP_NODE: () => (/* binding */ EVENT_DROP_NODE),
-/* harmony export */   FEATURE_ADVANCED_SETTINGS: () => (/* binding */ FEATURE_ADVANCED_SETTINGS),
-/* harmony export */   FEATURE_CONTROLS: () => (/* binding */ FEATURE_CONTROLS),
-/* harmony export */   FEATURE_DEVELOPER_MODE: () => (/* binding */ FEATURE_DEVELOPER_MODE),
-/* harmony export */   FEATURE_FULLSCREEN_MODE: () => (/* binding */ FEATURE_FULLSCREEN_MODE),
-/* harmony export */   FEATURE_INSERTER: () => (/* binding */ FEATURE_INSERTER),
-/* harmony export */   FEATURE_MINI_MAP: () => (/* binding */ FEATURE_MINI_MAP),
-/* harmony export */   FEATURE_MOST_USED_NODES: () => (/* binding */ FEATURE_MOST_USED_NODES),
-/* harmony export */   FEATURE_REDUCED_UI: () => (/* binding */ FEATURE_REDUCED_UI),
-/* harmony export */   FEATURE_SHOW_ICON_LABELS: () => (/* binding */ FEATURE_SHOW_ICON_LABELS),
-/* harmony export */   FEATURE_WELCOME_GUIDE: () => (/* binding */ FEATURE_WELCOME_GUIDE),
-/* harmony export */   HANDLE_TYPE_SOURCE: () => (/* binding */ HANDLE_TYPE_SOURCE),
-/* harmony export */   HANDLE_TYPE_TARGET: () => (/* binding */ HANDLE_TYPE_TARGET),
-/* harmony export */   HTML_ELEMENT_ID: () => (/* binding */ HTML_ELEMENT_ID),
-/* harmony export */   INSERTER_TAB_ACTIONS: () => (/* binding */ INSERTER_TAB_ACTIONS),
-/* harmony export */   INSERTER_TAB_ADVANCED: () => (/* binding */ INSERTER_TAB_ADVANCED),
-/* harmony export */   INSERTER_TAB_TRIGGERS: () => (/* binding */ INSERTER_TAB_TRIGGERS),
-/* harmony export */   NODE_TYPE_ACTION: () => (/* binding */ NODE_TYPE_ACTION),
-/* harmony export */   NODE_TYPE_ADVANCED: () => (/* binding */ NODE_TYPE_ADVANCED),
-/* harmony export */   NODE_TYPE_PLACEHOLDER: () => (/* binding */ NODE_TYPE_PLACEHOLDER),
-/* harmony export */   NODE_TYPE_TRIGGER: () => (/* binding */ NODE_TYPE_TRIGGER),
-/* harmony export */   POST_TYPE: () => (/* binding */ POST_TYPE),
-/* harmony export */   SLOT_SCOPE_WORKFLOW_EDITOR: () => (/* binding */ SLOT_SCOPE_WORKFLOW_EDITOR)
+/* harmony export */   DM: () => (/* binding */ INSERTER_TAB_ACTIONS),
+/* harmony export */   Dh: () => (/* binding */ INSERTER_TAB_TRIGGERS),
+/* harmony export */   Fc: () => (/* binding */ NODE_TYPE_ACTION),
+/* harmony export */   M$: () => (/* binding */ POST_TYPE),
+/* harmony export */   Pb: () => (/* binding */ NODE_TYPE_ADVANCED),
+/* harmony export */   Pf: () => (/* binding */ FEATURE_SHOW_ICON_LABELS),
+/* harmony export */   Qc: () => (/* binding */ EVENT_DROP_NODE),
+/* harmony export */   _o: () => (/* binding */ NODE_TYPE_PLACEHOLDER),
+/* harmony export */   b1: () => (/* binding */ NODE_TYPE_TRIGGER),
+/* harmony export */   d6: () => (/* binding */ FEATURE_WELCOME_GUIDE),
+/* harmony export */   dw: () => (/* binding */ FEATURE_MOST_USED_NODES),
+/* harmony export */   eJ: () => (/* binding */ SLOT_SCOPE_WORKFLOW_EDITOR),
+/* harmony export */   hN: () => (/* binding */ FEATURE_REDUCED_UI),
+/* harmony export */   is: () => (/* binding */ FEATURE_INSERTER),
+/* harmony export */   kD: () => (/* binding */ FEATURE_CONTROLS),
+/* harmony export */   m$: () => (/* binding */ FEATURE_DEVELOPER_MODE),
+/* harmony export */   mG: () => (/* binding */ HANDLE_TYPE_SOURCE),
+/* harmony export */   rb: () => (/* binding */ HTML_ELEMENT_ID),
+/* harmony export */   s$: () => (/* binding */ FEATURE_MINI_MAP),
+/* harmony export */   so: () => (/* binding */ CUSTOM_EVENT_HANDLES_COUNT_CHANGED),
+/* harmony export */   t7: () => (/* binding */ FEATURE_FULLSCREEN_MODE),
+/* harmony export */   yY: () => (/* binding */ FEATURE_ADVANCED_SETTINGS)
 /* harmony export */ });
+/* unused harmony exports INSERTER_TAB_ADVANCED, HANDLE_TYPE_TARGET */
 var POST_TYPE = 'ppfuture_workflow';
 var HTML_ELEMENT_ID = 'future-workflow-editor';
 var FEATURE_FULLSCREEN_MODE = 'fullscreenMode';
@@ -62,93 +99,24 @@ var CUSTOM_EVENT_HANDLES_COUNT_CHANGED = 'publishpress_future_workflow_editor_ha
 
 /***/ },
 
-/***/ "@wordpress/components"
-/*!********************************!*\
-  !*** external "wp.components" ***!
-  \********************************/
-(module) {
-
-module.exports = wp.components;
-
-/***/ },
-
-/***/ "@wordpress/data"
-/*!**************************!*\
-  !*** external "wp.data" ***!
-  \**************************/
+/***/ 7562
 (module) {
 
 module.exports = wp.data;
 
 /***/ },
 
-/***/ "@wordpress/element"
-/*!*****************************!*\
-  !*** external "wp.element" ***!
-  \*****************************/
-(module) {
-
-module.exports = wp.element;
-
-/***/ },
-
-/***/ "@wordpress/hooks"
-/*!***************************!*\
-  !*** external "wp.hooks" ***!
-  \***************************/
+/***/ 8566
 (module) {
 
 module.exports = wp.hooks;
 
 /***/ },
 
-/***/ "@wordpress/i18n"
-/*!**************************!*\
-  !*** external "wp.i18n" ***!
-  \**************************/
-(module) {
-
-module.exports = wp.i18n;
-
-/***/ },
-
-/***/ "@wordpress/plugins"
-/*!*****************************!*\
-  !*** external "wp.plugins" ***!
-  \*****************************/
+/***/ 9986
 (module) {
 
 module.exports = wp.plugins;
-
-/***/ },
-
-/***/ "@wordpress/url"
-/*!*************************!*\
-  !*** external "wp.url" ***!
-  \*************************/
-(module) {
-
-module.exports = wp.url;
-
-/***/ },
-
-/***/ "react"
-/*!************************!*\
-  !*** external "React" ***!
-  \************************/
-(module) {
-
-module.exports = React;
-
-/***/ },
-
-/***/ "react-dom"
-/*!***************************!*\
-  !*** external "ReactDOM" ***!
-  \***************************/
-(module) {
-
-module.exports = ReactDOM;
 
 /***/ }
 
@@ -163,12 +131,6 @@ module.exports = ReactDOM;
 /******/ 		var cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
-/******/ 		}
-/******/ 		// Check if module exists (development only)
-/******/ 		if (__webpack_modules__[moduleId] === undefined) {
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
-/******/ 			e.code = 'MODULE_NOT_FOUND';
-/******/ 			throw e;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
 /******/ 		var module = __webpack_module_cache__[moduleId] = {
@@ -387,7 +349,7 @@ module.exports = ReactDOM;
 /******/ 		// undefined = chunk not loaded, null = chunk preloaded/prefetched
 /******/ 		// [resolve, reject, Promise] = chunk loading, 0 = chunk loaded
 /******/ 		var installedChunks = {
-/******/ 			"workflowEditor": 0
+/******/ 			155: 0
 /******/ 		};
 /******/ 		
 /******/ 		__webpack_require__.f.j = (chunkId, promises) => {
@@ -476,23 +438,17 @@ module.exports = ReactDOM;
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
-// This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
-(() => {
-/*!**********************************************!*\
-  !*** ./assets/jsx/workflow-editor/index.jsx ***!
-  \**********************************************/
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./constants */ "./assets/jsx/workflow-editor/constants.jsx");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7199);
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(1386);
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(1594);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_2__);
 
 
 
-var container = document.getElementById(_constants__WEBPACK_IMPORTED_MODULE_0__.HTML_ELEMENT_ID);
+var container = document.getElementById(_constants__WEBPACK_IMPORTED_MODULE_0__/* .HTML_ELEMENT_ID */ .rb);
 var WorkflowEditorApp = /*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_2__.lazy)(function () {
-  return Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_wordpress_a11y_build-module_index_js-node_modules_wordpress_compose_buil-697c0a"), __webpack_require__.e("assets_jsx_workflow-editor_components_app_jsx")]).then(__webpack_require__.bind(__webpack_require__, /*! ./components/app */ "./assets/jsx/workflow-editor/components/app.jsx"));
+  return Promise.all(/* import() */[__webpack_require__.e(844), __webpack_require__.e(182)]).then(__webpack_require__.bind(__webpack_require__, 6182));
 });
 if (container) {
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createRoot)(container).render(/*#__PURE__*/React.createElement(react__WEBPACK_IMPORTED_MODULE_2__.Suspense, {
@@ -501,8 +457,6 @@ if (container) {
     }, "Loading...")
   }, /*#__PURE__*/React.createElement(WorkflowEditorApp, null)));
 }
-})();
-
 /******/ })()
 ;
 //# sourceMappingURL=workflowEditor.js.map

@@ -2,1451 +2,15 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./assets/jsx/backup-panel/components/backup-panel.jsx"
-/*!*************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/backup-panel.jsx ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _tabs_content_import__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./tabs-content/import */ "./assets/jsx/backup-panel/components/tabs-content/import.jsx");
-/* harmony import */ var _tabs_content_export__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./tabs-content/export */ "./assets/jsx/backup-panel/components/tabs-content/export.jsx");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @wordpress/data */ "@wordpress/data");
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_wordpress_data__WEBPACK_IMPORTED_MODULE_5__);
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-
-var tabs = [{
-  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Export', 'post-expirator'),
-  value: 'export'
-}, {
-  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Import', 'post-expirator'),
-  value: 'import'
-}];
-
-/**
- * Renders the export/import notices from the core/notices store. Snackbar
- * announces each notice through wp.a11y when it appears.
- */
-var BackupNotices = function BackupNotices() {
-  var notices = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_5__.useSelect)(function (select) {
-    return select('core/notices').getNotices();
-  }, []);
-  var _useDispatch = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_5__.useDispatch)('core/notices'),
-    removeNotice = _useDispatch.removeNotice;
-  var snackbarNotices = (notices || []).filter(function (notice) {
-    return notice.type === 'snackbar';
-  });
-  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_4__.SnackbarList, {
-    notices: snackbarNotices,
-    className: "pe-settings-tab__snackbar-list",
-    onRemove: function onRemove(noticeId) {
-      return removeNotice(noticeId);
-    }
-  });
-};
-var BackupPanel = function BackupPanel() {
-  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(),
-    _useState2 = _slicedToArray(_useState, 2),
-    activeTab = _useState2[0],
-    setActiveTab = _useState2[1];
-  var getTabFromUrl = function getTabFromUrl() {
-    var url = new URL(window.location.href);
-    var tab = url.searchParams.get('tab');
-    if (tab && tabs.some(function (t) {
-      return t.value === tab;
-    })) {
-      return tab;
-    }
-    return tabs[0].value;
-  };
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(function () {
-    var tab = getTabFromUrl();
-    setActiveTab(tab);
-  }, []);
-  if (!activeTab) {
-    return null;
-  }
-  var content = null;
-  if (activeTab === 'import') {
-    content = /*#__PURE__*/React.createElement(_tabs_content_import__WEBPACK_IMPORTED_MODULE_2__["default"], null);
-  }
-  if (activeTab === 'export') {
-    content = /*#__PURE__*/React.createElement(_tabs_content_export__WEBPACK_IMPORTED_MODULE_3__["default"], null);
-  }
-  return /*#__PURE__*/React.createElement(React.Fragment, null, content, /*#__PURE__*/React.createElement(BackupNotices, null));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BackupPanel);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/file-dropzone/index.jsx"
-/*!********************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/file-dropzone/index.jsx ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   FileDropzone: () => (/* binding */ FileDropzone)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
-
-
-var FileDropzone = function FileDropzone(_ref) {
-  var isDragging = _ref.isDragging,
-    onDrop = _ref.onDrop,
-    onDragOver = _ref.onDragOver,
-    onDragEnter = _ref.onDragEnter,
-    onDragLeave = _ref.onDragLeave,
-    onFileSelect = _ref.onFileSelect,
-    file = _ref.file,
-    formatFileSize = _ref.formatFileSize,
-    describedBy = _ref.describedBy;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "pe-dropzone ".concat(isDragging ? 'pe-dropzone--active' : ''),
-    onDrop: onDrop,
-    onDragOver: onDragOver,
-    onDragEnter: onDragEnter,
-    onDragLeave: onDragLeave
-  }, /*#__PURE__*/React.createElement("p", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Drop a .json file here', 'post-expirator')), /*#__PURE__*/React.createElement("p", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('or', 'post-expirator')), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.FormFileUpload, {
-    accept: ".json,application/json,text/json,text/plain",
-    onChange: onFileSelect,
-    className: "is-primary",
-    "aria-describedby": describedBy
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Select a .json file', 'post-expirator')), file && /*#__PURE__*/React.createElement("div", {
-    className: "pe-settings-tab__import-file-upload-info"
-  }, /*#__PURE__*/React.createElement("p", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Selected file', 'post-expirator'), ": ", file.name), /*#__PURE__*/React.createElement("p", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('File size', 'post-expirator'), ": ", formatFileSize(file.size))));
-};
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/json-preview.jsx"
-/*!*************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/json-preview.jsx ***!
-  \*************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   JsonPreview: () => (/* binding */ JsonPreview)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
-function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-
-
-var ReactJson = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.lazy)(function () {
-  return __webpack_require__.e(/*! import() */ "vendors-node_modules_microlink_react-json-view_dist_main_js").then(__webpack_require__.t.bind(__webpack_require__, /*! @microlink/react-json-view */ "./node_modules/@microlink/react-json-view/dist/main.js", 23));
-});
-var JsonPreview = function JsonPreview(_ref) {
-  var content = _ref.content;
-  var reactJSONParams = {
-    collapsed: 1,
-    collapseStringsAfterLength: 50,
-    displayDataTypes: false,
-    displayObjectSize: false,
-    enableClipboard: false
-  };
-  var lazyLoadLoading = /*#__PURE__*/React.createElement("div", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Loading...', 'post-expirator'));
-  var formattedJson = '';
-  try {
-    formattedJson = JSON.stringify(content, null, 2);
-  } catch (error) {
-    formattedJson = String(content);
-  }
-
-  // The tree viewer's expand/collapse toggles can't be reached by keyboard,
-  // so the full formatted JSON is also available in a native <details>.
-  return /*#__PURE__*/React.createElement("div", {
-    className: "pe-settings-tab__import-file-upload-preview"
-  }, /*#__PURE__*/React.createElement(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.Suspense, {
-    fallback: lazyLoadLoading
-  }, /*#__PURE__*/React.createElement(ReactJson, _extends({
-    src: content
-  }, reactJSONParams))), /*#__PURE__*/React.createElement("details", {
-    className: "pe-settings-tab__import-file-upload-preview-text",
-    style: {
-      marginTop: '12px'
-    }
-  }, /*#__PURE__*/React.createElement("summary", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Show the full data as text', 'post-expirator')), /*#__PURE__*/React.createElement("pre", {
-    tabIndex: 0,
-    role: "region",
-    "aria-label": (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Full data as JSON', 'post-expirator'),
-    style: {
-      maxHeight: '400px',
-      overflow: 'auto',
-      whiteSpace: 'pre',
-      margin: '8px 0 0'
-    }
-  }, formattedJson)));
-};
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/selectable-list/index.jsx"
-/*!**********************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/selectable-list/index.jsx ***!
-  \**********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   SelectableList: () => (/* binding */ SelectableList),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
-
-
-var SelectableList = function SelectableList(_ref) {
-  var items = _ref.items,
-    selectedItems = _ref.selectedItems,
-    onSelect = _ref.onSelect;
-  var handleSelectAll = function handleSelectAll() {
-    onSelect(items.map(function (item) {
-      return item.id;
-    }));
-  };
-  var handleUnselectAll = function handleUnselectAll() {
-    onSelect([]);
-  };
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(function () {
-    handleSelectAll();
-  }, []);
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-    className: "pe-settings-tab__backup-actions"
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.Button, {
-    isLink: true,
-    onClick: handleSelectAll
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Select all', 'post-expirator')), " |", /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.Button, {
-    isLink: true,
-    onClick: handleUnselectAll
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Unselect all', 'post-expirator')))), /*#__PURE__*/React.createElement("ul", null, items.map(function (item) {
-    return /*#__PURE__*/React.createElement("li", {
-      key: item.id
-    }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.CheckboxControl, {
-      label: /*#__PURE__*/React.createElement(React.Fragment, null, item.title, item.status && /*#__PURE__*/React.createElement("span", {
-        className: "pe-settings-tab__backup-status"
-      }, "[", item.status, "]")),
-      checked: selectedItems.includes(item.id),
-      onChange: function onChange(value) {
-        if (value) {
-          onSelect([].concat(_toConsumableArray(selectedItems), [item.id]));
-        } else {
-          onSelect(selectedItems.filter(function (id) {
-            return id !== item.id;
-          }));
-        }
-      }
-    }));
-  })));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (SelectableList);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/settings-tab/index.jsx"
-/*!*******************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/settings-tab/index.jsx ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   SettingsTab: () => (/* binding */ SettingsTab),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-var SettingsTab = function SettingsTab(_ref) {
-  var title = _ref.title,
-    description = _ref.description,
-    children = _ref.children;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "pe-settings-tab"
-  }, /*#__PURE__*/React.createElement("h2", null, title), /*#__PURE__*/React.createElement("p", null, description), children);
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (SettingsTab);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/components/settings-list.jsx"
-/*!**************************************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/components/settings-list.jsx ***!
-  \**************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   SettingsList: () => (/* binding */ SettingsList),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _selectable_list__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../selectable-list */ "./assets/jsx/backup-panel/components/selectable-list/index.jsx");
-
-
-
-var SettingsList = function SettingsList(_ref) {
-  var items = _ref.items,
-    label = _ref.label,
-    isLoading = _ref.isLoading,
-    onCheckboxChange = _ref.onCheckboxChange,
-    checked = _ref.checked,
-    selectedItems = _ref.selectedItems,
-    onSelectItems = _ref.onSelectItems,
-    className = _ref.className;
-  return /*#__PURE__*/React.createElement("div", {
-    className: className
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.CheckboxControl, {
-    label: label,
-    checked: checked && items.length > 0,
-    onChange: onCheckboxChange,
-    disabled: items.length === 0
-  }), items.length === 0 && !isLoading && /*#__PURE__*/React.createElement("p", {
-    className: "pe-settings-tab__export-no-items"
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('No items found.', 'post-expirator')), isLoading && /*#__PURE__*/React.createElement("p", {
-    className: "pe-settings-tab__export-loading"
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.Spinner, null), (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Loading items, please wait...', 'post-expirator')), checked && items.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "pe-settings-tab__backup-container"
-  }, /*#__PURE__*/React.createElement(_selectable_list__WEBPACK_IMPORTED_MODULE_2__.SelectableList, {
-    items: items,
-    selectedItems: selectedItems,
-    onSelect: onSelectItems
-  })));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (SettingsList);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-import.jsx"
-/*!****************************************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-import.jsx ***!
-  \****************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   TabImport: () => (/* binding */ TabImport),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _settings_list__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../settings-list */ "./assets/jsx/backup-panel/components/tabs-content/components/settings-list.jsx");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_3__);
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-var TabImport = function TabImport(_ref) {
-  var isImporting = _ref.isImporting,
-    handleImport = _ref.handleImport,
-    onCancel = _ref.onCancel,
-    fileContent = _ref.fileContent,
-    onSelectWorkflows = _ref.onSelectWorkflows,
-    onSelectSettings = _ref.onSelectSettings,
-    settingsOptions = _ref.settingsOptions;
-  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)([]),
-    _useState2 = _slicedToArray(_useState, 2),
-    selectedWorkflows = _useState2[0],
-    setSelectedWorkflows = _useState2[1];
-  var _useState3 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)([]),
-    _useState4 = _slicedToArray(_useState3, 2),
-    selectedSettings = _useState4[0],
-    setSelectedSettings = _useState4[1];
-  var _useState5 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)([]),
-    _useState6 = _slicedToArray(_useState5, 2),
-    workflows = _useState6[0],
-    setWorkflows = _useState6[1];
-  var _useState7 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)([]),
-    _useState8 = _slicedToArray(_useState7, 2),
-    settings = _useState8[0],
-    setSettings = _useState8[1];
-  var _useState9 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)(true),
-    _useState0 = _slicedToArray(_useState9, 2),
-    importActionWorkflows = _useState0[0],
-    setImportActionWorkflows = _useState0[1];
-  var _useState1 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)(true),
-    _useState10 = _slicedToArray(_useState1, 2),
-    importActionSettings = _useState10[0],
-    setImportActionSettings = _useState10[1];
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useEffect)(function () {
-    if (!fileContent) {
-      return;
-    }
-    if (fileContent.workflows && fileContent.workflows.length > 0) {
-      setWorkflows(fileContent.workflows);
-    }
-    if (fileContent.settings && Object.keys(fileContent.settings).length > 0) {
-      var filteredSettings = [];
-      Object.keys(fileContent.settings).forEach(function (setting) {
-        var settingData = settingsOptions.find(function (option) {
-          return option.id === setting;
-        });
-        if (settingData) {
-          filteredSettings.push(settingData);
-        }
-      });
-      setSettings(filteredSettings);
-    }
-  }, [fileContent]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useEffect)(function () {
-    if (!importActionWorkflows) {
-      setSelectedWorkflows([]);
-    }
-    if (!importActionSettings) {
-      setSelectedSettings([]);
-    }
-  }, [importActionWorkflows, importActionSettings]);
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Select the content you want to import.', 'post-expirator')), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalVStack, {
-    className: "pe-settings-tab__export"
-  }, workflows.length > 0 && /*#__PURE__*/React.createElement(_settings_list__WEBPACK_IMPORTED_MODULE_2__.SettingsList, {
-    items: workflows,
-    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Action Workflows', 'post-expirator'),
-    checked: importActionWorkflows,
-    onCheckboxChange: function onCheckboxChange(value) {
-      return setImportActionWorkflows(value);
-    },
-    selectedItems: selectedWorkflows,
-    onSelectItems: function onSelectItems(items) {
-      setSelectedWorkflows(items);
-      onSelectWorkflows(items);
-    },
-    className: "pe-settings-tab__export-workflows"
-  }), settings.length > 0 && /*#__PURE__*/React.createElement(_settings_list__WEBPACK_IMPORTED_MODULE_2__.SettingsList, {
-    items: settings,
-    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Action Settings', 'post-expirator'),
-    checked: importActionSettings,
-    onCheckboxChange: function onCheckboxChange(value) {
-      return setImportActionSettings(value);
-    },
-    selectedItems: selectedSettings,
-    onSelectItems: function onSelectItems(items) {
-      setSelectedSettings(items);
-      onSelectSettings(items);
-    },
-    className: "pe-settings-tab__export-settings"
-  }), workflows.length === 0 && settings.length === 0 && /*#__PURE__*/React.createElement("p", null, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('No workflows or settings found in the file.', 'post-expirator'))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.__experimentalHStack, {
-    className: "pe-settings-tab__import-file-upload-actions"
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.Button, {
-    isPrimary: true,
-    isBusy: isImporting,
-    onClick: handleImport,
-    disabled: selectedWorkflows.length === 0 && selectedSettings.length === 0
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Import', 'post-expirator')), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_0__.Button, {
-    variant: "secondary",
-    onClick: onCancel
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Cancel and select a different file', 'post-expirator'))));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (TabImport);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-preview.jsx"
-/*!*****************************************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-preview.jsx ***!
-  \*****************************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   TabPreview: () => (/* binding */ TabPreview),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _json_preview__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../json-preview */ "./assets/jsx/backup-panel/components/json-preview.jsx");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__);
-
-
-
-var TabPreview = function TabPreview(_ref) {
-  var content = _ref.content,
-    onCancel = _ref.onCancel;
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(_json_preview__WEBPACK_IMPORTED_MODULE_0__.JsonPreview, {
-    content: content
-  }), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.__experimentalHStack, {
-    className: "pe-settings-tab__import-file-upload-actions"
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.Button, {
-    variant: "secondary",
-    onClick: onCancel
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)('Cancel and select a different file', 'post-expirator'))));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (TabPreview);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/export.jsx"
-/*!********************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/export.jsx ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_url__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/url */ "@wordpress/url");
-/* harmony import */ var _wordpress_url__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_url__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _settings_tab__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../settings-tab */ "./assets/jsx/backup-panel/components/settings-tab/index.jsx");
-/* harmony import */ var _components_settings_list__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/settings-list */ "./assets/jsx/backup-panel/components/tabs-content/components/settings-list.jsx");
-/* harmony import */ var _hooks_export__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./hooks/export */ "./assets/jsx/backup-panel/components/tabs-content/hooks/export.jsx");
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-var _wp = wp,
-  apiFetch = _wp.apiFetch;
-
-
-
-var ExportTab = function ExportTab() {
-  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)(true),
-    _useState2 = _slicedToArray(_useState, 2),
-    exportActionWorkflows = _useState2[0],
-    setExportActionWorkflows = _useState2[1];
-  var _useState3 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)(true),
-    _useState4 = _slicedToArray(_useState3, 2),
-    exportActionSettings = _useState4[0],
-    setExportActionSettings = _useState4[1];
-  var _useState5 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)(false),
-    _useState6 = _slicedToArray(_useState5, 2),
-    isLoadingWorkflows = _useState6[0],
-    setIsLoadingWorkflows = _useState6[1];
-  var _useState7 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)([]),
-    _useState8 = _slicedToArray(_useState7, 2),
-    workflows = _useState8[0],
-    setWorkflows = _useState8[1];
-  var _useState9 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)([]),
-    _useState0 = _slicedToArray(_useState9, 2),
-    selectedWorkflows = _useState0[0],
-    setSelectedWorkflows = _useState0[1];
-  var _useState1 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useState)(['postTypesDefaults', 'general', 'notifications', 'display', 'admin', 'advanced']),
-    _useState10 = _slicedToArray(_useState1, 2),
-    selectedSettings = _useState10[0],
-    setSelectedSettings = _useState10[1];
-  var settingsOptions = [{
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Post Types', 'post-expirator'),
-    id: 'postTypesDefaults'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('General', 'post-expirator'),
-    id: 'general'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Notifications', 'post-expirator'),
-    id: 'notifications'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Display', 'post-expirator'),
-    id: 'display'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Admin', 'post-expirator'),
-    id: 'admin'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Advanced', 'post-expirator'),
-    id: 'advanced'
-  }];
-  var _useExport = (0,_hooks_export__WEBPACK_IMPORTED_MODULE_6__.useExport)({
-      apiUrl: (0,_wordpress_url__WEBPACK_IMPORTED_MODULE_0__.addQueryArgs)("publishpress-future/v1/backup/export"),
-      exportActionWorkflows: exportActionWorkflows,
-      exportActionSettings: exportActionSettings,
-      workflows: selectedWorkflows,
-      settings: selectedSettings,
-      successNotice: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Settings exported successfully.', 'post-expirator'),
-      errorNotice: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Failed to export settings.', 'post-expirator')
-    }),
-    handleExport = _useExport.handleExport,
-    handleExportCancel = _useExport.handleExportCancel,
-    isExporting = _useExport.isExporting;
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_3__.useEffect)(function () {
-    setIsLoadingWorkflows(true);
-    apiFetch({
-      path: (0,_wordpress_url__WEBPACK_IMPORTED_MODULE_0__.addQueryArgs)("publishpress-future/v1/backup/workflows")
-    }).then(function (result) {
-      setWorkflows(result.workflows);
-      setSelectedWorkflows(result.workflows.map(function (workflow) {
-        return workflow.id;
-      }));
-      setIsLoadingWorkflows(false);
-    });
-  }, []);
-  return /*#__PURE__*/React.createElement(_settings_tab__WEBPACK_IMPORTED_MODULE_4__.SettingsTab, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Export', 'post-expirator'),
-    description: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Export the plugin settings and workflows to a .json file. This file can be imported later to restore the data or migrate to another site.', 'post-expirator')
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.__experimentalVStack, {
-    className: "pe-settings-tab__export"
-  }, /*#__PURE__*/React.createElement(_components_settings_list__WEBPACK_IMPORTED_MODULE_5__.SettingsList, {
-    items: workflows,
-    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Action Workflows', 'post-expirator'),
-    isLoading: isLoadingWorkflows,
-    checked: exportActionWorkflows,
-    onCheckboxChange: function onCheckboxChange(value) {
-      return setExportActionWorkflows(value);
-    },
-    selectedItems: selectedWorkflows,
-    onSelectItems: setSelectedWorkflows,
-    className: "pe-settings-tab__export-workflows"
-  }), /*#__PURE__*/React.createElement(_components_settings_list__WEBPACK_IMPORTED_MODULE_5__.SettingsList, {
-    items: settingsOptions,
-    label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Action Settings', 'post-expirator'),
-    checked: exportActionSettings,
-    onCheckboxChange: function onCheckboxChange(value) {
-      return setExportActionSettings(value);
-    },
-    selectedItems: selectedSettings,
-    onSelectItems: setSelectedSettings,
-    className: "pe-settings-tab__export-settings"
-  })), (exportActionWorkflows || exportActionSettings) && /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.Button, {
-    isPrimary: true,
-    onClick: handleExport,
-    isBusy: isExporting,
-    disabled: isExporting
-  }, isExporting ? (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Exporting...', 'post-expirator') : (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Export', 'post-expirator')), isExporting && /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.Button, {
-    isLink: true,
-    onClick: handleExportCancel,
-    className: "pe-settings-tab__export-cancel-button"
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_1__.__)('Cancel', 'post-expirator')));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ExportTab);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/hooks/export.jsx"
-/*!**************************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/hooks/export.jsx ***!
-  \**************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   useExport: () => (/* binding */ useExport)
-/* harmony export */ });
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/data */ "@wordpress/data");
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_data__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_url__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/url */ "@wordpress/url");
-/* harmony import */ var _wordpress_url__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_url__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_4__);
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regeneratorRuntime() { "use strict"; var r = _regenerator(), e = r.m(_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, _regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new _OverloadYield(r, e); }, AsyncIterator: _regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? _regeneratorAsyncGen : _regeneratorAsync)(a(r), e, t, o, u); }, keys: _regeneratorKeys, values: _regeneratorValues }; })(); }
-function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(_typeof(e) + " is not iterable"); }
-function _regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
-function _regeneratorAsync(n, e, r, t, o) { var a = _regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
-function _regeneratorAsyncGen(r, e, t, o, n) { return new _regeneratorAsyncIterator(_regenerator().w(r, e, t, o), n || Promise); }
-function _regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof _OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (_regeneratorDefine2(_regeneratorAsyncIterator.prototype), _regeneratorDefine2(_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), _regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _OverloadYield(e, d) { this.v = e, this.k = d; }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-var useExport = function useExport(_ref) {
-  var apiUrl = _ref.apiUrl,
-    exportActionWorkflows = _ref.exportActionWorkflows,
-    exportActionSettings = _ref.exportActionSettings,
-    workflows = _ref.workflows,
-    settings = _ref.settings,
-    successNotice = _ref.successNotice,
-    errorNotice = _ref.errorNotice;
-  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
-    _useState2 = _slicedToArray(_useState, 2),
-    isExporting = _useState2[0],
-    setIsExporting = _useState2[1];
-  var apiRequestControllerRef = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useRef)(new AbortController());
-  var _wp = wp,
-    apiFetch = _wp.apiFetch;
-  var handleJsonDataDownload = function handleJsonDataDownload(resultData) {
-    // Create a blob with the JSON data
-    var jsonData = JSON.stringify(resultData, null, 2);
-    var blob = new Blob([jsonData], {
-      type: 'application/json'
-    });
-
-    // Create download link and trigger click
-    var downloadUrl = URL.createObjectURL(blob);
-    var date = new Date().toISOString().replace(':', '-').split('.')[0];
-    var link = document.createElement('a');
-    link.href = downloadUrl;
-    link.download = "publishpress-future-backup-".concat(date, ".json");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    // Clean up the URL object
-    URL.revokeObjectURL(downloadUrl);
-  };
-  var handleExport = /*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-      var controller, signal, _dispatch, createSuccessNotice, createErrorNotice;
-      return _regeneratorRuntime().wrap(function _callee$(_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            setIsExporting(true);
-            controller = apiRequestControllerRef.current;
-            if (controller) {
-              controller.abort();
-            }
-            apiRequestControllerRef.current = new AbortController();
-            signal = apiRequestControllerRef.current.signal;
-            _dispatch = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_1__.dispatch)('core/notices'), createSuccessNotice = _dispatch.createSuccessNotice, createErrorNotice = _dispatch.createErrorNotice;
-            apiFetch({
-              path: (0,_wordpress_url__WEBPACK_IMPORTED_MODULE_2__.addQueryArgs)(apiUrl),
-              method: 'POST',
-              data: {
-                exportActionWorkflows: exportActionWorkflows,
-                exportActionSettings: exportActionSettings,
-                workflows: workflows,
-                settings: settings
-              },
-              signal: signal
-            }).then(function (result) {
-              setIsExporting(false);
-              handleJsonDataDownload(result.data);
-              createSuccessNotice(successNotice, {
-                type: 'snackbar',
-                isDismissible: true,
-                actions: [{
-                  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_3__.__)('Download', 'post-expirator'),
-                  onClick: function onClick() {
-                    handleJsonDataDownload(result.data);
-                  }
-                }],
-                icon: /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_4__.Dashicon, {
-                  icon: "yes"
-                }),
-                autoDismiss: true,
-                explicitDismiss: true
-              });
-            }).catch(function (error) {
-              if (error.name === 'AbortError') {
-                return;
-              }
-              createErrorNotice(errorNotice, {
-                type: 'snackbar',
-                isDismissible: true,
-                actions: [],
-                icon: /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_4__.Dashicon, {
-                  icon: "no"
-                }),
-                autoDismiss: true,
-                explicitDismiss: true
-              });
-              setIsExporting(false);
-            });
-          case 7:
-          case "end":
-            return _context.stop();
-        }
-      }, _callee);
-    }));
-    return function handleExport() {
-      return _ref2.apply(this, arguments);
-    };
-  }();
-  var handleExportCancel = function handleExportCancel() {
-    var controller = apiRequestControllerRef.current;
-    if (controller) {
-      controller.abort();
-    }
-  };
-  return {
-    handleExport: handleExport,
-    handleExportCancel: handleExportCancel,
-    isExporting: isExporting
-  };
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useExport);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/hooks/file-validation.jsx"
-/*!***********************************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/hooks/file-validation.jsx ***!
-  \***********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   useFileValidation: () => (/* binding */ useFileValidation)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regeneratorRuntime() { "use strict"; var r = _regenerator(), e = r.m(_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, _regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new _OverloadYield(r, e); }, AsyncIterator: _regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? _regeneratorAsyncGen : _regeneratorAsync)(a(r), e, t, o, u); }, keys: _regeneratorKeys, values: _regeneratorValues }; })(); }
-function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(_typeof(e) + " is not iterable"); }
-function _regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
-function _regeneratorAsync(n, e, r, t, o) { var a = _regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
-function _regeneratorAsyncGen(r, e, t, o, n) { return new _regeneratorAsyncIterator(_regenerator().w(r, e, t, o), n || Promise); }
-function _regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof _OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (_regeneratorDefine2(_regeneratorAsyncIterator.prototype), _regeneratorDefine2(_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), _regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _OverloadYield(e, d) { this.v = e, this.k = d; }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-
-var useFileValidation = function useFileValidation() {
-  var validateFile = /*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee(_ref) {
-      var file, onError, onSuccess, fileExtension;
-      return _regeneratorRuntime().wrap(function _callee$(_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            file = _ref.file, onError = _ref.onError, onSuccess = _ref.onSuccess;
-            fileExtension = file.name.split('.').pop();
-            if (!(fileExtension !== 'json')) {
-              _context.next = 5;
-              break;
-            }
-            onError((0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Invalid file type. Please upload a .json file.', 'post-expirator'));
-            return _context.abrupt("return");
-          case 5:
-            try {
-              onSuccess();
-            } catch (error) {
-              onError(error.message);
-            }
-          case 6:
-          case "end":
-            return _context.stop();
-        }
-      }, _callee);
-    }));
-    return function validateFile(_x) {
-      return _ref2.apply(this, arguments);
-    };
-  }();
-  return {
-    validateFile: validateFile
-  };
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useFileValidation);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/hooks/settings-import.jsx"
-/*!***********************************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/hooks/settings-import.jsx ***!
-  \***********************************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   useSettingsImport: () => (/* binding */ useSettingsImport)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/data */ "@wordpress/data");
-/* harmony import */ var _wordpress_data__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_data__WEBPACK_IMPORTED_MODULE_2__);
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regeneratorRuntime() { "use strict"; var r = _regenerator(), e = r.m(_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, _regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new _OverloadYield(r, e); }, AsyncIterator: _regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? _regeneratorAsyncGen : _regeneratorAsync)(a(r), e, t, o, u); }, keys: _regeneratorKeys, values: _regeneratorValues }; })(); }
-function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(_typeof(e) + " is not iterable"); }
-function _regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
-function _regeneratorAsync(n, e, r, t, o) { var a = _regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
-function _regeneratorAsyncGen(r, e, t, o, n) { return new _regeneratorAsyncIterator(_regenerator().w(r, e, t, o), n || Promise); }
-function _regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof _OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (_regeneratorDefine2(_regeneratorAsyncIterator.prototype), _regeneratorDefine2(_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), _regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _OverloadYield(e, d) { this.v = e, this.k = d; }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-
-
-
-var useSettingsImport = function useSettingsImport() {
-  var _useDispatch = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_2__.useDispatch)('core/notices'),
-    createSuccessNotice = _useDispatch.createSuccessNotice,
-    createErrorNotice = _useDispatch.createErrorNotice;
-  var importSettings = /*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee(_ref) {
-      var workflowsToImport, settingsToImport, formData, wpNonce, response, data;
-      return _regeneratorRuntime().wrap(function _callee$(_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            workflowsToImport = _ref.workflowsToImport, settingsToImport = _ref.settingsToImport;
-            formData = new FormData();
-            formData.append('data', JSON.stringify({
-              workflows: workflowsToImport,
-              settings: settingsToImport
-            }));
-            wpNonce = wp.apiFetch.nonceMiddleware ? wp.apiFetch.nonceMiddleware.nonce : '';
-            _context.prev = 4;
-            _context.next = 7;
-            return fetch("".concat(futureBackupPanelData.apiRoot, "publishpress-future/v1/backup/import"), {
-              method: 'POST',
-              headers: {
-                'X-WP-Nonce': wpNonce
-              },
-              body: formData,
-              credentials: 'same-origin'
-            });
-          case 7:
-            response = _context.sent;
-            _context.next = 10;
-            return response.json();
-          case 10:
-            data = _context.sent;
-            if (!data.ok) {
-              _context.next = 14;
-              break;
-            }
-            createSuccessNotice(data.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Settings imported successfully.', 'post-expirator'), {
-              type: 'snackbar',
-              isDismissible: true,
-              actions: [],
-              autoDismiss: true,
-              explicitDismiss: true,
-              icon: /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.Dashicon, {
-                icon: "yes"
-              })
-            });
-            return _context.abrupt("return", true);
-          case 14:
-            throw new Error(data.message);
-          case 17:
-            _context.prev = 17;
-            _context.t0 = _context["catch"](4);
-            createErrorNotice(_context.t0.message || (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Failed to import settings.', 'post-expirator'), {
-              type: 'snackbar',
-              isDismissible: true,
-              actions: [],
-              autoDismiss: true,
-              explicitDismiss: true,
-              icon: /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.Dashicon, {
-                icon: "warning"
-              })
-            });
-            return _context.abrupt("return", false);
-          case 21:
-          case "end":
-            return _context.stop();
-        }
-      }, _callee, null, [[4, 17]]);
-    }));
-    return function importSettings(_x) {
-      return _ref2.apply(this, arguments);
-    };
-  }();
-  return {
-    importSettings: importSettings
-  };
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useSettingsImport);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/import.jsx"
-/*!********************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/import.jsx ***!
-  \********************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
-/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
-/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _settings_tab__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../settings-tab */ "./assets/jsx/backup-panel/components/settings-tab/index.jsx");
-/* harmony import */ var _file_dropzone__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../file-dropzone */ "./assets/jsx/backup-panel/components/file-dropzone/index.jsx");
-/* harmony import */ var _utils_file__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../utils/file */ "./assets/jsx/backup-panel/utils/file.jsx");
-/* harmony import */ var _components_tabs_tab_import__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./components/tabs/tab-import */ "./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-import.jsx");
-/* harmony import */ var _components_tabs_tab_preview__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./components/tabs/tab-preview */ "./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-preview.jsx");
-/* harmony import */ var _hooks_settings_import__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./hooks/settings-import */ "./assets/jsx/backup-panel/components/tabs-content/hooks/settings-import.jsx");
-/* harmony import */ var _hooks_file_validation__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./hooks/file-validation */ "./assets/jsx/backup-panel/components/tabs-content/hooks/file-validation.jsx");
-/* harmony import */ var _style_css__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./style.css */ "./assets/jsx/backup-panel/components/tabs-content/style.css");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regeneratorRuntime() { "use strict"; var r = _regenerator(), e = r.m(_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, _regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new _OverloadYield(r, e); }, AsyncIterator: _regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? _regeneratorAsyncGen : _regeneratorAsync)(a(r), e, t, o, u); }, keys: _regeneratorKeys, values: _regeneratorValues }; })(); }
-function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(_typeof(e) + " is not iterable"); }
-function _regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
-function _regeneratorAsync(n, e, r, t, o) { var a = _regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
-function _regeneratorAsyncGen(r, e, t, o, n) { return new _regeneratorAsyncIterator(_regenerator().w(r, e, t, o), n || Promise); }
-function _regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof _OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (_regeneratorDefine2(_regeneratorAsyncIterator.prototype), _regeneratorDefine2(_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), _regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _OverloadYield(e, d) { this.v = e, this.k = d; }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-
-
-
-
-
-
-var ImportTab = function ImportTab() {
-  var _useState = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false),
-    _useState2 = _slicedToArray(_useState, 2),
-    isImporting = _useState2[0],
-    setIsImporting = _useState2[1];
-  var _useState3 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(null),
-    _useState4 = _slicedToArray(_useState3, 2),
-    file = _useState4[0],
-    setFile = _useState4[1];
-  var _useState5 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(null),
-    _useState6 = _slicedToArray(_useState5, 2),
-    fileContent = _useState6[0],
-    setFileContent = _useState6[1];
-  var _useState7 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false),
-    _useState8 = _slicedToArray(_useState7, 2),
-    validFile = _useState8[0],
-    setValidFile = _useState8[1];
-  var _useState9 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(null),
-    _useState0 = _slicedToArray(_useState9, 2),
-    validationError = _useState0[0],
-    setValidationError = _useState0[1];
-  var _useState1 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false),
-    _useState10 = _slicedToArray(_useState1, 2),
-    isDragging = _useState10[0],
-    setIsDragging = _useState10[1];
-  var _useState11 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)([]),
-    _useState12 = _slicedToArray(_useState11, 2),
-    selectedWorkflowsData = _useState12[0],
-    setSelectedWorkflowsData = _useState12[1];
-  var _useState13 = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)([]),
-    _useState14 = _slicedToArray(_useState13, 2),
-    selectedSettingsData = _useState14[0],
-    setSelectedSettingsData = _useState14[1];
-  var _useSettingsImport = (0,_hooks_settings_import__WEBPACK_IMPORTED_MODULE_8__.useSettingsImport)(),
-    importSettings = _useSettingsImport.importSettings;
-  var _useFileValidation = (0,_hooks_file_validation__WEBPACK_IMPORTED_MODULE_9__.useFileValidation)(),
-    validateFile = _useFileValidation.validateFile;
-  var handleImport = /*#__PURE__*/function () {
-    var _ref = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-      var result;
-      return _regeneratorRuntime().wrap(function _callee$(_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            setIsImporting(true);
-            _context.next = 3;
-            return importSettings({
-              workflowsToImport: selectedWorkflowsData,
-              settingsToImport: selectedSettingsData
-            });
-          case 3:
-            result = _context.sent;
-            setIsImporting(false);
-            if (result) {
-              setIsImporting(false);
-              setFile(null);
-              setFileContent(null);
-              setValidFile(false);
-              setValidationError(null);
-              setSelectedWorkflowsData([]);
-              setSelectedSettingsData({});
-            }
-          case 6:
-          case "end":
-            return _context.stop();
-        }
-      }, _callee);
-    }));
-    return function handleImport() {
-      return _ref.apply(this, arguments);
-    };
-  }();
-  var handleFileSelect = /*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2(file) {
-      return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-        while (1) switch (_context2.prev = _context2.next) {
-          case 0:
-            setFile(file);
-            validateFile({
-              file: file,
-              onError: handleValidationError,
-              onSuccess: handleValidationSuccess
-            });
-            _context2.t0 = setFileContent;
-            _context2.next = 5;
-            return (0,_utils_file__WEBPACK_IMPORTED_MODULE_5__.readJsonFile)(file);
-          case 5:
-            _context2.t1 = _context2.sent;
-            (0, _context2.t0)(_context2.t1);
-          case 7:
-          case "end":
-            return _context2.stop();
-        }
-      }, _callee2);
-    }));
-    return function handleFileSelect(_x) {
-      return _ref2.apply(this, arguments);
-    };
-  }();
-  var handleCancel = function handleCancel() {
-    setFile(null);
-    setFileContent(null);
-    setValidFile(false);
-    setValidationError(null);
-    setSelectedWorkflowsData([]);
-    setSelectedSettingsData({});
-  };
-  var handleValidationError = function handleValidationError(message) {
-    setValidFile(false);
-    setValidationError(message);
-  };
-  var handleValidationSuccess = function handleValidationSuccess() {
-    setValidFile(true);
-    setValidationError(null);
-  };
-  var onSelectWorkflows = function onSelectWorkflows(items) {
-    var workflowsData = [];
-    items.forEach(function (workflowId) {
-      var data = fileContent === null || fileContent === void 0 ? void 0 : fileContent.workflows.find(function (workflow) {
-        return workflow.id === workflowId;
-      });
-      if (data) {
-        workflowsData.push(data);
-      }
-    });
-    setSelectedWorkflowsData(workflowsData);
-  };
-  var onSelectSettings = function onSelectSettings(items) {
-    var settingsData = {};
-    items.forEach(function (settingName) {
-      var data = fileContent === null || fileContent === void 0 ? void 0 : fileContent.settings[settingName];
-      if (data) {
-        settingsData[settingName] = data;
-      }
-    });
-    setSelectedSettingsData(settingsData);
-  };
-  var settingsOptions = [{
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Post Types', 'post-expirator'),
-    id: 'postTypesDefaults'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('General', 'post-expirator'),
-    id: 'general'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Notifications', 'post-expirator'),
-    id: 'notifications'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Display', 'post-expirator'),
-    id: 'display'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Admin', 'post-expirator'),
-    id: 'admin'
-  }, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Advanced', 'post-expirator'),
-    id: 'advanced'
-  }];
-  return /*#__PURE__*/React.createElement(_settings_tab__WEBPACK_IMPORTED_MODULE_3__.SettingsTab, {
-    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Import', 'post-expirator'),
-    description: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Import the plugin settings or workflows from a .json file.', 'post-expirator')
-  }, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.__experimentalVStack, {
-    className: "pe-settings-tab__import-file-upload"
-  }, !validFile && /*#__PURE__*/React.createElement(_file_dropzone__WEBPACK_IMPORTED_MODULE_4__.FileDropzone, {
-    isDragging: isDragging,
-    onDrop: function onDrop(e) {
-      e.preventDefault();
-      handleFileSelect(e.dataTransfer.files[0]);
-    },
-    onDragOver: function onDragOver(e) {
-      return e.preventDefault();
-    },
-    onDragEnter: function onDragEnter(e) {
-      e.preventDefault();
-      setIsDragging(true);
-    },
-    onDragLeave: function onDragLeave(e) {
-      e.preventDefault();
-      if (e.currentTarget === e.target) {
-        setIsDragging(false);
-      }
-    },
-    onFileSelect: function onFileSelect(event) {
-      handleFileSelect(event.currentTarget.files[0]);
-    },
-    file: file,
-    formatFileSize: _utils_file__WEBPACK_IMPORTED_MODULE_5__.formatFileSize,
-    describedBy: validationError ? 'pe-import-validation-error' : undefined
-  }), validFile && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.__experimentalVStack, {
-    className: "pe-settings-tab__import-file-upload-info"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-    className: "pe-settings-tab__import-file-upload-info-label"
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Selected file', 'post-expirator'), ":"), " ", file.name), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-    className: "pe-settings-tab__import-file-upload-info-label"
-  }, (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('File size', 'post-expirator'), ":"), " ", (0,_utils_file__WEBPACK_IMPORTED_MODULE_5__.formatFileSize)(file.size))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_1__.TabPanel, {
-    className: "pe-settings-tab__import-tabs",
-    tabs: [{
-      name: 'content',
-      title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Select Content to Import', 'post-expirator'),
-      className: 'pe-settings-tab__import-preview-tab pe-settings-tab__import-preview-tab-content'
-    }, {
-      name: 'json',
-      title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)('Raw Data Preview', 'post-expirator'),
-      className: 'pe-settings-tab__import-preview-tab pe-settings-tab__import-preview-tab-json'
-    }]
-  }, function (tab) {
-    if (tab.name === 'content') {
-      return /*#__PURE__*/React.createElement(_components_tabs_tab_import__WEBPACK_IMPORTED_MODULE_6__.TabImport, {
-        isImporting: isImporting,
-        handleImport: handleImport,
-        onCancel: handleCancel,
-        fileContent: fileContent,
-        onSelectWorkflows: onSelectWorkflows,
-        onSelectSettings: onSelectSettings,
-        settingsOptions: settingsOptions
-      });
-    }
-    if (tab.name === 'json') {
-      return /*#__PURE__*/React.createElement(_components_tabs_tab_preview__WEBPACK_IMPORTED_MODULE_7__.TabPreview, {
-        content: fileContent,
-        onCancel: handleCancel
-      });
-    }
-    return null;
-  })), validationError && /*#__PURE__*/React.createElement("p", {
-    className: "error",
-    id: "pe-import-validation-error",
-    role: "alert"
-  }, validationError)));
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ImportTab);
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/components/tabs-content/style.css"
-/*!*******************************************************************!*\
-  !*** ./assets/jsx/backup-panel/components/tabs-content/style.css ***!
-  \*******************************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/styleDomAPI.js */ "./node_modules/style-loader/dist/runtime/styleDomAPI.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/insertBySelector.js */ "./node_modules/style-loader/dist/runtime/insertBySelector.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js */ "./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/insertStyleElement.js */ "./node_modules/style-loader/dist/runtime/insertStyleElement.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/styleTagTransform.js */ "./node_modules/style-loader/dist/runtime/styleTagTransform.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! !!../../../../../node_modules/css-loader/dist/cjs.js!../../../../../node_modules/postcss-loader/dist/cjs.js!./style.css */ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/components/tabs-content/style.css");
-
-      
-      
-      
-      
-      
-      
-      
-      
-      
-
-var options = {};
-
-options.styleTagTransform = (_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default());
-options.setAttributes = (_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default());
-options.insert = _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default().bind(null, "head");
-options.domAPI = (_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default());
-options.insertStyleElement = (_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default());
-
-var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"], options);
-
-
-
-
-       /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"] && _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals ? _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_style_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals : undefined);
-
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/css/general.css"
-/*!*************************************************!*\
-  !*** ./assets/jsx/backup-panel/css/general.css ***!
-  \*************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/styleDomAPI.js */ "./node_modules/style-loader/dist/runtime/styleDomAPI.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/insertBySelector.js */ "./node_modules/style-loader/dist/runtime/insertBySelector.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js */ "./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/insertStyleElement.js */ "./node_modules/style-loader/dist/runtime/insertStyleElement.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/styleTagTransform.js */ "./node_modules/style-loader/dist/runtime/styleTagTransform.js");
-/* harmony import */ var _node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_general_css__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! !!../../../../node_modules/css-loader/dist/cjs.js!../../../../node_modules/postcss-loader/dist/cjs.js!./general.css */ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/css/general.css");
-
-      
-      
-      
-      
-      
-      
-      
-      
-      
-
-var options = {};
-
-options.styleTagTransform = (_node_modules_style_loader_dist_runtime_styleTagTransform_js__WEBPACK_IMPORTED_MODULE_5___default());
-options.setAttributes = (_node_modules_style_loader_dist_runtime_setAttributesWithoutAttributes_js__WEBPACK_IMPORTED_MODULE_3___default());
-options.insert = _node_modules_style_loader_dist_runtime_insertBySelector_js__WEBPACK_IMPORTED_MODULE_2___default().bind(null, "head");
-options.domAPI = (_node_modules_style_loader_dist_runtime_styleDomAPI_js__WEBPACK_IMPORTED_MODULE_1___default());
-options.insertStyleElement = (_node_modules_style_loader_dist_runtime_insertStyleElement_js__WEBPACK_IMPORTED_MODULE_4___default());
-
-var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_general_css__WEBPACK_IMPORTED_MODULE_6__["default"], options);
-
-
-
-
-       /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_general_css__WEBPACK_IMPORTED_MODULE_6__["default"] && _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_general_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals ? _node_modules_css_loader_dist_cjs_js_node_modules_postcss_loader_dist_cjs_js_general_css__WEBPACK_IMPORTED_MODULE_6__["default"].locals : undefined);
-
-
-/***/ },
-
-/***/ "./assets/jsx/backup-panel/utils/file.jsx"
-/*!************************************************!*\
-  !*** ./assets/jsx/backup-panel/utils/file.jsx ***!
-  \************************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   formatFileSize: () => (/* binding */ formatFileSize),
-/* harmony export */   readJsonFile: () => (/* binding */ readJsonFile)
-/* harmony export */ });
-var formatFileSize = function formatFileSize(bytes) {
-  if (bytes === 0) return '0 Bytes';
-  var k = 1024;
-  var sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  var i = Math.floor(Math.log(bytes) / Math.log(k));
-  return "".concat(parseFloat((bytes / Math.pow(k, i)).toFixed(2)), " ").concat(sizes[i]);
-};
-var readJsonFile = function readJsonFile(file) {
-  return new Promise(function (resolve, reject) {
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      try {
-        var content = JSON.parse(e.target.result);
-        resolve(content);
-      } catch (error) {
-        reject(new Error('Invalid JSON file content.'));
-      }
-    };
-    reader.onerror = function () {
-      reject(new Error('Error reading file.'));
-    };
-    reader.readAsText(file);
-  });
-};
-
-/***/ },
-
-/***/ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/components/tabs-content/style.css"
-/*!***************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/components/tabs-content/style.css ***!
-  \***************************************************************************************************************************************************/
+/***/ 64
 (module, __webpack_exports__, __webpack_require__) {
 
-__webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/sourceMaps.js */ "./node_modules/css-loader/dist/runtime/sourceMaps.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(1354);
 /* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(6314);
 /* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__);
 // Imports
 
@@ -1510,19 +74,80 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.pe-settings-tab__import-tabs {
 
 /***/ },
 
-/***/ "./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/css/general.css"
-/*!*********************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/css/general.css ***!
-  \*********************************************************************************************************************************/
+/***/ 540
+(module) {
+
+
+
+/* istanbul ignore next  */
+function insertStyleElement(options) {
+  var element = document.createElement("style");
+  options.setAttributes(element, options.attributes);
+  options.insert(element, options.options);
+  return element;
+}
+module.exports = insertStyleElement;
+
+/***/ },
+
+/***/ 1113
+(module) {
+
+
+
+/* istanbul ignore next  */
+function styleTagTransform(css, styleElement) {
+  if (styleElement.styleSheet) {
+    styleElement.styleSheet.cssText = css;
+  } else {
+    while (styleElement.firstChild) {
+      styleElement.removeChild(styleElement.firstChild);
+    }
+    styleElement.appendChild(document.createTextNode(css));
+  }
+}
+module.exports = styleTagTransform;
+
+/***/ },
+
+/***/ 1354
+(module) {
+
+
+
+module.exports = function (item) {
+  var content = item[1];
+  var cssMapping = item[3];
+  if (!cssMapping) {
+    return content;
+  }
+  if (typeof btoa === "function") {
+    var base64 = btoa(unescape(encodeURIComponent(JSON.stringify(cssMapping))));
+    var data = "sourceMappingURL=data:application/json;charset=utf-8;base64,".concat(base64);
+    var sourceMapping = "/*# ".concat(data, " */");
+    return [content].concat([sourceMapping]).join("\n");
+  }
+  return [content].join("\n");
+};
+
+/***/ },
+
+/***/ 1594
+(module) {
+
+module.exports = React;
+
+/***/ },
+
+/***/ 4337
 (module, __webpack_exports__, __webpack_require__) {
 
-__webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../node_modules/css-loader/dist/runtime/sourceMaps.js */ "./node_modules/css-loader/dist/runtime/sourceMaps.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(1354);
 /* harmony import */ var _node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(6314);
 /* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1__);
 // Imports
 
@@ -1609,10 +234,113 @@ ___CSS_LOADER_EXPORT___.push([module.id, `.pe-settings-tab__export {
 
 /***/ },
 
-/***/ "./node_modules/css-loader/dist/runtime/api.js"
-/*!*****************************************************!*\
-  !*** ./node_modules/css-loader/dist/runtime/api.js ***!
-  \*****************************************************/
+/***/ 5056
+(module, __unused_webpack_exports, __webpack_require__) {
+
+
+
+/* istanbul ignore next  */
+function setAttributesWithoutAttributes(styleElement) {
+  var nonce =  true ? __webpack_require__.nc : 0;
+  if (nonce) {
+    styleElement.setAttribute("nonce", nonce);
+  }
+}
+module.exports = setAttributesWithoutAttributes;
+
+/***/ },
+
+/***/ 5072
+(module) {
+
+
+
+var stylesInDOM = [];
+function getIndexByIdentifier(identifier) {
+  var result = -1;
+  for (var i = 0; i < stylesInDOM.length; i++) {
+    if (stylesInDOM[i].identifier === identifier) {
+      result = i;
+      break;
+    }
+  }
+  return result;
+}
+function modulesToDom(list, options) {
+  var idCountMap = {};
+  var identifiers = [];
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    var id = options.base ? item[0] + options.base : item[0];
+    var count = idCountMap[id] || 0;
+    var identifier = "".concat(id, " ").concat(count);
+    idCountMap[id] = count + 1;
+    var indexByIdentifier = getIndexByIdentifier(identifier);
+    var obj = {
+      css: item[1],
+      media: item[2],
+      sourceMap: item[3],
+      supports: item[4],
+      layer: item[5]
+    };
+    if (indexByIdentifier !== -1) {
+      stylesInDOM[indexByIdentifier].references++;
+      stylesInDOM[indexByIdentifier].updater(obj);
+    } else {
+      var updater = addElementStyle(obj, options);
+      options.byIndex = i;
+      stylesInDOM.splice(i, 0, {
+        identifier: identifier,
+        updater: updater,
+        references: 1
+      });
+    }
+    identifiers.push(identifier);
+  }
+  return identifiers;
+}
+function addElementStyle(obj, options) {
+  var api = options.domAPI(options);
+  api.update(obj);
+  var updater = function updater(newObj) {
+    if (newObj) {
+      if (newObj.css === obj.css && newObj.media === obj.media && newObj.sourceMap === obj.sourceMap && newObj.supports === obj.supports && newObj.layer === obj.layer) {
+        return;
+      }
+      api.update(obj = newObj);
+    } else {
+      api.remove();
+    }
+  };
+  return updater;
+}
+module.exports = function (list, options) {
+  options = options || {};
+  list = list || [];
+  var lastIdentifiers = modulesToDom(list, options);
+  return function update(newList) {
+    newList = newList || [];
+    for (var i = 0; i < lastIdentifiers.length; i++) {
+      var identifier = lastIdentifiers[i];
+      var index = getIndexByIdentifier(identifier);
+      stylesInDOM[index].references--;
+    }
+    var newLastIdentifiers = modulesToDom(newList, options);
+    for (var _i = 0; _i < lastIdentifiers.length; _i++) {
+      var _identifier = lastIdentifiers[_i];
+      var _index = getIndexByIdentifier(_identifier);
+      if (stylesInDOM[_index].references === 0) {
+        stylesInDOM[_index].updater();
+        stylesInDOM.splice(_index, 1);
+      }
+    }
+    lastIdentifiers = newLastIdentifiers;
+  };
+};
+
+/***/ },
+
+/***/ 6314
 (module) {
 
 
@@ -1703,128 +431,7 @@ module.exports = function (cssWithMappingToString) {
 
 /***/ },
 
-/***/ "./node_modules/css-loader/dist/runtime/sourceMaps.js"
-/*!************************************************************!*\
-  !*** ./node_modules/css-loader/dist/runtime/sourceMaps.js ***!
-  \************************************************************/
-(module) {
-
-
-
-module.exports = function (item) {
-  var content = item[1];
-  var cssMapping = item[3];
-  if (!cssMapping) {
-    return content;
-  }
-  if (typeof btoa === "function") {
-    var base64 = btoa(unescape(encodeURIComponent(JSON.stringify(cssMapping))));
-    var data = "sourceMappingURL=data:application/json;charset=utf-8;base64,".concat(base64);
-    var sourceMapping = "/*# ".concat(data, " */");
-    return [content].concat([sourceMapping]).join("\n");
-  }
-  return [content].join("\n");
-};
-
-/***/ },
-
-/***/ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js"
-/*!****************************************************************************!*\
-  !*** ./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js ***!
-  \****************************************************************************/
-(module) {
-
-
-
-var stylesInDOM = [];
-function getIndexByIdentifier(identifier) {
-  var result = -1;
-  for (var i = 0; i < stylesInDOM.length; i++) {
-    if (stylesInDOM[i].identifier === identifier) {
-      result = i;
-      break;
-    }
-  }
-  return result;
-}
-function modulesToDom(list, options) {
-  var idCountMap = {};
-  var identifiers = [];
-  for (var i = 0; i < list.length; i++) {
-    var item = list[i];
-    var id = options.base ? item[0] + options.base : item[0];
-    var count = idCountMap[id] || 0;
-    var identifier = "".concat(id, " ").concat(count);
-    idCountMap[id] = count + 1;
-    var indexByIdentifier = getIndexByIdentifier(identifier);
-    var obj = {
-      css: item[1],
-      media: item[2],
-      sourceMap: item[3],
-      supports: item[4],
-      layer: item[5]
-    };
-    if (indexByIdentifier !== -1) {
-      stylesInDOM[indexByIdentifier].references++;
-      stylesInDOM[indexByIdentifier].updater(obj);
-    } else {
-      var updater = addElementStyle(obj, options);
-      options.byIndex = i;
-      stylesInDOM.splice(i, 0, {
-        identifier: identifier,
-        updater: updater,
-        references: 1
-      });
-    }
-    identifiers.push(identifier);
-  }
-  return identifiers;
-}
-function addElementStyle(obj, options) {
-  var api = options.domAPI(options);
-  api.update(obj);
-  var updater = function updater(newObj) {
-    if (newObj) {
-      if (newObj.css === obj.css && newObj.media === obj.media && newObj.sourceMap === obj.sourceMap && newObj.supports === obj.supports && newObj.layer === obj.layer) {
-        return;
-      }
-      api.update(obj = newObj);
-    } else {
-      api.remove();
-    }
-  };
-  return updater;
-}
-module.exports = function (list, options) {
-  options = options || {};
-  list = list || [];
-  var lastIdentifiers = modulesToDom(list, options);
-  return function update(newList) {
-    newList = newList || [];
-    for (var i = 0; i < lastIdentifiers.length; i++) {
-      var identifier = lastIdentifiers[i];
-      var index = getIndexByIdentifier(identifier);
-      stylesInDOM[index].references--;
-    }
-    var newLastIdentifiers = modulesToDom(newList, options);
-    for (var _i = 0; _i < lastIdentifiers.length; _i++) {
-      var _identifier = lastIdentifiers[_i];
-      var _index = getIndexByIdentifier(_identifier);
-      if (stylesInDOM[_index].references === 0) {
-        stylesInDOM[_index].updater();
-        stylesInDOM.splice(_index, 1);
-      }
-    }
-    lastIdentifiers = newLastIdentifiers;
-  };
-};
-
-/***/ },
-
-/***/ "./node_modules/style-loader/dist/runtime/insertBySelector.js"
-/*!********************************************************************!*\
-  !*** ./node_modules/style-loader/dist/runtime/insertBySelector.js ***!
-  \********************************************************************/
+/***/ 7659
 (module) {
 
 
@@ -1864,48 +471,7 @@ module.exports = insertBySelector;
 
 /***/ },
 
-/***/ "./node_modules/style-loader/dist/runtime/insertStyleElement.js"
-/*!**********************************************************************!*\
-  !*** ./node_modules/style-loader/dist/runtime/insertStyleElement.js ***!
-  \**********************************************************************/
-(module) {
-
-
-
-/* istanbul ignore next  */
-function insertStyleElement(options) {
-  var element = document.createElement("style");
-  options.setAttributes(element, options.attributes);
-  options.insert(element, options.options);
-  return element;
-}
-module.exports = insertStyleElement;
-
-/***/ },
-
-/***/ "./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js"
-/*!**********************************************************************************!*\
-  !*** ./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js ***!
-  \**********************************************************************************/
-(module, __unused_webpack_exports, __webpack_require__) {
-
-
-
-/* istanbul ignore next  */
-function setAttributesWithoutAttributes(styleElement) {
-  var nonce =  true ? __webpack_require__.nc : 0;
-  if (nonce) {
-    styleElement.setAttribute("nonce", nonce);
-  }
-}
-module.exports = setAttributesWithoutAttributes;
-
-/***/ },
-
-/***/ "./node_modules/style-loader/dist/runtime/styleDomAPI.js"
-/*!***************************************************************!*\
-  !*** ./node_modules/style-loader/dist/runtime/styleDomAPI.js ***!
-  \***************************************************************/
+/***/ 7825
 (module) {
 
 
@@ -1970,89 +536,6 @@ function domAPI(options) {
 }
 module.exports = domAPI;
 
-/***/ },
-
-/***/ "./node_modules/style-loader/dist/runtime/styleTagTransform.js"
-/*!*********************************************************************!*\
-  !*** ./node_modules/style-loader/dist/runtime/styleTagTransform.js ***!
-  \*********************************************************************/
-(module) {
-
-
-
-/* istanbul ignore next  */
-function styleTagTransform(css, styleElement) {
-  if (styleElement.styleSheet) {
-    styleElement.styleSheet.cssText = css;
-  } else {
-    while (styleElement.firstChild) {
-      styleElement.removeChild(styleElement.firstChild);
-    }
-    styleElement.appendChild(document.createTextNode(css));
-  }
-}
-module.exports = styleTagTransform;
-
-/***/ },
-
-/***/ "@wordpress/components"
-/*!********************************!*\
-  !*** external "wp.components" ***!
-  \********************************/
-(module) {
-
-module.exports = wp.components;
-
-/***/ },
-
-/***/ "@wordpress/data"
-/*!**************************!*\
-  !*** external "wp.data" ***!
-  \**************************/
-(module) {
-
-module.exports = wp.data;
-
-/***/ },
-
-/***/ "@wordpress/element"
-/*!*****************************!*\
-  !*** external "wp.element" ***!
-  \*****************************/
-(module) {
-
-module.exports = wp.element;
-
-/***/ },
-
-/***/ "@wordpress/i18n"
-/*!**************************!*\
-  !*** external "wp.i18n" ***!
-  \**************************/
-(module) {
-
-module.exports = wp.i18n;
-
-/***/ },
-
-/***/ "@wordpress/url"
-/*!*************************!*\
-  !*** external "wp.url" ***!
-  \*************************/
-(module) {
-
-module.exports = wp.url;
-
-/***/ },
-
-/***/ "react"
-/*!************************!*\
-  !*** external "React" ***!
-  \************************/
-(module) {
-
-module.exports = React;
-
 /***/ }
 
 /******/ 	});
@@ -2066,12 +549,6 @@ module.exports = React;
 /******/ 		var cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
-/******/ 		}
-/******/ 		// Check if module exists (development only)
-/******/ 		if (__webpack_modules__[moduleId] === undefined) {
-/******/ 			var e = new Error("Cannot find module '" + moduleId + "'");
-/******/ 			e.code = 'MODULE_NOT_FOUND';
-/******/ 			throw e;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
 /******/ 		var module = __webpack_module_cache__[moduleId] = {
@@ -2271,7 +748,7 @@ module.exports = React;
 /******/ 		// undefined = chunk not loaded, null = chunk preloaded/prefetched
 /******/ 		// [resolve, reject, Promise] = chunk loading, 0 = chunk loaded
 /******/ 		var installedChunks = {
-/******/ 			"backupPanel": 0
+/******/ 			613: 0
 /******/ 		};
 /******/ 		
 /******/ 		__webpack_require__.f.j = (chunkId, promises) => {
@@ -2360,26 +837,1169 @@ module.exports = React;
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
-// This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
-(() => {
-/*!*******************************************!*\
-  !*** ./assets/jsx/backup-panel/index.jsx ***!
-  \*******************************************/
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _components_backup_panel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./components/backup-panel */ "./assets/jsx/backup-panel/components/backup-panel.jsx");
-/* harmony import */ var _css_general_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./css/general.css */ "./assets/jsx/backup-panel/css/general.css");
+
+;// external "wp.element"
+const external_wp_element_namespaceObject = wp.element;
+;// external "wp.i18n"
+const external_wp_i18n_namespaceObject = wp.i18n;
+;// external "wp.components"
+const external_wp_components_namespaceObject = wp.components;
+;// ./assets/jsx/backup-panel/components/settings-tab/index.jsx
+var SettingsTab = function SettingsTab(_ref) {
+  var title = _ref.title,
+    description = _ref.description,
+    children = _ref.children;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pe-settings-tab"
+  }, /*#__PURE__*/React.createElement("h2", null, title), /*#__PURE__*/React.createElement("p", null, description), children);
+};
+/* harmony default export */ const settings_tab = ((/* unused pure expression or super */ null && (SettingsTab)));
+;// ./assets/jsx/backup-panel/components/file-dropzone/index.jsx
+
+
+var FileDropzone = function FileDropzone(_ref) {
+  var isDragging = _ref.isDragging,
+    onDrop = _ref.onDrop,
+    onDragOver = _ref.onDragOver,
+    onDragEnter = _ref.onDragEnter,
+    onDragLeave = _ref.onDragLeave,
+    onFileSelect = _ref.onFileSelect,
+    file = _ref.file,
+    formatFileSize = _ref.formatFileSize,
+    describedBy = _ref.describedBy;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pe-dropzone ".concat(isDragging ? 'pe-dropzone--active' : ''),
+    onDrop: onDrop,
+    onDragOver: onDragOver,
+    onDragEnter: onDragEnter,
+    onDragLeave: onDragLeave
+  }, /*#__PURE__*/React.createElement("p", null, (0,external_wp_i18n_namespaceObject.__)('Drop a .json file here', 'post-expirator')), /*#__PURE__*/React.createElement("p", null, (0,external_wp_i18n_namespaceObject.__)('or', 'post-expirator')), /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.FormFileUpload, {
+    accept: ".json,application/json,text/json,text/plain",
+    onChange: onFileSelect,
+    className: "is-primary",
+    "aria-describedby": describedBy
+  }, (0,external_wp_i18n_namespaceObject.__)('Select a .json file', 'post-expirator')), file && /*#__PURE__*/React.createElement("div", {
+    className: "pe-settings-tab__import-file-upload-info"
+  }, /*#__PURE__*/React.createElement("p", null, (0,external_wp_i18n_namespaceObject.__)('Selected file', 'post-expirator'), ": ", file.name), /*#__PURE__*/React.createElement("p", null, (0,external_wp_i18n_namespaceObject.__)('File size', 'post-expirator'), ": ", formatFileSize(file.size))));
+};
+;// ./assets/jsx/backup-panel/utils/file.jsx
+var formatFileSize = function formatFileSize(bytes) {
+  if (bytes === 0) return '0 Bytes';
+  var k = 1024;
+  var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  var i = Math.floor(Math.log(bytes) / Math.log(k));
+  return "".concat(parseFloat((bytes / Math.pow(k, i)).toFixed(2)), " ").concat(sizes[i]);
+};
+var readJsonFile = function readJsonFile(file) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var content = JSON.parse(e.target.result);
+        resolve(content);
+      } catch (error) {
+        reject(new Error('Invalid JSON file content.'));
+      }
+    };
+    reader.onerror = function () {
+      reject(new Error('Error reading file.'));
+    };
+    reader.readAsText(file);
+  });
+};
+;// ./assets/jsx/backup-panel/components/selectable-list/index.jsx
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+
+
+
+var SelectableList = function SelectableList(_ref) {
+  var items = _ref.items,
+    selectedItems = _ref.selectedItems,
+    onSelect = _ref.onSelect;
+  var handleSelectAll = function handleSelectAll() {
+    onSelect(items.map(function (item) {
+      return item.id;
+    }));
+  };
+  var handleUnselectAll = function handleUnselectAll() {
+    onSelect([]);
+  };
+  (0,external_wp_element_namespaceObject.useEffect)(function () {
+    handleSelectAll();
+  }, []);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "pe-settings-tab__backup-actions"
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    isLink: true,
+    onClick: handleSelectAll
+  }, (0,external_wp_i18n_namespaceObject.__)('Select all', 'post-expirator')), " |", /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    isLink: true,
+    onClick: handleUnselectAll
+  }, (0,external_wp_i18n_namespaceObject.__)('Unselect all', 'post-expirator')))), /*#__PURE__*/React.createElement("ul", null, items.map(function (item) {
+    return /*#__PURE__*/React.createElement("li", {
+      key: item.id
+    }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.CheckboxControl, {
+      label: /*#__PURE__*/React.createElement(React.Fragment, null, item.title, item.status && /*#__PURE__*/React.createElement("span", {
+        className: "pe-settings-tab__backup-status"
+      }, "[", item.status, "]")),
+      checked: selectedItems.includes(item.id),
+      onChange: function onChange(value) {
+        if (value) {
+          onSelect([].concat(_toConsumableArray(selectedItems), [item.id]));
+        } else {
+          onSelect(selectedItems.filter(function (id) {
+            return id !== item.id;
+          }));
+        }
+      }
+    }));
+  })));
+};
+/* harmony default export */ const selectable_list = ((/* unused pure expression or super */ null && (SelectableList)));
+;// ./assets/jsx/backup-panel/components/tabs-content/components/settings-list.jsx
+
+
+
+var SettingsList = function SettingsList(_ref) {
+  var items = _ref.items,
+    label = _ref.label,
+    isLoading = _ref.isLoading,
+    onCheckboxChange = _ref.onCheckboxChange,
+    checked = _ref.checked,
+    selectedItems = _ref.selectedItems,
+    onSelectItems = _ref.onSelectItems,
+    className = _ref.className;
+  return /*#__PURE__*/React.createElement("div", {
+    className: className
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.CheckboxControl, {
+    label: label,
+    checked: checked && items.length > 0,
+    onChange: onCheckboxChange,
+    disabled: items.length === 0
+  }), items.length === 0 && !isLoading && /*#__PURE__*/React.createElement("p", {
+    className: "pe-settings-tab__export-no-items"
+  }, (0,external_wp_i18n_namespaceObject.__)('No items found.', 'post-expirator')), isLoading && /*#__PURE__*/React.createElement("p", {
+    className: "pe-settings-tab__export-loading"
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Spinner, null), (0,external_wp_i18n_namespaceObject.__)('Loading items, please wait...', 'post-expirator')), checked && items.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "pe-settings-tab__backup-container"
+  }, /*#__PURE__*/React.createElement(SelectableList, {
+    items: items,
+    selectedItems: selectedItems,
+    onSelect: onSelectItems
+  })));
+};
+/* harmony default export */ const settings_list = ((/* unused pure expression or super */ null && (SettingsList)));
+;// ./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-import.jsx
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || tab_import_unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function tab_import_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return tab_import_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? tab_import_arrayLikeToArray(r, a) : void 0; } }
+function tab_import_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+var TabImport = function TabImport(_ref) {
+  var isImporting = _ref.isImporting,
+    handleImport = _ref.handleImport,
+    onCancel = _ref.onCancel,
+    fileContent = _ref.fileContent,
+    onSelectWorkflows = _ref.onSelectWorkflows,
+    onSelectSettings = _ref.onSelectSettings,
+    settingsOptions = _ref.settingsOptions;
+  var _useState = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState2 = _slicedToArray(_useState, 2),
+    selectedWorkflows = _useState2[0],
+    setSelectedWorkflows = _useState2[1];
+  var _useState3 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState4 = _slicedToArray(_useState3, 2),
+    selectedSettings = _useState4[0],
+    setSelectedSettings = _useState4[1];
+  var _useState5 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState6 = _slicedToArray(_useState5, 2),
+    workflows = _useState6[0],
+    setWorkflows = _useState6[1];
+  var _useState7 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState8 = _slicedToArray(_useState7, 2),
+    settings = _useState8[0],
+    setSettings = _useState8[1];
+  var _useState9 = (0,external_wp_element_namespaceObject.useState)(true),
+    _useState0 = _slicedToArray(_useState9, 2),
+    importActionWorkflows = _useState0[0],
+    setImportActionWorkflows = _useState0[1];
+  var _useState1 = (0,external_wp_element_namespaceObject.useState)(true),
+    _useState10 = _slicedToArray(_useState1, 2),
+    importActionSettings = _useState10[0],
+    setImportActionSettings = _useState10[1];
+  (0,external_wp_element_namespaceObject.useEffect)(function () {
+    if (!fileContent) {
+      return;
+    }
+    if (fileContent.workflows && fileContent.workflows.length > 0) {
+      setWorkflows(fileContent.workflows);
+    }
+    if (fileContent.settings && Object.keys(fileContent.settings).length > 0) {
+      var filteredSettings = [];
+      Object.keys(fileContent.settings).forEach(function (setting) {
+        var settingData = settingsOptions.find(function (option) {
+          return option.id === setting;
+        });
+        if (settingData) {
+          filteredSettings.push(settingData);
+        }
+      });
+      setSettings(filteredSettings);
+    }
+  }, [fileContent]);
+  (0,external_wp_element_namespaceObject.useEffect)(function () {
+    if (!importActionWorkflows) {
+      setSelectedWorkflows([]);
+    }
+    if (!importActionSettings) {
+      setSelectedSettings([]);
+    }
+  }, [importActionWorkflows, importActionSettings]);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", null, (0,external_wp_i18n_namespaceObject.__)('Select the content you want to import.', 'post-expirator')), /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.__experimentalVStack, {
+    className: "pe-settings-tab__export"
+  }, workflows.length > 0 && /*#__PURE__*/React.createElement(SettingsList, {
+    items: workflows,
+    label: (0,external_wp_i18n_namespaceObject.__)('Action Workflows', 'post-expirator'),
+    checked: importActionWorkflows,
+    onCheckboxChange: function onCheckboxChange(value) {
+      return setImportActionWorkflows(value);
+    },
+    selectedItems: selectedWorkflows,
+    onSelectItems: function onSelectItems(items) {
+      setSelectedWorkflows(items);
+      onSelectWorkflows(items);
+    },
+    className: "pe-settings-tab__export-workflows"
+  }), settings.length > 0 && /*#__PURE__*/React.createElement(SettingsList, {
+    items: settings,
+    label: (0,external_wp_i18n_namespaceObject.__)('Action Settings', 'post-expirator'),
+    checked: importActionSettings,
+    onCheckboxChange: function onCheckboxChange(value) {
+      return setImportActionSettings(value);
+    },
+    selectedItems: selectedSettings,
+    onSelectItems: function onSelectItems(items) {
+      setSelectedSettings(items);
+      onSelectSettings(items);
+    },
+    className: "pe-settings-tab__export-settings"
+  }), workflows.length === 0 && settings.length === 0 && /*#__PURE__*/React.createElement("p", null, (0,external_wp_i18n_namespaceObject.__)('No workflows or settings found in the file.', 'post-expirator'))), /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.__experimentalHStack, {
+    className: "pe-settings-tab__import-file-upload-actions"
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    isPrimary: true,
+    isBusy: isImporting,
+    onClick: handleImport,
+    disabled: selectedWorkflows.length === 0 && selectedSettings.length === 0
+  }, (0,external_wp_i18n_namespaceObject.__)('Import', 'post-expirator')), /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    variant: "secondary",
+    onClick: onCancel
+  }, (0,external_wp_i18n_namespaceObject.__)('Cancel and select a different file', 'post-expirator'))));
+};
+/* harmony default export */ const tab_import = ((/* unused pure expression or super */ null && (TabImport)));
+;// ./assets/jsx/backup-panel/components/json-preview.jsx
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+
+
+var ReactJson = (0,external_wp_element_namespaceObject.lazy)(function () {
+  return __webpack_require__.e(/* import() */ 360).then(__webpack_require__.t.bind(__webpack_require__, 1360, 23));
+});
+var JsonPreview = function JsonPreview(_ref) {
+  var content = _ref.content;
+  var reactJSONParams = {
+    collapsed: 1,
+    collapseStringsAfterLength: 50,
+    displayDataTypes: false,
+    displayObjectSize: false,
+    enableClipboard: false
+  };
+  var lazyLoadLoading = /*#__PURE__*/React.createElement("div", null, (0,external_wp_i18n_namespaceObject.__)('Loading...', 'post-expirator'));
+  var formattedJson = '';
+  try {
+    formattedJson = JSON.stringify(content, null, 2);
+  } catch (error) {
+    formattedJson = String(content);
+  }
+
+  // The tree viewer's expand/collapse toggles can't be reached by keyboard,
+  // so the full formatted JSON is also available in a native <details>.
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pe-settings-tab__import-file-upload-preview"
+  }, /*#__PURE__*/React.createElement(external_wp_element_namespaceObject.Suspense, {
+    fallback: lazyLoadLoading
+  }, /*#__PURE__*/React.createElement(ReactJson, _extends({
+    src: content
+  }, reactJSONParams))), /*#__PURE__*/React.createElement("details", {
+    className: "pe-settings-tab__import-file-upload-preview-text",
+    style: {
+      marginTop: '12px'
+    }
+  }, /*#__PURE__*/React.createElement("summary", null, (0,external_wp_i18n_namespaceObject.__)('Show the full data as text', 'post-expirator')), /*#__PURE__*/React.createElement("pre", {
+    tabIndex: 0,
+    role: "region",
+    "aria-label": (0,external_wp_i18n_namespaceObject.__)('Full data as JSON', 'post-expirator'),
+    style: {
+      maxHeight: '400px',
+      overflow: 'auto',
+      whiteSpace: 'pre',
+      margin: '8px 0 0'
+    }
+  }, formattedJson)));
+};
+;// ./assets/jsx/backup-panel/components/tabs-content/components/tabs/tab-preview.jsx
+
+
+
+var TabPreview = function TabPreview(_ref) {
+  var content = _ref.content,
+    onCancel = _ref.onCancel;
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(JsonPreview, {
+    content: content
+  }), /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.__experimentalHStack, {
+    className: "pe-settings-tab__import-file-upload-actions"
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    variant: "secondary",
+    onClick: onCancel
+  }, (0,external_wp_i18n_namespaceObject.__)('Cancel and select a different file', 'post-expirator'))));
+};
+/* harmony default export */ const tab_preview = ((/* unused pure expression or super */ null && (TabPreview)));
+;// external "wp.data"
+const external_wp_data_namespaceObject = wp.data;
+;// ./assets/jsx/backup-panel/components/tabs-content/hooks/settings-import.jsx
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _regeneratorRuntime() { "use strict"; var r = _regenerator(), e = r.m(_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, _regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new _OverloadYield(r, e); }, AsyncIterator: _regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? _regeneratorAsyncGen : _regeneratorAsync)(a(r), e, t, o, u); }, keys: _regeneratorKeys, values: _regeneratorValues }; })(); }
+function _regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(_typeof(e) + " is not iterable"); }
+function _regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
+function _regeneratorAsync(n, e, r, t, o) { var a = _regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
+function _regeneratorAsyncGen(r, e, t, o, n) { return new _regeneratorAsyncIterator(_regenerator().w(r, e, t, o), n || Promise); }
+function _regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof _OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (_regeneratorDefine2(_regeneratorAsyncIterator.prototype), _regeneratorDefine2(_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), _regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function _OverloadYield(e, d) { this.v = e, this.k = d; }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
+
+
+var useSettingsImport = function useSettingsImport() {
+  var _useDispatch = (0,external_wp_data_namespaceObject.useDispatch)('core/notices'),
+    createSuccessNotice = _useDispatch.createSuccessNotice,
+    createErrorNotice = _useDispatch.createErrorNotice;
+  var importSettings = /*#__PURE__*/function () {
+    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee(_ref) {
+      var workflowsToImport, settingsToImport, formData, wpNonce, response, data;
+      return _regeneratorRuntime().wrap(function _callee$(_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            workflowsToImport = _ref.workflowsToImport, settingsToImport = _ref.settingsToImport;
+            formData = new FormData();
+            formData.append('data', JSON.stringify({
+              workflows: workflowsToImport,
+              settings: settingsToImport
+            }));
+            wpNonce = wp.apiFetch.nonceMiddleware ? wp.apiFetch.nonceMiddleware.nonce : '';
+            _context.prev = 4;
+            _context.next = 7;
+            return fetch("".concat(futureBackupPanelData.apiRoot, "publishpress-future/v1/backup/import"), {
+              method: 'POST',
+              headers: {
+                'X-WP-Nonce': wpNonce
+              },
+              body: formData,
+              credentials: 'same-origin'
+            });
+          case 7:
+            response = _context.sent;
+            _context.next = 10;
+            return response.json();
+          case 10:
+            data = _context.sent;
+            if (!data.ok) {
+              _context.next = 14;
+              break;
+            }
+            createSuccessNotice(data.message || (0,external_wp_i18n_namespaceObject.__)('Settings imported successfully.', 'post-expirator'), {
+              type: 'snackbar',
+              isDismissible: true,
+              actions: [],
+              autoDismiss: true,
+              explicitDismiss: true,
+              icon: /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Dashicon, {
+                icon: "yes"
+              })
+            });
+            return _context.abrupt("return", true);
+          case 14:
+            throw new Error(data.message);
+          case 17:
+            _context.prev = 17;
+            _context.t0 = _context["catch"](4);
+            createErrorNotice(_context.t0.message || (0,external_wp_i18n_namespaceObject.__)('Failed to import settings.', 'post-expirator'), {
+              type: 'snackbar',
+              isDismissible: true,
+              actions: [],
+              autoDismiss: true,
+              explicitDismiss: true,
+              icon: /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Dashicon, {
+                icon: "warning"
+              })
+            });
+            return _context.abrupt("return", false);
+          case 21:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee, null, [[4, 17]]);
+    }));
+    return function importSettings(_x) {
+      return _ref2.apply(this, arguments);
+    };
+  }();
+  return {
+    importSettings: importSettings
+  };
+};
+/* harmony default export */ const settings_import = ((/* unused pure expression or super */ null && (useSettingsImport)));
+;// ./assets/jsx/backup-panel/components/tabs-content/hooks/file-validation.jsx
+function file_validation_typeof(o) { "@babel/helpers - typeof"; return file_validation_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, file_validation_typeof(o); }
+function file_validation_regeneratorRuntime() { "use strict"; var r = file_validation_regenerator(), e = r.m(file_validation_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, file_validation_regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (file_validation_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new file_validation_OverloadYield(r, e); }, AsyncIterator: file_validation_regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? file_validation_regeneratorAsyncGen : file_validation_regeneratorAsync)(a(r), e, t, o, u); }, keys: file_validation_regeneratorKeys, values: file_validation_regeneratorValues }; })(); }
+function file_validation_regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(file_validation_typeof(e) + " is not iterable"); }
+function file_validation_regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
+function file_validation_regeneratorAsync(n, e, r, t, o) { var a = file_validation_regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
+function file_validation_regeneratorAsyncGen(r, e, t, o, n) { return new file_validation_regeneratorAsyncIterator(file_validation_regenerator().w(r, e, t, o), n || Promise); }
+function file_validation_regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof file_validation_OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (file_validation_regeneratorDefine2(file_validation_regeneratorAsyncIterator.prototype), file_validation_regeneratorDefine2(file_validation_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), file_validation_regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
+function file_validation_regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return file_validation_regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (file_validation_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, file_validation_regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, file_validation_regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), file_validation_regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", file_validation_regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), file_validation_regeneratorDefine2(u), file_validation_regeneratorDefine2(u, o, "Generator"), file_validation_regeneratorDefine2(u, n, function () { return this; }), file_validation_regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (file_validation_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function file_validation_regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } file_validation_regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { file_validation_regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, file_validation_regeneratorDefine2(e, r, n, t); }
+function file_validation_OverloadYield(e, d) { this.v = e, this.k = d; }
+function file_validation_asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function file_validation_asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { file_validation_asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { file_validation_asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
+var useFileValidation = function useFileValidation() {
+  var validateFile = /*#__PURE__*/function () {
+    var _ref2 = file_validation_asyncToGenerator(/*#__PURE__*/file_validation_regeneratorRuntime().mark(function _callee(_ref) {
+      var file, onError, onSuccess, fileExtension;
+      return file_validation_regeneratorRuntime().wrap(function _callee$(_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            file = _ref.file, onError = _ref.onError, onSuccess = _ref.onSuccess;
+            fileExtension = file.name.split('.').pop();
+            if (!(fileExtension !== 'json')) {
+              _context.next = 5;
+              break;
+            }
+            onError((0,external_wp_i18n_namespaceObject.__)('Invalid file type. Please upload a .json file.', 'post-expirator'));
+            return _context.abrupt("return");
+          case 5:
+            try {
+              onSuccess();
+            } catch (error) {
+              onError(error.message);
+            }
+          case 6:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee);
+    }));
+    return function validateFile(_x) {
+      return _ref2.apply(this, arguments);
+    };
+  }();
+  return {
+    validateFile: validateFile
+  };
+};
+/* harmony default export */ const file_validation = ((/* unused pure expression or super */ null && (useFileValidation)));
+// EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js
+var injectStylesIntoStyleTag = __webpack_require__(5072);
+var injectStylesIntoStyleTag_default = /*#__PURE__*/__webpack_require__.n(injectStylesIntoStyleTag);
+// EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleDomAPI.js
+var styleDomAPI = __webpack_require__(7825);
+var styleDomAPI_default = /*#__PURE__*/__webpack_require__.n(styleDomAPI);
+// EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/insertBySelector.js
+var insertBySelector = __webpack_require__(7659);
+var insertBySelector_default = /*#__PURE__*/__webpack_require__.n(insertBySelector);
+// EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/setAttributesWithoutAttributes.js
+var setAttributesWithoutAttributes = __webpack_require__(5056);
+var setAttributesWithoutAttributes_default = /*#__PURE__*/__webpack_require__.n(setAttributesWithoutAttributes);
+// EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/insertStyleElement.js
+var insertStyleElement = __webpack_require__(540);
+var insertStyleElement_default = /*#__PURE__*/__webpack_require__.n(insertStyleElement);
+// EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleTagTransform.js
+var styleTagTransform = __webpack_require__(1113);
+var styleTagTransform_default = /*#__PURE__*/__webpack_require__.n(styleTagTransform);
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/components/tabs-content/style.css
+var style = __webpack_require__(64);
+;// ./assets/jsx/backup-panel/components/tabs-content/style.css
+
+      
+      
+      
+      
+      
+      
+      
+      
+      
+
+var options = {};
+
+options.styleTagTransform = (styleTagTransform_default());
+options.setAttributes = (setAttributesWithoutAttributes_default());
+options.insert = insertBySelector_default().bind(null, "head");
+options.domAPI = (styleDomAPI_default());
+options.insertStyleElement = (insertStyleElement_default());
+
+var update = injectStylesIntoStyleTag_default()(style/* default */.A, options);
+
+
+
+
+       /* harmony default export */ const tabs_content_style = (style/* default */.A && style/* default */.A.locals ? style/* default */.A.locals : undefined);
+
+;// ./assets/jsx/backup-panel/components/tabs-content/import.jsx
+function import_typeof(o) { "@babel/helpers - typeof"; return import_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, import_typeof(o); }
+function import_regeneratorRuntime() { "use strict"; var r = import_regenerator(), e = r.m(import_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, import_regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (import_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new import_OverloadYield(r, e); }, AsyncIterator: import_regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? import_regeneratorAsyncGen : import_regeneratorAsync)(a(r), e, t, o, u); }, keys: import_regeneratorKeys, values: import_regeneratorValues }; })(); }
+function import_regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(import_typeof(e) + " is not iterable"); }
+function import_regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
+function import_regeneratorAsync(n, e, r, t, o) { var a = import_regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
+function import_regeneratorAsyncGen(r, e, t, o, n) { return new import_regeneratorAsyncIterator(import_regenerator().w(r, e, t, o), n || Promise); }
+function import_regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof import_OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (import_regeneratorDefine2(import_regeneratorAsyncIterator.prototype), import_regeneratorDefine2(import_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), import_regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
+function import_regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return import_regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (import_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, import_regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, import_regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), import_regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", import_regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), import_regeneratorDefine2(u), import_regeneratorDefine2(u, o, "Generator"), import_regeneratorDefine2(u, n, function () { return this; }), import_regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (import_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function import_regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } import_regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { import_regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, import_regeneratorDefine2(e, r, n, t); }
+function import_OverloadYield(e, d) { this.v = e, this.k = d; }
+function import_asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function import_asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { import_asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { import_asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function import_slicedToArray(r, e) { return import_arrayWithHoles(r) || import_iterableToArrayLimit(r, e) || import_unsupportedIterableToArray(r, e) || import_nonIterableRest(); }
+function import_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function import_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return import_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? import_arrayLikeToArray(r, a) : void 0; } }
+function import_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function import_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function import_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+
+
+
+
+
+
+var ImportTab = function ImportTab() {
+  var _useState = (0,external_wp_element_namespaceObject.useState)(false),
+    _useState2 = import_slicedToArray(_useState, 2),
+    isImporting = _useState2[0],
+    setIsImporting = _useState2[1];
+  var _useState3 = (0,external_wp_element_namespaceObject.useState)(null),
+    _useState4 = import_slicedToArray(_useState3, 2),
+    file = _useState4[0],
+    setFile = _useState4[1];
+  var _useState5 = (0,external_wp_element_namespaceObject.useState)(null),
+    _useState6 = import_slicedToArray(_useState5, 2),
+    fileContent = _useState6[0],
+    setFileContent = _useState6[1];
+  var _useState7 = (0,external_wp_element_namespaceObject.useState)(false),
+    _useState8 = import_slicedToArray(_useState7, 2),
+    validFile = _useState8[0],
+    setValidFile = _useState8[1];
+  var _useState9 = (0,external_wp_element_namespaceObject.useState)(null),
+    _useState0 = import_slicedToArray(_useState9, 2),
+    validationError = _useState0[0],
+    setValidationError = _useState0[1];
+  var _useState1 = (0,external_wp_element_namespaceObject.useState)(false),
+    _useState10 = import_slicedToArray(_useState1, 2),
+    isDragging = _useState10[0],
+    setIsDragging = _useState10[1];
+  var _useState11 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState12 = import_slicedToArray(_useState11, 2),
+    selectedWorkflowsData = _useState12[0],
+    setSelectedWorkflowsData = _useState12[1];
+  var _useState13 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState14 = import_slicedToArray(_useState13, 2),
+    selectedSettingsData = _useState14[0],
+    setSelectedSettingsData = _useState14[1];
+  var _useSettingsImport = useSettingsImport(),
+    importSettings = _useSettingsImport.importSettings;
+  var _useFileValidation = useFileValidation(),
+    validateFile = _useFileValidation.validateFile;
+  var handleImport = /*#__PURE__*/function () {
+    var _ref = import_asyncToGenerator(/*#__PURE__*/import_regeneratorRuntime().mark(function _callee() {
+      var result;
+      return import_regeneratorRuntime().wrap(function _callee$(_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            setIsImporting(true);
+            _context.next = 3;
+            return importSettings({
+              workflowsToImport: selectedWorkflowsData,
+              settingsToImport: selectedSettingsData
+            });
+          case 3:
+            result = _context.sent;
+            setIsImporting(false);
+            if (result) {
+              setIsImporting(false);
+              setFile(null);
+              setFileContent(null);
+              setValidFile(false);
+              setValidationError(null);
+              setSelectedWorkflowsData([]);
+              setSelectedSettingsData({});
+            }
+          case 6:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee);
+    }));
+    return function handleImport() {
+      return _ref.apply(this, arguments);
+    };
+  }();
+  var handleFileSelect = /*#__PURE__*/function () {
+    var _ref2 = import_asyncToGenerator(/*#__PURE__*/import_regeneratorRuntime().mark(function _callee2(file) {
+      return import_regeneratorRuntime().wrap(function _callee2$(_context2) {
+        while (1) switch (_context2.prev = _context2.next) {
+          case 0:
+            setFile(file);
+            validateFile({
+              file: file,
+              onError: handleValidationError,
+              onSuccess: handleValidationSuccess
+            });
+            _context2.t0 = setFileContent;
+            _context2.next = 5;
+            return readJsonFile(file);
+          case 5:
+            _context2.t1 = _context2.sent;
+            (0, _context2.t0)(_context2.t1);
+          case 7:
+          case "end":
+            return _context2.stop();
+        }
+      }, _callee2);
+    }));
+    return function handleFileSelect(_x) {
+      return _ref2.apply(this, arguments);
+    };
+  }();
+  var handleCancel = function handleCancel() {
+    setFile(null);
+    setFileContent(null);
+    setValidFile(false);
+    setValidationError(null);
+    setSelectedWorkflowsData([]);
+    setSelectedSettingsData({});
+  };
+  var handleValidationError = function handleValidationError(message) {
+    setValidFile(false);
+    setValidationError(message);
+  };
+  var handleValidationSuccess = function handleValidationSuccess() {
+    setValidFile(true);
+    setValidationError(null);
+  };
+  var onSelectWorkflows = function onSelectWorkflows(items) {
+    var workflowsData = [];
+    items.forEach(function (workflowId) {
+      var data = fileContent === null || fileContent === void 0 ? void 0 : fileContent.workflows.find(function (workflow) {
+        return workflow.id === workflowId;
+      });
+      if (data) {
+        workflowsData.push(data);
+      }
+    });
+    setSelectedWorkflowsData(workflowsData);
+  };
+  var onSelectSettings = function onSelectSettings(items) {
+    var settingsData = {};
+    items.forEach(function (settingName) {
+      var data = fileContent === null || fileContent === void 0 ? void 0 : fileContent.settings[settingName];
+      if (data) {
+        settingsData[settingName] = data;
+      }
+    });
+    setSelectedSettingsData(settingsData);
+  };
+  var settingsOptions = [{
+    title: (0,external_wp_i18n_namespaceObject.__)('Post Types', 'post-expirator'),
+    id: 'postTypesDefaults'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('General', 'post-expirator'),
+    id: 'general'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Notifications', 'post-expirator'),
+    id: 'notifications'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Display', 'post-expirator'),
+    id: 'display'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Admin', 'post-expirator'),
+    id: 'admin'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Advanced', 'post-expirator'),
+    id: 'advanced'
+  }];
+  return /*#__PURE__*/React.createElement(SettingsTab, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Import', 'post-expirator'),
+    description: (0,external_wp_i18n_namespaceObject.__)('Import the plugin settings or workflows from a .json file.', 'post-expirator')
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.__experimentalVStack, {
+    className: "pe-settings-tab__import-file-upload"
+  }, !validFile && /*#__PURE__*/React.createElement(FileDropzone, {
+    isDragging: isDragging,
+    onDrop: function onDrop(e) {
+      e.preventDefault();
+      handleFileSelect(e.dataTransfer.files[0]);
+    },
+    onDragOver: function onDragOver(e) {
+      return e.preventDefault();
+    },
+    onDragEnter: function onDragEnter(e) {
+      e.preventDefault();
+      setIsDragging(true);
+    },
+    onDragLeave: function onDragLeave(e) {
+      e.preventDefault();
+      if (e.currentTarget === e.target) {
+        setIsDragging(false);
+      }
+    },
+    onFileSelect: function onFileSelect(event) {
+      handleFileSelect(event.currentTarget.files[0]);
+    },
+    file: file,
+    formatFileSize: formatFileSize,
+    describedBy: validationError ? 'pe-import-validation-error' : undefined
+  }), validFile && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.__experimentalVStack, {
+    className: "pe-settings-tab__import-file-upload-info"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "pe-settings-tab__import-file-upload-info-label"
+  }, (0,external_wp_i18n_namespaceObject.__)('Selected file', 'post-expirator'), ":"), " ", file.name), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "pe-settings-tab__import-file-upload-info-label"
+  }, (0,external_wp_i18n_namespaceObject.__)('File size', 'post-expirator'), ":"), " ", formatFileSize(file.size))), /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.TabPanel, {
+    className: "pe-settings-tab__import-tabs",
+    tabs: [{
+      name: 'content',
+      title: (0,external_wp_i18n_namespaceObject.__)('Select Content to Import', 'post-expirator'),
+      className: 'pe-settings-tab__import-preview-tab pe-settings-tab__import-preview-tab-content'
+    }, {
+      name: 'json',
+      title: (0,external_wp_i18n_namespaceObject.__)('Raw Data Preview', 'post-expirator'),
+      className: 'pe-settings-tab__import-preview-tab pe-settings-tab__import-preview-tab-json'
+    }]
+  }, function (tab) {
+    if (tab.name === 'content') {
+      return /*#__PURE__*/React.createElement(TabImport, {
+        isImporting: isImporting,
+        handleImport: handleImport,
+        onCancel: handleCancel,
+        fileContent: fileContent,
+        onSelectWorkflows: onSelectWorkflows,
+        onSelectSettings: onSelectSettings,
+        settingsOptions: settingsOptions
+      });
+    }
+    if (tab.name === 'json') {
+      return /*#__PURE__*/React.createElement(TabPreview, {
+        content: fileContent,
+        onCancel: handleCancel
+      });
+    }
+    return null;
+  })), validationError && /*#__PURE__*/React.createElement("p", {
+    className: "error",
+    id: "pe-import-validation-error",
+    role: "alert"
+  }, validationError)));
+};
+/* harmony default export */ const tabs_content_import = (ImportTab);
+;// external "wp.url"
+const external_wp_url_namespaceObject = wp.url;
+;// ./assets/jsx/backup-panel/components/tabs-content/hooks/export.jsx
+function export_typeof(o) { "@babel/helpers - typeof"; return export_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, export_typeof(o); }
+function export_regeneratorRuntime() { "use strict"; var r = export_regenerator(), e = r.m(export_regeneratorRuntime), t = (Object.getPrototypeOf ? Object.getPrototypeOf(e) : e.__proto__).constructor; function n(r) { var e = "function" == typeof r && r.constructor; return !!e && (e === t || "GeneratorFunction" === (e.displayName || e.name)); } var o = { throw: 1, return: 2, break: 3, continue: 3 }; function a(r) { var e, t; return function (n) { e || (e = { stop: function stop() { return t(n.a, 2); }, catch: function _catch() { return n.v; }, abrupt: function abrupt(r, e) { return t(n.a, o[r], e); }, delegateYield: function delegateYield(r, o, a) { return e.resultName = o, t(n.d, export_regeneratorValues(r), a); }, finish: function finish(r) { return t(n.f, r); } }, t = function t(r, _t, o) { n.p = e.prev, n.n = e.next; try { return r(_t, o); } finally { e.next = n.n; } }), e.resultName && (e[e.resultName] = n.v, e.resultName = void 0), e.sent = n.v, e.next = n.n; try { return r.call(this, e); } finally { n.p = e.prev, n.n = e.next; } }; } return (export_regeneratorRuntime = function _regeneratorRuntime() { return { wrap: function wrap(e, t, n, o) { return r.w(a(e), t, n, o && o.reverse()); }, isGeneratorFunction: n, mark: r.m, awrap: function awrap(r, e) { return new export_OverloadYield(r, e); }, AsyncIterator: export_regeneratorAsyncIterator, async: function async(r, e, t, o, u) { return (n(e) ? export_regeneratorAsyncGen : export_regeneratorAsync)(a(r), e, t, o, u); }, keys: export_regeneratorKeys, values: export_regeneratorValues }; })(); }
+function export_regeneratorValues(e) { if (null != e) { var t = e["function" == typeof Symbol && Symbol.iterator || "@@iterator"], r = 0; if (t) return t.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) return { next: function next() { return e && r >= e.length && (e = void 0), { value: e && e[r++], done: !e }; } }; } throw new TypeError(export_typeof(e) + " is not iterable"); }
+function export_regeneratorKeys(e) { var n = Object(e), r = []; for (var t in n) r.unshift(t); return function e() { for (; r.length;) if ((t = r.pop()) in n) return e.value = t, e.done = !1, e; return e.done = !0, e; }; }
+function export_regeneratorAsync(n, e, r, t, o) { var a = export_regeneratorAsyncGen(n, e, r, t, o); return a.next().then(function (n) { return n.done ? n.value : a.next(); }); }
+function export_regeneratorAsyncGen(r, e, t, o, n) { return new export_regeneratorAsyncIterator(export_regenerator().w(r, e, t, o), n || Promise); }
+function export_regeneratorAsyncIterator(t, e) { function n(r, o, i, f) { try { var c = t[r](o), u = c.value; return u instanceof export_OverloadYield ? e.resolve(u.v).then(function (t) { n("next", t, i, f); }, function (t) { n("throw", t, i, f); }) : e.resolve(u).then(function (t) { c.value = t, i(c); }, function (t) { return n("throw", t, i, f); }); } catch (t) { f(t); } } var r; this.next || (export_regeneratorDefine2(export_regeneratorAsyncIterator.prototype), export_regeneratorDefine2(export_regeneratorAsyncIterator.prototype, "function" == typeof Symbol && Symbol.asyncIterator || "@asyncIterator", function () { return this; })), export_regeneratorDefine2(this, "_invoke", function (t, o, i) { function f() { return new e(function (e, r) { n(t, i, e, r); }); } return r = r ? r.then(f, f) : f(); }, !0); }
+function export_regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return export_regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i.return) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (export_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, export_regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, export_regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), export_regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", export_regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), export_regeneratorDefine2(u), export_regeneratorDefine2(u, o, "Generator"), export_regeneratorDefine2(u, n, function () { return this; }), export_regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (export_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function export_regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } export_regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { export_regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, export_regeneratorDefine2(e, r, n, t); }
+function export_OverloadYield(e, d) { this.v = e, this.k = d; }
+function export_asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function export_asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { export_asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { export_asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function export_slicedToArray(r, e) { return export_arrayWithHoles(r) || export_iterableToArrayLimit(r, e) || export_unsupportedIterableToArray(r, e) || export_nonIterableRest(); }
+function export_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function export_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return export_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? export_arrayLikeToArray(r, a) : void 0; } }
+function export_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function export_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function export_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+var useExport = function useExport(_ref) {
+  var apiUrl = _ref.apiUrl,
+    exportActionWorkflows = _ref.exportActionWorkflows,
+    exportActionSettings = _ref.exportActionSettings,
+    workflows = _ref.workflows,
+    settings = _ref.settings,
+    successNotice = _ref.successNotice,
+    errorNotice = _ref.errorNotice;
+  var _useState = (0,external_wp_element_namespaceObject.useState)(false),
+    _useState2 = export_slicedToArray(_useState, 2),
+    isExporting = _useState2[0],
+    setIsExporting = _useState2[1];
+  var apiRequestControllerRef = (0,external_wp_element_namespaceObject.useRef)(new AbortController());
+  var _wp = wp,
+    apiFetch = _wp.apiFetch;
+  var handleJsonDataDownload = function handleJsonDataDownload(resultData) {
+    // Create a blob with the JSON data
+    var jsonData = JSON.stringify(resultData, null, 2);
+    var blob = new Blob([jsonData], {
+      type: 'application/json'
+    });
+
+    // Create download link and trigger click
+    var downloadUrl = URL.createObjectURL(blob);
+    var date = new Date().toISOString().replace(':', '-').split('.')[0];
+    var link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = "publishpress-future-backup-".concat(date, ".json");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Clean up the URL object
+    URL.revokeObjectURL(downloadUrl);
+  };
+  var handleExport = /*#__PURE__*/function () {
+    var _ref2 = export_asyncToGenerator(/*#__PURE__*/export_regeneratorRuntime().mark(function _callee() {
+      var controller, signal, _dispatch, createSuccessNotice, createErrorNotice;
+      return export_regeneratorRuntime().wrap(function _callee$(_context) {
+        while (1) switch (_context.prev = _context.next) {
+          case 0:
+            setIsExporting(true);
+            controller = apiRequestControllerRef.current;
+            if (controller) {
+              controller.abort();
+            }
+            apiRequestControllerRef.current = new AbortController();
+            signal = apiRequestControllerRef.current.signal;
+            _dispatch = (0,external_wp_data_namespaceObject.dispatch)('core/notices'), createSuccessNotice = _dispatch.createSuccessNotice, createErrorNotice = _dispatch.createErrorNotice;
+            apiFetch({
+              path: (0,external_wp_url_namespaceObject.addQueryArgs)(apiUrl),
+              method: 'POST',
+              data: {
+                exportActionWorkflows: exportActionWorkflows,
+                exportActionSettings: exportActionSettings,
+                workflows: workflows,
+                settings: settings
+              },
+              signal: signal
+            }).then(function (result) {
+              setIsExporting(false);
+              handleJsonDataDownload(result.data);
+              createSuccessNotice(successNotice, {
+                type: 'snackbar',
+                isDismissible: true,
+                actions: [{
+                  label: (0,external_wp_i18n_namespaceObject.__)('Download', 'post-expirator'),
+                  onClick: function onClick() {
+                    handleJsonDataDownload(result.data);
+                  }
+                }],
+                icon: /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Dashicon, {
+                  icon: "yes"
+                }),
+                autoDismiss: true,
+                explicitDismiss: true
+              });
+            }).catch(function (error) {
+              if (error.name === 'AbortError') {
+                return;
+              }
+              createErrorNotice(errorNotice, {
+                type: 'snackbar',
+                isDismissible: true,
+                actions: [],
+                icon: /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Dashicon, {
+                  icon: "no"
+                }),
+                autoDismiss: true,
+                explicitDismiss: true
+              });
+              setIsExporting(false);
+            });
+          case 7:
+          case "end":
+            return _context.stop();
+        }
+      }, _callee);
+    }));
+    return function handleExport() {
+      return _ref2.apply(this, arguments);
+    };
+  }();
+  var handleExportCancel = function handleExportCancel() {
+    var controller = apiRequestControllerRef.current;
+    if (controller) {
+      controller.abort();
+    }
+  };
+  return {
+    handleExport: handleExport,
+    handleExportCancel: handleExportCancel,
+    isExporting: isExporting
+  };
+};
+/* harmony default export */ const hooks_export = ((/* unused pure expression or super */ null && (useExport)));
+;// ./assets/jsx/backup-panel/components/tabs-content/export.jsx
+function tabs_content_export_slicedToArray(r, e) { return tabs_content_export_arrayWithHoles(r) || tabs_content_export_iterableToArrayLimit(r, e) || tabs_content_export_unsupportedIterableToArray(r, e) || tabs_content_export_nonIterableRest(); }
+function tabs_content_export_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function tabs_content_export_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return tabs_content_export_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? tabs_content_export_arrayLikeToArray(r, a) : void 0; } }
+function tabs_content_export_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function tabs_content_export_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function tabs_content_export_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+var _wp = wp,
+  apiFetch = _wp.apiFetch;
+
+
+
+var ExportTab = function ExportTab() {
+  var _useState = (0,external_wp_element_namespaceObject.useState)(true),
+    _useState2 = tabs_content_export_slicedToArray(_useState, 2),
+    exportActionWorkflows = _useState2[0],
+    setExportActionWorkflows = _useState2[1];
+  var _useState3 = (0,external_wp_element_namespaceObject.useState)(true),
+    _useState4 = tabs_content_export_slicedToArray(_useState3, 2),
+    exportActionSettings = _useState4[0],
+    setExportActionSettings = _useState4[1];
+  var _useState5 = (0,external_wp_element_namespaceObject.useState)(false),
+    _useState6 = tabs_content_export_slicedToArray(_useState5, 2),
+    isLoadingWorkflows = _useState6[0],
+    setIsLoadingWorkflows = _useState6[1];
+  var _useState7 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState8 = tabs_content_export_slicedToArray(_useState7, 2),
+    workflows = _useState8[0],
+    setWorkflows = _useState8[1];
+  var _useState9 = (0,external_wp_element_namespaceObject.useState)([]),
+    _useState0 = tabs_content_export_slicedToArray(_useState9, 2),
+    selectedWorkflows = _useState0[0],
+    setSelectedWorkflows = _useState0[1];
+  var _useState1 = (0,external_wp_element_namespaceObject.useState)(['postTypesDefaults', 'general', 'notifications', 'display', 'admin', 'advanced']),
+    _useState10 = tabs_content_export_slicedToArray(_useState1, 2),
+    selectedSettings = _useState10[0],
+    setSelectedSettings = _useState10[1];
+  var settingsOptions = [{
+    title: (0,external_wp_i18n_namespaceObject.__)('Post Types', 'post-expirator'),
+    id: 'postTypesDefaults'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('General', 'post-expirator'),
+    id: 'general'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Notifications', 'post-expirator'),
+    id: 'notifications'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Display', 'post-expirator'),
+    id: 'display'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Admin', 'post-expirator'),
+    id: 'admin'
+  }, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Advanced', 'post-expirator'),
+    id: 'advanced'
+  }];
+  var _useExport = useExport({
+      apiUrl: (0,external_wp_url_namespaceObject.addQueryArgs)("publishpress-future/v1/backup/export"),
+      exportActionWorkflows: exportActionWorkflows,
+      exportActionSettings: exportActionSettings,
+      workflows: selectedWorkflows,
+      settings: selectedSettings,
+      successNotice: (0,external_wp_i18n_namespaceObject.__)('Settings exported successfully.', 'post-expirator'),
+      errorNotice: (0,external_wp_i18n_namespaceObject.__)('Failed to export settings.', 'post-expirator')
+    }),
+    handleExport = _useExport.handleExport,
+    handleExportCancel = _useExport.handleExportCancel,
+    isExporting = _useExport.isExporting;
+  (0,external_wp_element_namespaceObject.useEffect)(function () {
+    setIsLoadingWorkflows(true);
+    apiFetch({
+      path: (0,external_wp_url_namespaceObject.addQueryArgs)("publishpress-future/v1/backup/workflows")
+    }).then(function (result) {
+      setWorkflows(result.workflows);
+      setSelectedWorkflows(result.workflows.map(function (workflow) {
+        return workflow.id;
+      }));
+      setIsLoadingWorkflows(false);
+    });
+  }, []);
+  return /*#__PURE__*/React.createElement(SettingsTab, {
+    title: (0,external_wp_i18n_namespaceObject.__)('Export', 'post-expirator'),
+    description: (0,external_wp_i18n_namespaceObject.__)('Export the plugin settings and workflows to a .json file. This file can be imported later to restore the data or migrate to another site.', 'post-expirator')
+  }, /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.__experimentalVStack, {
+    className: "pe-settings-tab__export"
+  }, /*#__PURE__*/React.createElement(SettingsList, {
+    items: workflows,
+    label: (0,external_wp_i18n_namespaceObject.__)('Action Workflows', 'post-expirator'),
+    isLoading: isLoadingWorkflows,
+    checked: exportActionWorkflows,
+    onCheckboxChange: function onCheckboxChange(value) {
+      return setExportActionWorkflows(value);
+    },
+    selectedItems: selectedWorkflows,
+    onSelectItems: setSelectedWorkflows,
+    className: "pe-settings-tab__export-workflows"
+  }), /*#__PURE__*/React.createElement(SettingsList, {
+    items: settingsOptions,
+    label: (0,external_wp_i18n_namespaceObject.__)('Action Settings', 'post-expirator'),
+    checked: exportActionSettings,
+    onCheckboxChange: function onCheckboxChange(value) {
+      return setExportActionSettings(value);
+    },
+    selectedItems: selectedSettings,
+    onSelectItems: setSelectedSettings,
+    className: "pe-settings-tab__export-settings"
+  })), (exportActionWorkflows || exportActionSettings) && /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    isPrimary: true,
+    onClick: handleExport,
+    isBusy: isExporting,
+    disabled: isExporting
+  }, isExporting ? (0,external_wp_i18n_namespaceObject.__)('Exporting...', 'post-expirator') : (0,external_wp_i18n_namespaceObject.__)('Export', 'post-expirator')), isExporting && /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.Button, {
+    isLink: true,
+    onClick: handleExportCancel,
+    className: "pe-settings-tab__export-cancel-button"
+  }, (0,external_wp_i18n_namespaceObject.__)('Cancel', 'post-expirator')));
+};
+/* harmony default export */ const tabs_content_export = (ExportTab);
+;// ./assets/jsx/backup-panel/components/backup-panel.jsx
+function backup_panel_slicedToArray(r, e) { return backup_panel_arrayWithHoles(r) || backup_panel_iterableToArrayLimit(r, e) || backup_panel_unsupportedIterableToArray(r, e) || backup_panel_nonIterableRest(); }
+function backup_panel_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function backup_panel_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return backup_panel_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? backup_panel_arrayLikeToArray(r, a) : void 0; } }
+function backup_panel_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function backup_panel_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function backup_panel_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+
+var tabs = [{
+  label: (0,external_wp_i18n_namespaceObject.__)('Export', 'post-expirator'),
+  value: 'export'
+}, {
+  label: (0,external_wp_i18n_namespaceObject.__)('Import', 'post-expirator'),
+  value: 'import'
+}];
+
+/**
+ * Renders the export/import notices from the core/notices store. Snackbar
+ * announces each notice through wp.a11y when it appears.
+ */
+var BackupNotices = function BackupNotices() {
+  var notices = (0,external_wp_data_namespaceObject.useSelect)(function (select) {
+    return select('core/notices').getNotices();
+  }, []);
+  var _useDispatch = (0,external_wp_data_namespaceObject.useDispatch)('core/notices'),
+    removeNotice = _useDispatch.removeNotice;
+  var snackbarNotices = (notices || []).filter(function (notice) {
+    return notice.type === 'snackbar';
+  });
+  return /*#__PURE__*/React.createElement(external_wp_components_namespaceObject.SnackbarList, {
+    notices: snackbarNotices,
+    className: "pe-settings-tab__snackbar-list",
+    onRemove: function onRemove(noticeId) {
+      return removeNotice(noticeId);
+    }
+  });
+};
+var BackupPanel = function BackupPanel() {
+  var _useState = (0,external_wp_element_namespaceObject.useState)(),
+    _useState2 = backup_panel_slicedToArray(_useState, 2),
+    activeTab = _useState2[0],
+    setActiveTab = _useState2[1];
+  var getTabFromUrl = function getTabFromUrl() {
+    var url = new URL(window.location.href);
+    var tab = url.searchParams.get('tab');
+    if (tab && tabs.some(function (t) {
+      return t.value === tab;
+    })) {
+      return tab;
+    }
+    return tabs[0].value;
+  };
+  (0,external_wp_element_namespaceObject.useEffect)(function () {
+    var tab = getTabFromUrl();
+    setActiveTab(tab);
+  }, []);
+  if (!activeTab) {
+    return null;
+  }
+  var content = null;
+  if (activeTab === 'import') {
+    content = /*#__PURE__*/React.createElement(tabs_content_import, null);
+  }
+  if (activeTab === 'export') {
+    content = /*#__PURE__*/React.createElement(tabs_content_export, null);
+  }
+  return /*#__PURE__*/React.createElement(React.Fragment, null, content, /*#__PURE__*/React.createElement(BackupNotices, null));
+};
+/* harmony default export */ const backup_panel = (BackupPanel);
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./assets/jsx/backup-panel/css/general.css
+var general = __webpack_require__(4337);
+;// ./assets/jsx/backup-panel/css/general.css
+
+      
+      
+      
+      
+      
+      
+      
+      
+      
+
+var general_options = {};
+
+general_options.styleTagTransform = (styleTagTransform_default());
+general_options.setAttributes = (setAttributesWithoutAttributes_default());
+general_options.insert = insertBySelector_default().bind(null, "head");
+general_options.domAPI = (styleDomAPI_default());
+general_options.insertStyleElement = (insertStyleElement_default());
+
+var general_update = injectStylesIntoStyleTag_default()(general/* default */.A, general_options);
+
+
+
+
+       /* harmony default export */ const css_general = (general/* default */.A && general/* default */.A.locals ? general/* default */.A.locals : undefined);
+
+;// ./assets/jsx/backup-panel/index.jsx
 
 
 
 var container = document.getElementById("backup-panel");
 if (container) {
-  var component = /*#__PURE__*/React.createElement(_components_backup_panel__WEBPACK_IMPORTED_MODULE_1__["default"], null);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.createRoot)(container).render(component);
+  var component = /*#__PURE__*/React.createElement(backup_panel, null);
+  (0,external_wp_element_namespaceObject.createRoot)(container).render(component);
 }
-})();
-
 /******/ })()
 ;
 //# sourceMappingURL=backupPanel.js.map

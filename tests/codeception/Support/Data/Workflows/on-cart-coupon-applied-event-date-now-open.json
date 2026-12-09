@@ -1,0 +1,71 @@
+{
+    "nodes": [
+        {
+            "id": "couponDateNow_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-coupon-applied",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "ppcartCouponApplied1",
+                "settings": {
+                    "couponCodes": "SAVE10",
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_order"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    },
+                    "eventDateRange": {
+                        "start": "2010-01-01T00:00:00.000Z",
+                        "end": ""
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "couponDateNow_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "coupon now open range"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "couponDateNow_trigger",
+            "sourceHandle": "output",
+            "target": "couponDateNow_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "couponDateNow_trigger-output-couponDateNow_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}
