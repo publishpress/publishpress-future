@@ -3493,13 +3493,13 @@ var MODE_OPTIONS = [{
   label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("At exact date", "post-expirator")
 }, {
   value: MODE_FROM,
-  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("From date (open end)", "post-expirator")
+  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("After specific date", "post-expirator")
 }, {
   value: MODE_RANGE,
   label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("From date to specific date", "post-expirator")
 }, {
   value: MODE_UNTIL,
-  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Until specific date", "post-expirator")
+  label: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_2__.__)("Before specific date", "post-expirator")
 }];
 function normalizeRange(value) {
   if (!value || _typeof(value) !== "object") return _objectSpread({}, EMPTY_RANGE);
