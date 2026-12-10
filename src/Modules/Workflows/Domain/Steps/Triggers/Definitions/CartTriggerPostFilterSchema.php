@@ -31,7 +31,7 @@ class CartTriggerPostFilterSchema
     {
         return [
             [
-                'label' => __('Post Filter', 'post-expirator'),
+                'label' => __('Filter', 'post-expirator'),
                 'description' => __(
                     'Specify the criteria for orders that will trigger this action.',
                     'post-expirator'
@@ -68,7 +68,7 @@ class CartTriggerPostFilterSchema
     {
         return [
             [
-                'label' => __('Post Filter', 'post-expirator'),
+                'label' => __('Filter', 'post-expirator'),
                 'description' => __(
                     'Specify the criteria for subscriptions that will trigger this action.',
                     'post-expirator'
