@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Matches PublishPress Cart trigger field filters (products, coupon codes, statuses).
+ * Matches PublishPress Cart trigger field filters.
  *
  * @package     PublishPress\Future
  * @author      PublishPress
@@ -10,6 +10,9 @@
  */
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits;
+
+use PublishPress\Future\Framework\WordPress\Models\CurrentUserModel;
+use PublishPress\Future\Framework\WordPress\Models\UserModel;
 
 \defined('ABSPATH') || exit;
 
@@ -29,6 +32,56 @@ trait ValidatesCartTriggerFieldFilters
     private function getCartTriggerFilterSetting(string $name)
     {
         return $this->step['node']['data']['settings'][$name] ?? null;
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    private function passesCartCustomerFilter(int $postId, ?object $cartEntity = null): bool
+    {
+        $filter = $this->getCartTriggerFilterSetting('customerFilter');
+        $mode = $filter['mode'] ?? 'any';
+        if ($mode === 'any') {
+            return true;
+        }
+
+        // Before a coupon has an order, identify the shopper from the authenticated session.
+        // The checkout object can derive user_account from an email supplied by a guest.
+        $customerId = $postId > 0
+            ? $this->resolveCartCustomerUserId($postId, $cartEntity)
+            : (new CurrentUserModel())->getId();
+
+        $matches = match ($mode) {
+            'guest' => $customerId <= 0,
+            'user' => in_array($customerId, $this->normalizeCartFilterIntegerList($filter['userIds'] ?? []), true),
+            'role' => $this->cartCustomerMatchesRoles($customerId, $filter['roles'] ?? []),
+            default => false,
+        };
+
+        if (! $matches) {
+            $this->logger->debugWithArgs('Trigger skipped: Customer filter did not match for step %s.', $this->stepSlug);
+        }
+
+        return $matches;
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    private function cartCustomerMatchesRoles(int $customerId, mixed $selectedRoles): bool
+    {
+        if ($customerId <= 0 || ! is_array($selectedRoles)) {
+            return false;
+        }
+
+        $selectedRoles = array_filter($selectedRoles, 'is_string');
+        if ($selectedRoles === []) {
+            return false;
+        }
+
+        $customer = (new UserModel($customerId))->getUserInstance();
+
+        return $customer instanceof \WP_User && array_intersect($selectedRoles, $customer->roles) !== [];
     }
 
     /**

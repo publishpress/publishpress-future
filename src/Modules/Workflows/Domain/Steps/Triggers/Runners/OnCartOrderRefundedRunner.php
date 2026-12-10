@@ -192,6 +192,10 @@ class OnCartOrderRefundedRunner implements TriggerRunnerInterface
 
         $this->executionContext->setVariable('global.trigger.postId', $orderId);
 
+        if (! $this->passesCartCustomerFilter($orderId, $order)) {
+            return;
+        }
+
         if (
             ! $this->passesCartProductFilter(function () use ($orderId) {
                 return $this->resolveCartOrderProductIdsForFilter($orderId, null);

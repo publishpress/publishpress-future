@@ -32,12 +32,30 @@ class CartTriggerFieldFilterSchema
         return [
             [
                 'label' => __('Trigger Filters', 'post-expirator'),
-                'description' => __(
-                    'Leave a filter empty to allow any value. Every filter you fill must match.',
-                    'post-expirator'
-                ),
-                'fields' => $fields,
+                'description' => '',
+                'fields' => [...$fields, self::customerField()],
             ],
+        ];
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    private static function customerField(): array
+    {
+        return [
+            'name' => 'customerFilter',
+            'type' => 'cartCustomerFilter',
+            'label' => __('Customer', 'post-expirator'),
+            'settings' => [
+                'options' => [
+                    ['value' => 'any', 'label' => __('Any', 'post-expirator')],
+                    ['value' => 'guest', 'label' => __('Guest', 'post-expirator')],
+                    ['value' => 'user', 'label' => __('User', 'post-expirator')],
+                    ['value' => 'role', 'label' => __('User role', 'post-expirator')],
+                ],
+            ],
+            'default' => ['mode' => 'any'],
         ];
     }
 

@@ -28,6 +28,7 @@ import CustomOptions from "../data-fields/custom-options";
 import { InteractiveCustomOptions } from "../data-fields/interactive-custom-options";
 import Select from "../data-fields/select";
 import IntegerList from "../data-fields/integer-list";
+import CartCustomerFilter from "../data-fields/cart-customer-filter";
 import CartProductPicker from "../data-fields/cart-product-picker";
 import CartProductPickerInline from "../data-fields/cart-product-picker-inline";
 import DateRange from "../data-fields/date-range";
@@ -158,6 +159,10 @@ export const MappedField = (props) => {
         case "cartProductPickerInline":
             return (
                 <CartProductPickerInline {...props} />
+            );
+        case "cartCustomerFilter":
+            return (
+                <CartCustomerFilter {...props} />
             );
         case "dateRange":
             return (

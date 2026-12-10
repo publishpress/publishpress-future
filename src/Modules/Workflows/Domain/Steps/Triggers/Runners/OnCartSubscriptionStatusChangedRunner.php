@@ -231,6 +231,10 @@ class OnCartSubscriptionStatusChangedRunner implements TriggerRunnerInterface
 
         $this->executionContext->setVariable('global.trigger.postId', $postId);
 
+        if (! $this->passesCartCustomerFilter($postId, $subscription)) {
+            return;
+        }
+
         if (
             ! $this->passesCartStatusFilter('newStatuses', $newStatus, $postId)
             || ! $this->passesCartStatusFilter('oldStatuses', $oldStatus, $postId)

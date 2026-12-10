@@ -168,6 +168,10 @@ class OnCartOrderCreatedRunner implements TriggerRunnerInterface
 
         $this->executionContext->setVariable('global.trigger.postId', $postId);
 
+        if (! $this->passesCartCustomerFilter($postId)) {
+            return;
+        }
+
         if (
             ! $this->passesCartProductFilter(function () use ($postId) {
                 return $this->resolveCartOrderProductIdsForFilter($postId, null);

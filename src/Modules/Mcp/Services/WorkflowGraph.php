@@ -246,6 +246,13 @@ class WorkflowGraph
                 'end' => ['type' => 'string', 'maxLength' => 100],
             ]);
         }
+        if ($type === 'cartCustomerFilter') {
+            return Registry::object([
+                'mode' => ['type' => 'string', 'enum' => array_column($field['settings']['options'], 'value')],
+                'userIds' => ['type' => 'array', 'items' => ['type' => 'integer', 'minimum' => 1]],
+                'roles' => ['type' => 'array', 'items' => ['type' => 'string', 'maxLength' => 200]],
+            ]);
+        }
         if ($type === 'postStatus') {
             return Registry::object(['status' => ['type' => 'string', 'enum' => array_keys($this->wordpress->statuses())],
                 'newStatus' => ['type' => 'string']]);

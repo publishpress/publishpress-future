@@ -84,10 +84,16 @@ abstract class CartTriggerRunnerTestCase extends WPTestCase
         $property->setValue($model, []);
     }
 
-    protected function startWorkflowFromFile(string $fileName): int
+    protected function startWorkflowFromFile(string $fileName, array $triggerSettings = []): int
     {
         $json = file_get_contents(self::WORKFLOWS_PATH . $fileName . '.json');
         $this->assertIsString($json, 'Workflow fixture not found: ' . $fileName);
+
+        if ($triggerSettings !== []) {
+            $flow = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            $flow['nodes'][0]['data']['settings'] = array_replace($flow['nodes'][0]['data']['settings'], $triggerSettings);
+            $json = wp_json_encode($flow);
+        }
 
         $workflowId = wp_insert_post([
             'post_type' => Module::POST_TYPE_WORKFLOW,

@@ -81,7 +81,7 @@ export function CartProductPickerInline({ name, label, defaultValue, onChange, d
 
             {resolvedLabels.length > 0 && (
                 <div className="workflow-editor-panel__row-indented">
-                    <ul className="pp-future-cart-product-picker__list">
+                    <ul className="workflow-editor-panel__selected-items">
                         {resolvedLabels.map((productLabel, index) => (
                             <li key={index} title={productLabel}>{productLabel}</li>
                         ))}

@@ -187,6 +187,10 @@ class OnCartCouponAppliedRunner implements TriggerRunnerInterface
             $this->executionContext->setVariable('global.trigger.postId', $orderId);
         }
 
+        if (! $this->passesCartCustomerFilter($orderId)) {
+            return;
+        }
+
         if (! $this->passesCartCouponCodeFilter($couponCode)) {
             return;
         }

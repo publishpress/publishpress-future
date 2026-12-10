@@ -147,6 +147,10 @@ class OnCartCheckoutCompleteRunner implements TriggerRunnerInterface
 
         $this->executionContext->setVariable('global.trigger.postId', $orderId);
 
+        if (! $this->passesCartCustomerFilter($orderId)) {
+            return;
+        }
+
         if (
             ! $this->passesCartProductFilter(function () use ($orderId) {
                 return $this->resolveCartOrderProductIdsForFilter($orderId, null);

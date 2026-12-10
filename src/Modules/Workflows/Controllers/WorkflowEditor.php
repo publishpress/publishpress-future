@@ -223,6 +223,7 @@ class WorkflowEditor implements InitializableInterface
                 ),
                 "backButtonLabel" => $backButtonLabel,
                 "apiUrl" => rest_url("publishpress-future/v1"),
+                "usersApiUrl" => rest_url("wp/v2/users"),
                 "pluginVersion" => PUBLISHPRESS_FUTURE_VERSION,
                 "assetsUrl" => PUBLISHPRESS_FUTURE_ASSETS_URL,
                 "workflowId" => $workflowId,
