@@ -21,9 +21,9 @@ const MODE_UNTIL = "until";
 const MODE_OPTIONS = [
     { value: MODE_ANY,   label: __("Any date",                   "post-expirator") },
     { value: MODE_EXACT, label: __("At exact date",             "post-expirator") },
-    { value: MODE_FROM,  label: __("From date (open end)",       "post-expirator") },
+    { value: MODE_FROM,  label: __("After specific date",       "post-expirator") },
     { value: MODE_RANGE, label: __("From date to specific date", "post-expirator") },
-    { value: MODE_UNTIL, label: __("Until specific date",        "post-expirator") },
+    { value: MODE_UNTIL, label: __("Before specific date",       "post-expirator") },
 ];
 
 function normalizeRange(value) {
