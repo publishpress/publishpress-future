@@ -173,6 +173,14 @@ export function CartProductPicker({ name, label, defaultValue, onChange, descrip
                 __experimentalExpandOnFocus={false}
             />
 
+            {selectedLabels.length > 0 && (
+                <ul className="pp-future-cart-product-picker__list">
+                    {selectedLabels.map((productLabel, index) => (
+                        <li key={index}>{productLabel}</li>
+                    ))}
+                </ul>
+            )}
+
             {description && (
                 <DescriptionText text={description} helpUrl={helpUrl} />
             )}

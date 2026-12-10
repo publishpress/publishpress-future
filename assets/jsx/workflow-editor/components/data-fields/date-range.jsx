@@ -1,4 +1,5 @@
-import { __experimentalVStack as VStack, PanelRow } from "@wordpress/components";
+import { useState } from "@wordpress/element";
+import { __experimentalVStack as VStack, PanelRow, Button } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
 import { DateTimePicker } from "../../../components/DateTimePicker";
 import { DescriptionText } from "./description-text";
@@ -21,9 +22,11 @@ function normalizeRange(value) {
 
 /**
  * Optional inclusive start/end bounds for workflow trigger event dates.
+ * The end date is hidden until the user clicks "Set end date".
  */
 export function DateRange({ name, label, defaultValue, onChange, description }) {
     const value = normalizeRange(defaultValue);
+    const [showEnd, setShowEnd] = useState(!!value.end);
 
     const onChangeBound = (bound, dateValue) => {
         if (onChange) {
@@ -32,6 +35,11 @@ export function DateRange({ name, label, defaultValue, onChange, description }) 
                 [bound]: dateValue || "",
             });
         }
+    };
+
+    const onClearEnd = () => {
+        setShowEnd(false);
+        onChangeBound("end", "");
     };
 
     return (
@@ -48,15 +56,34 @@ export function DateRange({ name, label, defaultValue, onChange, description }) 
                             />
                         </div>
                     </PanelRow>
-                    <PanelRow>
-                        <div className="pp-future-workflow-date-range__bound">
-                            <label>{__("End", "post-expirator")}</label>
-                            <DateTimePicker
-                                currentDate={value.end || undefined}
-                                onChange={(nextValue) => onChangeBound("end", nextValue)}
-                            />
-                        </div>
-                    </PanelRow>
+
+                    {showEnd ? (
+                        <PanelRow>
+                            <div className="pp-future-workflow-date-range__bound">
+                                <label>{__("End", "post-expirator")}</label>
+                                <DateTimePicker
+                                    currentDate={value.end || undefined}
+                                    onChange={(nextValue) => onChangeBound("end", nextValue)}
+                                />
+                                <Button
+                                    variant="link"
+                                    isDestructive
+                                    onClick={onClearEnd}
+                                >
+                                    {__("Remove end date", "post-expirator")}
+                                </Button>
+                            </div>
+                        </PanelRow>
+                    ) : (
+                        <PanelRow>
+                            <Button
+                                variant="secondary"
+                                onClick={() => setShowEnd(true)}
+                            >
+                                {__("Set end date", "post-expirator")}
+                            </Button>
+                        </PanelRow>
+                    )}
                 </fieldset>
             </PanelRow>
 
