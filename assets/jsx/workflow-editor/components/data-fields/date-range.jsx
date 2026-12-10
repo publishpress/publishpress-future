@@ -63,6 +63,7 @@ function DateBoundPicker({ label, value, onChange }) {
     const onChangeTime = ({ hours, minutes }) => {
         const base = value ? new Date(value) : new Date();
         base.setHours(hours, minutes, 0, 0);
+        if (isNaN(base.getTime())) return;
         onChange(base.toISOString());
     };
 
