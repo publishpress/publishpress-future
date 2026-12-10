@@ -41,60 +41,88 @@ function deriveMode({ start, end }) {
     return MODE_ANY;
 }
 
-function hasTime(iso) {
-    if (!iso) return false;
-    const d = new Date(iso);
-    return d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0;
+const pad = (n) => String(n).padStart(2, "0");
+
+/**
+ * A bound without a time is stored as "YYYY-MM-DD" and compared by calendar date
+ * (in the site timezone). A bound with a time is stored as an ISO 8601 timestamp.
+ */
+export function isDateOnly(value) {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function hasTime(value) {
+    return !!value && !isDateOnly(value);
+}
+
+function toDateOnly(date) {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/**
+ * Parses a stored bound into a local Date. "YYYY-MM-DD" is read as local midnight,
+ * not UTC midnight, so the calendar shows the same day that was picked.
+ */
+export function parseBound(value) {
+    if (!value) return null;
+    if (isDateOnly(value)) {
+        const [y, m, d] = value.split("-").map(Number);
+        return new Date(y, m - 1, d);
+    }
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+}
+
+// Local "yyyy-MM-ddTHH:mm:ss", the format DatePicker and TimePicker expect.
+function toPickerValue(date) {
+    return `${toDateOnly(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
 function DateBoundPicker({ label, value, onChange }) {
     const [showTime, setShowTime] = useState(hasTime(value));
+    const current = parseBound(value);
 
     const onChangeDate = (nextDate) => {
         if (!nextDate) { onChange(""); return; }
         const next = new Date(nextDate);
-        if (value && showTime) {
-            const existing = new Date(value);
-            next.setHours(existing.getHours(), existing.getMinutes(), existing.getSeconds());
-        } else {
-            next.setHours(0, 0, 0, 0);
+        if (isNaN(next.getTime())) return;
+
+        if (showTime && current) {
+            next.setHours(current.getHours(), current.getMinutes(), current.getSeconds(), 0);
+            onChange(next.toISOString());
+            return;
         }
-        onChange(next.toISOString());
+
+        onChange(toDateOnly(next));
     };
 
     const onChangeTime = (timeString) => {
         // TimePicker fires a "yyyy-MM-dd'T'HH:mm:ss" string.
-        // Graft its hours/minutes onto the existing date so we don't lose the calendar selection.
+        // Graft its hours/minutes onto the selected date so we don't lose the calendar selection.
         const timeParts = new Date(timeString);
         if (isNaN(timeParts.getTime())) return;
-        const base = value ? new Date(value) : new Date();
+        const base = current ? new Date(current) : new Date();
         base.setHours(timeParts.getHours(), timeParts.getMinutes(), 0, 0);
-        if (isNaN(base.getTime())) return;
         onChange(base.toISOString());
     };
 
     const onClearTime = () => {
         setShowTime(false);
-        if (value) {
-            const d = new Date(value);
-            d.setHours(0, 0, 0, 0);
-            onChange(d.toISOString());
+        if (current) {
+            onChange(toDateOnly(current));
         }
     };
 
-    // TimePicker expects a "yyyy-MM-dd'T'HH:mm:ss" string for currentTime.
-    const timeValue = value
-        ? value.slice(0, 19).replace('Z', '')
-        : undefined;
+    const pickerValue = current ? toPickerValue(current) : undefined;
 
     return (
         <div className="pp-future-workflow-date-range__bound">
             {label && <label>{label}</label>}
-            <DatePicker currentDate={value || undefined} onChange={onChangeDate} />
+            <DatePicker currentDate={pickerValue} onChange={onChangeDate} />
             {showTime ? (
                 <>
                     <div className="pp-future-workflow-date-range__time-only">
-                        <TimePicker currentTime={timeValue || undefined} onChange={onChangeTime} is12Hour={false} />
+                        <TimePicker currentTime={pickerValue} onChange={onChangeTime} is12Hour={false} />
                     </div>
                     <Button variant="link" isDestructive onClick={onClearTime}>
                         {__("Remove time", "post-expirator")}
@@ -123,7 +151,8 @@ export function DateRange({ name, label, defaultValue, onChange, description, hi
 
     const onChangeMode = (nextMode) => {
         setMode(nextMode);
-        const now = value.start || value.end || new Date().toISOString();
+        // Default to today without a time, matching the hidden time picker.
+        const now = value.start || value.end || toDateOnly(new Date());
         switch (nextMode) {
             case MODE_ANY:
                 emit({ ...EMPTY_RANGE });

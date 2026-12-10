@@ -1,22 +1,17 @@
 import { useMemo } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import InlineSetting from "./inline-setting";
-import DateRange from "./date-range";
+import DateRange, { isDateOnly, parseBound } from "./date-range";
 
 const formatBound = (val) => {
-    if (!val) {
+    const date = parseBound(val);
+    if (!date) {
         return __("open", "post-expirator");
     }
-    try {
-        const d = new Date(val);
-        const hasTime = d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0;
-        const opts = hasTime
-            ? { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }
-            : { month: "short", day: "numeric", year: "numeric" };
-        return d.toLocaleString(undefined, opts);
-    } catch {
-        return __("open", "post-expirator");
-    }
+    const opts = isDateOnly(val)
+        ? { month: "short", day: "numeric", year: "numeric" }
+        : { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" };
+    return date.toLocaleString(undefined, opts);
 };
 
 export function DateRangeInline({ name, label, defaultValue, onChange, description }) {

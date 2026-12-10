@@ -106,6 +106,81 @@ class CartTriggersDateRangeFilterTest extends CartTriggerRunnerTestCase
         $this->assertTriggerFired($workflowId);
     }
 
+    /**
+     * @dataProvider dateOnlyRangeProvider
+     */
+    public function testDateOnlyBoundsCompareByDateIgnoringTime(string $start, string $end, bool $shouldFire): void
+    {
+        $workflowId = $this->startWorkflowFromFile(
+            'on-cart-order-created-event-date-in-range',
+            ['eventDateRange' => ['start' => $start, 'end' => $end]]
+        );
+        $orderId = $this->haveCartOrder([], 'publish', self::EVENT_POST_DATE);
+
+        do_action(HooksAbstract::ACTION_PPCART_AFTER_ORDER_CREATED, $orderId, 'publish', null);
+
+        if ($shouldFire) {
+            $this->assertTriggerFired($workflowId);
+        } else {
+            $this->assertTriggerSkipped($workflowId);
+        }
+    }
+
+    /**
+     * The event is on 2020-06-15 at 12:00.
+     *
+     * @return array<string, array{string, string, bool}>
+     */
+    public function dateOnlyRangeProvider(): array
+    {
+        return [
+            'exact date, same day' => ['2020-06-15', '2020-06-15', true],
+            'until the same day' => ['', '2020-06-15', true],
+            'from the same day' => ['2020-06-15', '', true],
+            'exact date, next day' => ['2020-06-16', '2020-06-16', false],
+            'until the day before' => ['', '2020-06-14', false],
+            'from the next day' => ['2020-06-16', '', false],
+            'invalid date' => ['2020-02-30', '', false],
+        ];
+    }
+
+    public function testDateOnlyBoundUsesSiteTimezoneDate(): void
+    {
+        $originalTimezone = get_option('timezone_string');
+        $originalOffset = get_option('gmt_offset');
+        update_option('timezone_string', 'America/Sao_Paulo');
+
+        try {
+            $workflowId = $this->startWorkflowFromFile(
+                'on-cart-order-created-event-date-in-range',
+                ['eventDateRange' => ['start' => '2020-06-15', 'end' => '2020-06-15']]
+            );
+            // 22:30 in Sao Paulo is already 2020-06-16 in UTC.
+            $orderId = $this->haveCartOrder([], 'publish', '2020-06-15 22:30:00');
+
+            do_action(HooksAbstract::ACTION_PPCART_AFTER_ORDER_CREATED, $orderId, 'publish', null);
+
+            $this->assertTriggerFired($workflowId);
+        } finally {
+            update_option('timezone_string', $originalTimezone);
+            update_option('gmt_offset', $originalOffset);
+        }
+    }
+
+    public function testBoundWithTimeComparesTheExactMoment(): void
+    {
+        $workflowId = $this->startWorkflowFromFile(
+            'on-cart-order-created-event-date-in-range',
+            // Same day as the event, but before 12:00 UTC.
+            ['eventDateRange' => ['start' => '', 'end' => '2020-06-15T11:00:00.000Z']]
+        );
+        $orderId = $this->haveCartOrder([], 'publish', self::EVENT_POST_DATE);
+
+        do_action(HooksAbstract::ACTION_PPCART_AFTER_ORDER_CREATED, $orderId, 'publish', null);
+
+        $this->assertTriggerSkipped($workflowId);
+    }
+
     private function applyCoupon(string $code, int $productId = 0, int $orderId = 0): void
     {
         $order = (object) [

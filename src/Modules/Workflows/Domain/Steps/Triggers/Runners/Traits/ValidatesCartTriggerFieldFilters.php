@@ -244,9 +244,12 @@ trait ValidatesCartTriggerFieldFilters
         return (bool) $this->getCartTriggerFilterSetting('restrictToOrder');
     }
 
+    /**
+     * Returns a real Unix timestamp. get_post_time('U') without $gmt adds the site's UTC offset.
+     */
     private function resolveCartTriggerEventTimestampFromPost(\WP_Post $post): int
     {
-        $timestamp = get_post_time('U', false, $post, false);
+        $timestamp = get_post_time('U', true, $post, false);
 
         return is_numeric($timestamp) ? (int) $timestamp : 0;
     }
@@ -257,9 +260,7 @@ trait ValidatesCartTriggerFieldFilters
             return $this->resolveCartTriggerEventTimestampFromPost($orderPost);
         }
 
-        $timestamp = mysql2date('U', current_time('mysql'), false);
-
-        return is_numeric($timestamp) ? (int) $timestamp : 0;
+        return time();
     }
 
     /**
@@ -297,63 +298,125 @@ trait ValidatesCartTriggerFieldFilters
         }
 
         $range = $this->getCartTriggerFilterSetting('eventDateRange');
-        if (! is_array($range)) {
-            return true;
-        }
-
         $startRaw = isset($range['start']) ? trim((string) $range['start']) : '';
         $endRaw = isset($range['end']) ? trim((string) $range['end']) : '';
 
-        if ($startRaw === '' && $endRaw === '') {
+        if (
+            ! $this->passesCartEventDateBound($startRaw, 'start', $eventTimestamp, $entityId)
+            || ! $this->passesCartEventDateBound($endRaw, 'end', $eventTimestamp, $entityId)
+        ) {
+            return false;
+        }
+
+        $this->logger->debugWithArgs(
+            'Event date %s is within the event date range (%s to %s) for step %s and #%d. Current date: %s.',
+            $this->formatCartTriggerDebugDate($eventTimestamp),
+            $this->describeCartEventDateBound($startRaw),
+            $this->describeCartEventDateBound($endRaw),
+            $this->stepSlug,
+            $entityId,
+            $this->formatCartTriggerDebugDate(time())
+        );
+
+        return true;
+    }
+
+    /**
+     * A bound saved as "YYYY-MM-DD" has no time: it is compared by calendar date in the
+     * site timezone, so the time of the event does not matter. A bound with a time
+     * (ISO 8601) is compared to the exact moment of the event.
+     *
+     * @since 4.13.0
+     */
+    private function isCartTriggerDateOnlyBound(string $bound): bool
+    {
+        return (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $bound);
+    }
+
+    /**
+     * @param string $side "start" or "end".
+     *
+     * @since 4.13.0
+     */
+    private function passesCartEventDateBound(string $bound, string $side, int $eventTimestamp, int $entityId): bool
+    {
+        if ($bound === '') {
             return true;
         }
 
-        if ($startRaw !== '') {
-            $startTimestamp = $this->parseCartTriggerIsoDateBound($startRaw);
-            if ($startTimestamp === null) {
-                $this->logger->debugWithArgs(
-                    'Trigger skipped: Event date range start is invalid for step %s and #%d.',
-                    $this->stepSlug,
-                    $entityId
-                );
+        $isStart = $side === 'start';
 
-                return false;
-            }
-
-            if ($eventTimestamp < $startTimestamp) {
-                $this->logger->debugWithArgs(
-                    'Trigger skipped: Event date is before the start of the event date range for step %s and #%d.',
-                    $this->stepSlug,
-                    $entityId
-                );
-
-                return false;
-            }
+        if ($this->isCartTriggerDateOnlyBound($bound)) {
+            [$year, $month, $day] = array_map('intval', explode('-', $bound));
+            $isValid = checkdate($month, $day, $year);
+            $eventValue = (string) wp_date('Y-m-d', $eventTimestamp);
+            $boundValue = $bound;
+        } else {
+            $boundTimestamp = $this->parseCartTriggerIsoDateBound($bound);
+            $isValid = $boundTimestamp !== null;
+            $eventValue = $eventTimestamp;
+            $boundValue = $boundTimestamp;
         }
 
-        if ($endRaw !== '') {
-            $endTimestamp = $this->parseCartTriggerIsoDateBound($endRaw);
-            if ($endTimestamp === null) {
-                $this->logger->debugWithArgs(
-                    'Trigger skipped: Event date range end is invalid for step %s and #%d.',
-                    $this->stepSlug,
-                    $entityId
-                );
+        if (! $isValid) {
+            $this->logger->debugWithArgs(
+                'Trigger skipped: Event date range %s "%s" is invalid for step %s and #%d. Current date: %s.',
+                $side,
+                $bound,
+                $this->stepSlug,
+                $entityId,
+                $this->formatCartTriggerDebugDate(time())
+            );
 
-                return false;
-            }
-
-            if ($eventTimestamp > $endTimestamp) {
-                $this->logger->debugWithArgs(
-                    'Trigger skipped: Event date is after the end of the event date range for step %s and #%d.',
-                    $this->stepSlug,
-                    $entityId
-                );
-
-                return false;
-            }
+            return false;
         }
 
-        return true;
+        // Date-only values are "Y-m-d" strings, which compare correctly as strings.
+        $passes = $isStart ? $eventValue >= $boundValue : $eventValue <= $boundValue;
+
+        if (! $passes) {
+            $this->logger->debugWithArgs(
+                'Trigger skipped: Event date %s is %s the %s of the event date range (%s) for step %s and #%d. Current date: %s.',
+                $this->formatCartTriggerDebugDate($eventTimestamp),
+                $isStart ? 'before' : 'after',
+                $side,
+                $this->describeCartEventDateBound($bound),
+                $this->stepSlug,
+                $entityId,
+                $this->formatCartTriggerDebugDate(time())
+            );
+        }
+
+        return $passes;
+    }
+
+    /**
+     * @since 4.13.0
+     */
+    private function describeCartEventDateBound(string $bound): string
+    {
+        if ($bound === '') {
+            return 'any';
+        }
+
+        if ($this->isCartTriggerDateOnlyBound($bound)) {
+            return $bound . ', date only';
+        }
+
+        $timestamp = $this->parseCartTriggerIsoDateBound($bound);
+
+        return $timestamp === null ? $bound : $this->formatCartTriggerDebugDate($timestamp);
+    }
+
+    /**
+     * Formats a timestamp for debug messages in the site timezone, with the offset.
+     *
+     * @since 4.13.0
+     */
+    private function formatCartTriggerDebugDate(int $timestamp): string
+    {
+        $date = wp_date('Y-m-d H:i:s P', $timestamp);
+
+        return is_string($date) ? $date : (string) $timestamp;
     }
 }
