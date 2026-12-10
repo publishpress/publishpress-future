@@ -22,18 +22,19 @@ class CartTriggerFieldFilterSchema
 {
     /**
      * @param array<int, array<string, mixed>> $fields
+     * @param array<int, array<string, mixed>> $trailingFields Fields shown after the customer filter.
      *
      * @return array<int, array<string, mixed>>
      *
      * @since 4.13.0
      */
-    public static function section(array $fields): array
+    public static function section(array $fields, array $trailingFields = []): array
     {
         return [
             [
                 'label' => __('Trigger Filters', 'post-expirator'),
                 'description' => '',
-                'fields' => [...$fields, self::customerField()],
+                'fields' => [...$fields, self::customerField(), ...$trailingFields],
             ],
         ];
     }
@@ -202,8 +203,7 @@ class CartTriggerFieldFilterSchema
                     'post-expirator'
                 )
             ),
-            self::restrictToOrderField(),
-        ]));
+        ]), [self::restrictToOrderField()]);
     }
 
     /**
