@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
 - Added: The "Cart order created" trigger outputs `customerEmail`.
 - Added: Cart triggers have trigger filters. Order, checkout, refund, coupon, and subscription triggers can run only for chosen products (searchable multi-select). "Cart coupon is applied" can run only for listed coupon codes or only when the coupon is on an order. Subscription triggers can run only for chosen statuses, and "Cart subscription status changes" can also filter on the previous status. All Cart triggers can filter by guest, selected WordPress users, or selected user roles, and support an optional event date range.
+- Added: The workflow editor shows a Debug Log button in the top toolbar when debug is enabled. It opens the debug log filtered to the current workflow, with an option to show only requests in which that workflow was activated.
 - Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
 - Added: WooCommerce workflow steps. Triggers: "Product price is changed", "Product stock is changed", "Order status is changed", and "Coupon is applied". Actions: "Expire a coupon", "Set product price", "Set product stock", "Change order status", "Add order note", "Create a coupon", "Generate a coupon code", "Create a product", and "Create an order". Pro steps for WooCommerce Subscriptions and Memberships: "Subscription status is changed", "Membership status is changed", "Change subscription status", "Cancel a subscription", "Add user to a membership", and "Remove user from a membership".
 - Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
@@ -21,6 +22,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
 - Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
+- Fixed: Refreshing the debug log no longer starts the workflow engine or adds entries to the log.
 - Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
 - Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory (Issue #1831).
 - Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).

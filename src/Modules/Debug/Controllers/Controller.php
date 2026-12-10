@@ -9,6 +9,7 @@ namespace PublishPress\Future\Modules\Debug\Controllers;
 use PostExpirator_Util;
 use PublishPress\Future\Core\HooksAbstract as CoreAbstractHooks;
 use PublishPress\Future\Framework\InitializableInterface;
+use PublishPress\Future\Framework\Logger\Logger;
 use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Framework\WordPress\Facade\HooksFacade;
 use PublishPress\Future\Modules\Debug\HooksAbstract;
@@ -54,7 +55,9 @@ class Controller implements InitializableInterface
 
         $this->hooks->addAction(
             WorkflowsHooksAbstract::ACTION_WORKFLOW_TRIGGER_EXECUTED,
-            [$this, 'onWorkflowTriggerExecuted']
+            [$this, 'onWorkflowTriggerExecuted'],
+            10,
+            1
         );
 
         $this->hooks->addAction(
@@ -75,8 +78,17 @@ class Controller implements InitializableInterface
      * @since 4.10.0
      * @return void
      */
-    public function onWorkflowTriggerExecuted(): void
+    public function onWorkflowTriggerExecuted($workflowId = 0): void
     {
+        $workflowId = (int) $workflowId;
+
+        if ($workflowId > 0) {
+            // Lets the debug log tell which workflow activated a trigger in this request.
+            $this->logger->debug(
+                sprintf(Logger::TRIGGER_ACTIVATED_LOG_PREFIX, $workflowId) . 'Workflow trigger activated'
+            );
+        }
+
         $this->logger->markCurrentRequestHasTriggerActivated();
     }
 

@@ -264,6 +264,10 @@ class WorkflowEditor implements InitializableInterface
                 "userRoles" => $userRoles,
                 "postAuthors" => $postAuthors,
                 "postTerms" => $postTerms,
+                "isDebugEnabled" => (bool) $this->settingsFacade->getDebugIsEnabled()
+                    && current_user_can("manage_options"),
+                "debugLogApiUrl" => rest_url("publishpress-future/v1/debug-log"),
+                "debugLogSettingsUrl" => admin_url("admin.php?page=publishpress-future-settings&tab=viewdebug"),
             ]
         );
 
