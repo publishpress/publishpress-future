@@ -1,6 +1,6 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-[4.13.0] - Unreleased
+[4.13.0] - 10 Dec, 2026
 
 - Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
 - Added: PublishPress Authors workflow steps. Trigger: "Post authors are changed". Actions: "Set post authors", "Add post author", and "Remove post author". Post variables `ppma_authors` and `ppma_author_emails` are available when PublishPress Authors is active.
@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
 - Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
 - Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
+- Changed: Update translations for all bundled languages with the new and changed strings.
 - Fixed: Refreshing the debug log no longer starts the workflow engine or adds entries to the log.
 - Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
 - Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory (Issue #1831).
