@@ -8,11 +8,12 @@ const formatBound = (val) => {
         return __("open", "post-expirator");
     }
     try {
-        return new Date(val).toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-        });
+        const d = new Date(val);
+        const hasTime = d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0;
+        const opts = hasTime
+            ? { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }
+            : { month: "short", day: "numeric", year: "numeric" };
+        return d.toLocaleString(undefined, opts);
     } catch {
         return __("open", "post-expirator");
     }

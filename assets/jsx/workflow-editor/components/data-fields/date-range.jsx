@@ -1,7 +1,6 @@
 import { useState } from "@wordpress/element";
-import { __experimentalVStack as VStack, PanelRow, Button } from "@wordpress/components";
+import { __experimentalVStack as VStack, PanelRow, Button, DatePicker, TimePicker } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
-import { DateTimePicker } from "../../../components/DateTimePicker";
 import { DescriptionText } from "./description-text";
 
 const EMPTY_RANGE = {
@@ -18,6 +17,80 @@ function normalizeRange(value) {
         start: typeof value.start === "string" ? value.start : "",
         end: typeof value.end === "string" ? value.end : "",
     };
+}
+
+function hasTime(isoString) {
+    if (!isoString) return false;
+    const d = new Date(isoString);
+    return d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0;
+}
+
+function DateBoundPicker({ label, value, onChange }) {
+    const [showTime, setShowTime] = useState(hasTime(value));
+
+    const onChangeDate = (nextDate) => {
+        if (!nextDate) {
+            onChange("");
+            return;
+        }
+        // Preserve existing time when only date changes.
+        if (value && showTime) {
+            const existing = new Date(value);
+            const next = new Date(nextDate);
+            next.setHours(existing.getHours(), existing.getMinutes(), existing.getSeconds());
+            onChange(next.toISOString());
+        } else {
+            const next = new Date(nextDate);
+            next.setHours(0, 0, 0, 0);
+            onChange(next.toISOString());
+        }
+    };
+
+    const onChangeTime = ({ hours, minutes }) => {
+        const base = value ? new Date(value) : new Date();
+        base.setHours(hours, minutes, 0, 0);
+        onChange(base.toISOString());
+    };
+
+    const onClearTime = () => {
+        setShowTime(false);
+        if (value) {
+            const d = new Date(value);
+            d.setHours(0, 0, 0, 0);
+            onChange(d.toISOString());
+        }
+    };
+
+    const timeValue = value ? (() => {
+        const d = new Date(value);
+        return { hours: d.getHours(), minutes: d.getMinutes() };
+    })() : { hours: 0, minutes: 0 };
+
+    return (
+        <div className="pp-future-workflow-date-range__bound">
+            <label>{label}</label>
+            <DatePicker
+                currentDate={value || undefined}
+                onChange={onChangeDate}
+            />
+            {showTime ? (
+                <>
+                    <TimePicker
+                        currentTime={timeValue}
+                        onChange={onChangeTime}
+                        is12Hour={false}
+                    />
+                    <Button variant="link" isDestructive onClick={onClearTime}>
+                        {__("Remove time", "post-expirator")}
+                    </Button>
+                </>
+            ) : (
+                <Button variant="secondary" onClick={() => setShowTime(true)}>
+                    {__("Set time", "post-expirator")}
+                </Button>
+            )}
+        </div>
+    );
 }
 
 /**
@@ -48,38 +121,29 @@ export function DateRange({ name, label, defaultValue, onChange, description }) 
                 <fieldset className="pp-future-workflow-date-range">
                     <legend>{label}</legend>
                     <PanelRow>
-                        <div className="pp-future-workflow-date-range__bound">
-                            <label>{__("Start", "post-expirator")}</label>
-                            <DateTimePicker
-                                currentDate={value.start || undefined}
-                                onChange={(nextValue) => onChangeBound("start", nextValue)}
-                            />
-                        </div>
+                        <DateBoundPicker
+                            label={__("Start", "post-expirator")}
+                            value={value.start}
+                            onChange={(nextValue) => onChangeBound("start", nextValue)}
+                        />
                     </PanelRow>
 
                     {showEnd ? (
                         <PanelRow>
                             <div className="pp-future-workflow-date-range__bound">
-                                <label>{__("End", "post-expirator")}</label>
-                                <DateTimePicker
-                                    currentDate={value.end || undefined}
+                                <DateBoundPicker
+                                    label={__("End", "post-expirator")}
+                                    value={value.end}
                                     onChange={(nextValue) => onChangeBound("end", nextValue)}
                                 />
-                                <Button
-                                    variant="link"
-                                    isDestructive
-                                    onClick={onClearEnd}
-                                >
+                                <Button variant="link" isDestructive onClick={onClearEnd}>
                                     {__("Remove end date", "post-expirator")}
                                 </Button>
                             </div>
                         </PanelRow>
                     ) : (
                         <PanelRow>
-                            <Button
-                                variant="secondary"
-                                onClick={() => setShowEnd(true)}
-                            >
+                            <Button variant="secondary" onClick={() => setShowEnd(true)}>
                                 {__("Set end date", "post-expirator")}
                             </Button>
                         </PanelRow>
