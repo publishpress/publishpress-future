@@ -279,3 +279,12 @@ p.description.margin-top {
     align-items: center;
     padding: 4px 8px;
 }
+
+/* Date range filter: hide the TimePicker's own date fields; the calendar above sets the date. */
+.pp-future-workflow-date-range__time-only fieldset + fieldset {
+    display: none;
+}
+
+.pp-future-workflow-date-range__time-only {
+    margin-top: 16px;
+}

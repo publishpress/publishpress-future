@@ -12,12 +12,14 @@ import { DescriptionText } from "./description-text";
 
 const EMPTY_RANGE = { start: "", end: "" };
 
+const MODE_ANY   = "any";
 const MODE_EXACT = "exact";
 const MODE_FROM  = "from";
 const MODE_RANGE = "range";
 const MODE_UNTIL = "until";
 
 const MODE_OPTIONS = [
+    { value: MODE_ANY,   label: __("Any date",                   "post-expirator") },
     { value: MODE_EXACT, label: __("At exact date",             "post-expirator") },
     { value: MODE_FROM,  label: __("From date (open end)",       "post-expirator") },
     { value: MODE_RANGE, label: __("From date to specific date", "post-expirator") },
@@ -36,7 +38,7 @@ function deriveMode({ start, end }) {
     if (start && end) return start === end ? MODE_EXACT : MODE_RANGE;
     if (start)        return MODE_FROM;
     if (end)          return MODE_UNTIL;
-    return MODE_FROM;
+    return MODE_ANY;
 }
 
 function hasTime(iso) {
@@ -87,7 +89,7 @@ function DateBoundPicker({ label, value, onChange }) {
 
     return (
         <div className="pp-future-workflow-date-range__bound">
-            <label>{label}</label>
+            {label && <label>{label}</label>}
             <DatePicker currentDate={value || undefined} onChange={onChangeDate} />
             {showTime ? (
                 <>
@@ -111,7 +113,7 @@ function DateBoundPicker({ label, value, onChange }) {
  * Flexible date filter: exact date, open-ended range, closed range, or until date.
  * Mode is derived from which bounds are set; both bounds are always stored as ISO strings.
  */
-export function DateRange({ name, label, defaultValue, onChange, description }) {
+export function DateRange({ name, label, defaultValue, onChange, description, hideLabel = false }) {
     const value = normalizeRange(defaultValue);
     const [mode, setMode] = useState(() => deriveMode(value));
 
@@ -123,6 +125,9 @@ export function DateRange({ name, label, defaultValue, onChange, description }) 
         setMode(nextMode);
         const now = value.start || value.end || new Date().toISOString();
         switch (nextMode) {
+            case MODE_ANY:
+                emit({ ...EMPTY_RANGE });
+                break;
             case MODE_EXACT:
                 emit({ start: value.start || now, end: value.start || now });
                 break;
@@ -150,7 +155,7 @@ export function DateRange({ name, label, defaultValue, onChange, description }) 
         <VStack>
             <PanelRow>
                 <fieldset className="pp-future-workflow-date-range">
-                    <legend>{label}</legend>
+                    {!hideLabel && <legend>{label}</legend>}
 
                     <PanelRow>
                         <SelectControl
@@ -166,7 +171,7 @@ export function DateRange({ name, label, defaultValue, onChange, description }) 
                         <PanelRow>
                             <DateBoundPicker
                                 label={mode === MODE_EXACT
-                                    ? __("Date", "post-expirator")
+                                    ? ""
                                     : __("Start", "post-expirator")}
                                 value={value.start}
                                 onChange={onChangeStart}

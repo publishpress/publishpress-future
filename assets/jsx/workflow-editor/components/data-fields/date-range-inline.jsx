@@ -43,6 +43,7 @@ export function DateRangeInline({ name, label, defaultValue, onChange, descripti
                 defaultValue={defaultValue}
                 onChange={onChange}
                 description={description}
+                hideLabel
             />
         </InlineSetting>
     );
