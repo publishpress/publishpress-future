@@ -1,5 +1,5 @@
 import { useMemo } from "@wordpress/element";
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 import InlineSetting from "./inline-setting";
 import DateRange from "./date-range";
 
@@ -24,9 +24,10 @@ export function DateRangeInline({ name, label, defaultValue, onChange, descripti
     const end = defaultValue?.end || "";
 
     const valuePreview = useMemo(() => {
-        if (!start && !end) {
-            return __("Any date", "post-expirator");
-        }
+        if (!start && !end) return __("Any date", "post-expirator");
+        if (start && end && start === end) return formatBound(start);
+        if (start && !end) return sprintf(/* translators: %s is a formatted date */ __("From %s", "post-expirator"), formatBound(start));
+        if (!start && end) return sprintf(/* translators: %s is a formatted date */ __("Until %s", "post-expirator"), formatBound(end));
         return `${formatBound(start)} – ${formatBound(end)}`;
     }, [start, end]);
 

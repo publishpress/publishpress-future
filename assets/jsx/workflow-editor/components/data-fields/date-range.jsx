@@ -1,27 +1,47 @@
-import { useState } from "@wordpress/element";
-import { __experimentalVStack as VStack, PanelRow, Button, DatePicker, TimePicker } from "@wordpress/components";
+import { useState, useCallback } from "@wordpress/element";
+import {
+    __experimentalVStack as VStack,
+    PanelRow,
+    Button,
+    DatePicker,
+    TimePicker,
+    SelectControl,
+} from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
 import { DescriptionText } from "./description-text";
 
-const EMPTY_RANGE = {
-    start: "",
-    end: "",
-};
+const EMPTY_RANGE = { start: "", end: "" };
+
+const MODE_EXACT = "exact";
+const MODE_FROM  = "from";
+const MODE_RANGE = "range";
+const MODE_UNTIL = "until";
+
+const MODE_OPTIONS = [
+    { value: MODE_EXACT, label: __("At exact date",             "post-expirator") },
+    { value: MODE_FROM,  label: __("From date (open end)",       "post-expirator") },
+    { value: MODE_RANGE, label: __("From date to specific date", "post-expirator") },
+    { value: MODE_UNTIL, label: __("Until specific date",        "post-expirator") },
+];
 
 function normalizeRange(value) {
-    if (!value || typeof value !== "object") {
-        return { ...EMPTY_RANGE };
-    }
-
+    if (!value || typeof value !== "object") return { ...EMPTY_RANGE };
     return {
         start: typeof value.start === "string" ? value.start : "",
-        end: typeof value.end === "string" ? value.end : "",
+        end:   typeof value.end   === "string" ? value.end   : "",
     };
 }
 
-function hasTime(isoString) {
-    if (!isoString) return false;
-    const d = new Date(isoString);
+function deriveMode({ start, end }) {
+    if (start && end) return start === end ? MODE_EXACT : MODE_RANGE;
+    if (start)        return MODE_FROM;
+    if (end)          return MODE_UNTIL;
+    return MODE_FROM;
+}
+
+function hasTime(iso) {
+    if (!iso) return false;
+    const d = new Date(iso);
     return d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0;
 }
 
@@ -29,21 +49,15 @@ function DateBoundPicker({ label, value, onChange }) {
     const [showTime, setShowTime] = useState(hasTime(value));
 
     const onChangeDate = (nextDate) => {
-        if (!nextDate) {
-            onChange("");
-            return;
-        }
-        // Preserve existing time when only date changes.
+        if (!nextDate) { onChange(""); return; }
+        const next = new Date(nextDate);
         if (value && showTime) {
             const existing = new Date(value);
-            const next = new Date(nextDate);
             next.setHours(existing.getHours(), existing.getMinutes(), existing.getSeconds());
-            onChange(next.toISOString());
         } else {
-            const next = new Date(nextDate);
             next.setHours(0, 0, 0, 0);
-            onChange(next.toISOString());
         }
+        onChange(next.toISOString());
     };
 
     const onChangeTime = ({ hours, minutes }) => {
@@ -61,25 +75,17 @@ function DateBoundPicker({ label, value, onChange }) {
         }
     };
 
-    const timeValue = value ? (() => {
-        const d = new Date(value);
-        return { hours: d.getHours(), minutes: d.getMinutes() };
-    })() : { hours: 0, minutes: 0 };
+    const timeValue = value
+        ? (() => { const d = new Date(value); return { hours: d.getHours(), minutes: d.getMinutes() }; })()
+        : { hours: 0, minutes: 0 };
 
     return (
         <div className="pp-future-workflow-date-range__bound">
             <label>{label}</label>
-            <DatePicker
-                currentDate={value || undefined}
-                onChange={onChangeDate}
-            />
+            <DatePicker currentDate={value || undefined} onChange={onChangeDate} />
             {showTime ? (
                 <>
-                    <TimePicker
-                        currentTime={timeValue}
-                        onChange={onChangeTime}
-                        is12Hour={false}
-                    />
+                    <TimePicker currentTime={timeValue} onChange={onChangeTime} is12Hour={false} />
                     <Button variant="link" isDestructive onClick={onClearTime}>
                         {__("Remove time", "post-expirator")}
                     </Button>
@@ -94,66 +100,85 @@ function DateBoundPicker({ label, value, onChange }) {
 }
 
 /**
- * Optional inclusive start/end bounds for workflow trigger event dates.
- * The end date is hidden until the user clicks "Set end date".
+ * Flexible date filter: exact date, open-ended range, closed range, or until date.
+ * Mode is derived from which bounds are set; both bounds are always stored as ISO strings.
  */
 export function DateRange({ name, label, defaultValue, onChange, description }) {
     const value = normalizeRange(defaultValue);
-    const [showEnd, setShowEnd] = useState(!!value.end);
+    const [mode, setMode] = useState(() => deriveMode(value));
 
-    const onChangeBound = (bound, dateValue) => {
-        if (onChange) {
-            onChange(name, {
-                ...value,
-                [bound]: dateValue || "",
-            });
+    const emit = useCallback((next) => {
+        if (onChange) onChange(name, next);
+    }, [onChange, name]);
+
+    const onChangeMode = (nextMode) => {
+        setMode(nextMode);
+        const now = value.start || value.end || new Date().toISOString();
+        switch (nextMode) {
+            case MODE_EXACT:
+                emit({ start: value.start || now, end: value.start || now });
+                break;
+            case MODE_FROM:
+                emit({ start: value.start || now, end: "" });
+                break;
+            case MODE_RANGE:
+                emit({ start: value.start || now, end: value.end || "" });
+                break;
+            case MODE_UNTIL:
+                emit({ start: "", end: value.end || now });
+                break;
         }
     };
 
-    const onClearEnd = () => {
-        setShowEnd(false);
-        onChangeBound("end", "");
+    const onChangeStart = (nextStart) => {
+        const next = { ...value, start: nextStart };
+        if (mode === MODE_EXACT) next.end = nextStart;
+        emit(next);
     };
+
+    const onChangeEnd = (nextEnd) => emit({ ...value, end: nextEnd });
 
     return (
         <VStack>
             <PanelRow>
                 <fieldset className="pp-future-workflow-date-range">
                     <legend>{label}</legend>
+
                     <PanelRow>
-                        <DateBoundPicker
-                            label={__("Start", "post-expirator")}
-                            value={value.start}
-                            onChange={(nextValue) => onChangeBound("start", nextValue)}
+                        <SelectControl
+                            label={__("Type", "post-expirator")}
+                            value={mode}
+                            options={MODE_OPTIONS}
+                            onChange={onChangeMode}
+                            __nextHasNoMarginBottom
                         />
                     </PanelRow>
 
-                    {showEnd ? (
+                    {(mode === MODE_EXACT || mode === MODE_FROM || mode === MODE_RANGE) && (
                         <PanelRow>
-                            <div className="pp-future-workflow-date-range__bound">
-                                <DateBoundPicker
-                                    label={__("End", "post-expirator")}
-                                    value={value.end}
-                                    onChange={(nextValue) => onChangeBound("end", nextValue)}
-                                />
-                                <Button variant="link" isDestructive onClick={onClearEnd}>
-                                    {__("Remove end date", "post-expirator")}
-                                </Button>
-                            </div>
+                            <DateBoundPicker
+                                label={mode === MODE_EXACT
+                                    ? __("Date", "post-expirator")
+                                    : __("Start", "post-expirator")}
+                                value={value.start}
+                                onChange={onChangeStart}
+                            />
                         </PanelRow>
-                    ) : (
+                    )}
+
+                    {(mode === MODE_RANGE || mode === MODE_UNTIL) && (
                         <PanelRow>
-                            <Button variant="secondary" onClick={() => setShowEnd(true)}>
-                                {__("Set end date", "post-expirator")}
-                            </Button>
+                            <DateBoundPicker
+                                label={__("End", "post-expirator")}
+                                value={value.end}
+                                onChange={onChangeEnd}
+                            />
                         </PanelRow>
                     )}
                 </fieldset>
             </PanelRow>
 
-            {description && (
-                <DescriptionText text={description} />
-            )}
+            {description && <DescriptionText text={description} />}
         </VStack>
     );
 }
