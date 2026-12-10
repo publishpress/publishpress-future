@@ -84,21 +84,21 @@ class OnCartSubscriptionCreated implements StepTypeInterface
             [
                 [
                     "name" => "post",
-                "type" => "post",
-                "label" => __("Subscription post", "post-expirator"),
-                "description" => __("The subscription that was created.", "post-expirator"),
-            ],
-            [
-                "name" => "subscriptionId",
-                "type" => "integer",
-                "label" => __("Subscription ID", "post-expirator"),
-                "description" => __("The ID of the created subscription.", "post-expirator"),
-            ],
-            [
-                "name" => "status",
-                "type" => "string",
-                "label" => __("Subscription status", "post-expirator"),
-                "description" => __("The status of the created subscription.", "post-expirator"),
+                    "type" => "post",
+                    "label" => __("Subscription post", "post-expirator"),
+                    "description" => __("The subscription that was created.", "post-expirator"),
+                ],
+                [
+                    "name" => "subscriptionId",
+                    "type" => "integer",
+                    "label" => __("Subscription ID", "post-expirator"),
+                    "description" => __("The ID of the created subscription.", "post-expirator"),
+                ],
+                [
+                    "name" => "status",
+                    "type" => "string",
+                    "label" => __("Subscription status", "post-expirator"),
+                    "description" => __("The status of the created subscription.", "post-expirator"),
                 ],
             ],
             CartSubscriptionTriggerOutputSchema::createdOutputVariablesSchema()
