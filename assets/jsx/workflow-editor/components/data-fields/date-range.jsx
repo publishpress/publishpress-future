@@ -60,9 +60,13 @@ function DateBoundPicker({ label, value, onChange }) {
         onChange(next.toISOString());
     };
 
-    const onChangeTime = ({ hours, minutes }) => {
+    const onChangeTime = (timeString) => {
+        // TimePicker fires a "yyyy-MM-dd'T'HH:mm:ss" string.
+        // Graft its hours/minutes onto the existing date so we don't lose the calendar selection.
+        const timeParts = new Date(timeString);
+        if (isNaN(timeParts.getTime())) return;
         const base = value ? new Date(value) : new Date();
-        base.setHours(hours, minutes, 0, 0);
+        base.setHours(timeParts.getHours(), timeParts.getMinutes(), 0, 0);
         if (isNaN(base.getTime())) return;
         onChange(base.toISOString());
     };
@@ -76,9 +80,10 @@ function DateBoundPicker({ label, value, onChange }) {
         }
     };
 
+    // TimePicker expects a "yyyy-MM-dd'T'HH:mm:ss" string for currentTime.
     const timeValue = value
-        ? (() => { const d = new Date(value); return { hours: d.getHours(), minutes: d.getMinutes() }; })()
-        : { hours: 0, minutes: 0 };
+        ? value.slice(0, 19).replace('Z', '')
+        : undefined;
 
     return (
         <div className="pp-future-workflow-date-range__bound">
@@ -87,7 +92,7 @@ function DateBoundPicker({ label, value, onChange }) {
             {showTime ? (
                 <>
                     <div className="pp-future-workflow-date-range__time-only">
-                        <TimePicker currentTime={timeValue} onChange={onChangeTime} is12Hour={false} />
+                        <TimePicker currentTime={timeValue || undefined} onChange={onChangeTime} is12Hour={false} />
                     </div>
                     <Button variant="link" isDestructive onClick={onClearTime}>
                         {__("Remove time", "post-expirator")}
