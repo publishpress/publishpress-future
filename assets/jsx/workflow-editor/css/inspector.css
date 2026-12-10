@@ -252,6 +252,22 @@ p.description.margin-top {
     padding-left: 38%;
 }
 
+.pp-future-cart-product-picker__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pp-future-cart-product-picker__list li {
+    color: #757575;
+    font-style: italic;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.6;
+}
+
 .workflow-editor-panel__row-control .components-button.is-tertiary {
     white-space: normal;
     height: 38px;

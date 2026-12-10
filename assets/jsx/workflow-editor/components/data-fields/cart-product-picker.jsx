@@ -45,7 +45,7 @@ const mergeProductRows = (existing, incoming) => {
     return Array.from(byId.values());
 };
 
-export function CartProductPicker({ name, label, defaultValue, onChange, description, helpUrl, onLabelsChange }) {
+export function CartProductPicker({ name, label, defaultValue, onChange, description, helpUrl }) {
     const selectedIds = normalizeIds(defaultValue);
     const selectedIdsKey = selectedIds.join(",");
     const [catalog, setCatalog] = useState([]);
@@ -78,11 +78,6 @@ export function CartProductPicker({ name, label, defaultValue, onChange, descrip
         });
     }, [selectedIds, labelById]);
 
-    useEffect(() => {
-        if (onLabelsChange) {
-            onLabelsChange(selectedLabels);
-        }
-    }, [selectedLabels]);
 
     const runSearch = useCallback((searchTerm) => {
         const seq = ++searchSeqRef.current;
