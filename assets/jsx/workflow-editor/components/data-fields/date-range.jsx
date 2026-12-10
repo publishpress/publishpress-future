@@ -86,7 +86,9 @@ function DateBoundPicker({ label, value, onChange }) {
             <DatePicker currentDate={value || undefined} onChange={onChangeDate} />
             {showTime ? (
                 <>
-                    <TimePicker currentTime={timeValue} onChange={onChangeTime} is12Hour={false} />
+                    <div className="pp-future-workflow-date-range__time-only">
+                        <TimePicker currentTime={timeValue} onChange={onChangeTime} is12Hour={false} />
+                    </div>
                     <Button variant="link" isDestructive onClick={onClearTime}>
                         {__("Remove time", "post-expirator")}
                     </Button>

@@ -24,3 +24,10 @@
     width: 100%;
     min-width: 0;
 }
+
+/* Hide the redundant date row inside TimePicker — we already show a DatePicker above it */
+.pp-future-workflow-date-range__time-only .components-datetime__time-field-day,
+.pp-future-workflow-date-range__time-only .components-datetime__time-field-month,
+.pp-future-workflow-date-range__time-only .components-datetime__time-field-year {
+    display: none;
+}
