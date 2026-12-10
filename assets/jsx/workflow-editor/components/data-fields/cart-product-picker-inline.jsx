@@ -1,5 +1,6 @@
-import { useMemo } from "@wordpress/element";
+import { useMemo, useState } from "@wordpress/element";
 import { __, _n, sprintf } from "@wordpress/i18n";
+import { __experimentalVStack as VStack } from "@wordpress/components";
 import InlineSetting from "./inline-setting";
 import CartProductPicker from "./cart-product-picker";
 
@@ -12,6 +13,7 @@ const normalizeIds = (value) => {
 
 export function CartProductPickerInline({ name, label, defaultValue, onChange, description, helpUrl }) {
     const selectedIds = normalizeIds(defaultValue);
+    const [resolvedLabels, setResolvedLabels] = useState([]);
 
     const valuePreview = useMemo(() => {
         if (selectedIds.length === 0) {
@@ -25,20 +27,31 @@ export function CartProductPickerInline({ name, label, defaultValue, onChange, d
     }, [selectedIds.length]);
 
     return (
-        <InlineSetting
-            name={name}
-            label={label}
-            valuePreview={valuePreview}
-        >
-            <CartProductPicker
+        <VStack>
+            <InlineSetting
                 name={name}
                 label={label}
-                defaultValue={defaultValue}
-                onChange={onChange}
-                description={description}
-                helpUrl={helpUrl}
-            />
-        </InlineSetting>
+                valuePreview={valuePreview}
+            >
+                <CartProductPicker
+                    name={name}
+                    label={label}
+                    defaultValue={defaultValue}
+                    onChange={onChange}
+                    description={description}
+                    helpUrl={helpUrl}
+                    onLabelsChange={setResolvedLabels}
+                />
+            </InlineSetting>
+
+            {resolvedLabels.length > 0 && (
+                <ul className="pp-future-cart-product-picker__list">
+                    {resolvedLabels.map((productLabel, index) => (
+                        <li key={index}>{productLabel}</li>
+                    ))}
+                </ul>
+            )}
+        </VStack>
     );
 }
 

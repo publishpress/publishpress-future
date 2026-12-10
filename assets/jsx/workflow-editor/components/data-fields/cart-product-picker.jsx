@@ -45,7 +45,7 @@ const mergeProductRows = (existing, incoming) => {
     return Array.from(byId.values());
 };
 
-export function CartProductPicker({ name, label, defaultValue, onChange, description, helpUrl }) {
+export function CartProductPicker({ name, label, defaultValue, onChange, description, helpUrl, onLabelsChange }) {
     const selectedIds = normalizeIds(defaultValue);
     const selectedIdsKey = selectedIds.join(",");
     const [catalog, setCatalog] = useState([]);
@@ -77,6 +77,12 @@ export function CartProductPicker({ name, label, defaultValue, onChange, descrip
             );
         });
     }, [selectedIds, labelById]);
+
+    useEffect(() => {
+        if (onLabelsChange) {
+            onLabelsChange(selectedLabels);
+        }
+    }, [selectedLabels]);
 
     const runSearch = useCallback((searchTerm) => {
         const seq = ++searchSeqRef.current;
@@ -172,14 +178,6 @@ export function CartProductPicker({ name, label, defaultValue, onChange, descrip
                 onChange={onTokensChange}
                 __experimentalExpandOnFocus={false}
             />
-
-            {selectedLabels.length > 0 && (
-                <ul className="pp-future-cart-product-picker__list">
-                    {selectedLabels.map((productLabel, index) => (
-                        <li key={index}>{productLabel}</li>
-                    ))}
-                </ul>
-            )}
 
             {description && (
                 <DescriptionText text={description} helpUrl={helpUrl} />
