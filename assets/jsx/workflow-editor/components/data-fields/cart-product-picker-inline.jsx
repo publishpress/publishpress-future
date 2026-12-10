@@ -45,11 +45,13 @@ export function CartProductPickerInline({ name, label, defaultValue, onChange, d
             </InlineSetting>
 
             {resolvedLabels.length > 0 && (
-                <ul className="pp-future-cart-product-picker__list">
-                    {resolvedLabels.map((productLabel, index) => (
-                        <li key={index}>{productLabel}</li>
-                    ))}
-                </ul>
+                <div className="workflow-editor-panel__row-indented">
+                    <ul className="pp-future-cart-product-picker__list">
+                        {resolvedLabels.map((productLabel, index) => (
+                            <li key={index}>{productLabel}</li>
+                        ))}
+                    </ul>
+                </div>
             )}
         </VStack>
     );

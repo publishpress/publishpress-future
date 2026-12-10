@@ -248,6 +248,10 @@ p.description.margin-top {
     line-height: 20px;
 }
 
+.workflow-editor-panel__row-indented {
+    padding-left: 38%;
+}
+
 .workflow-editor-panel__row-control .components-button.is-tertiary {
     white-space: normal;
     height: 38px;
