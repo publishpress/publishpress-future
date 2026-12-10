@@ -1,0 +1,70 @@
+{
+    "nodes": [
+        {
+            "id": "subCreatedDateIn_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-subscription-created",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "onCartSubscriptionCreated1",
+                "settings": {
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_subscription"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    },
+                    "eventDateRange": {
+                        "start": "2020-01-01T00:00:00.000Z",
+                        "end": "2020-12-31T23:59:59.000Z"
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "subCreatedDateIn_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "subscription created date in range"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "subCreatedDateIn_trigger",
+            "sourceHandle": "output",
+            "target": "subCreatedDateIn_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "subCreatedDateIn_trigger-output-subCreatedDateIn_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

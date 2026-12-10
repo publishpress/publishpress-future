@@ -17,6 +17,14 @@ use PublishPress\Future\Modules\Settings\SettingsFacade;
 class Logger implements LoggerInterface
 {
     /**
+     * Prefix of the entry logged when a workflow's trigger is activated.
+     * Used to find the requests in which a given workflow was activated.
+     *
+     * @since 4.13.0
+     */
+    public const TRIGGER_ACTIVATED_LOG_PREFIX = '[WorkflowTriggerActivated:%d]: ';
+
+    /**
      * Tables for which ensureDebugTableExists() has already run this request.
      *
      * @var array<string, true>
@@ -152,10 +160,53 @@ class Logger implements LoggerInterface
         $this->log(LogLevel::EMERGENCY, $message, $context);
     }
 
+    /**
+     * Whether the current request only reads the debug log.
+     *
+     * Covers the download/raw view in the admin and the debug-log REST endpoint
+     * used by the auto-refresh on the settings page and the workflow editor popup.
+     * These requests must not start the workflow engine or write to the log,
+     * otherwise every refresh would add new entries to the log being viewed.
+     *
+     * @return bool
+     */
     public function isDownloadLogRequested()
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        return \is_admin() && isset($_GET['action']) && $_GET['action'] === 'publishpress_future_debug_log';
+        if (\is_admin() && isset($_GET['action']) && $_GET['action'] === 'publishpress_future_debug_log') {
+            return true;
+        }
+
+        return $this->isDebugLogRestRequest();
+    }
+
+    /**
+     * Detects the debug-log REST request from the URL, since it is needed
+     * before WordPress parses the REST route.
+     *
+     * @since 4.13.0
+     *
+     * @return bool
+     */
+    private function isDebugLogRestRequest(): bool
+    {
+        $route = '/publishpress-future/v1/debug-log';
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        if (isset($_GET['rest_route']) && is_string($_GET['rest_route'])) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            return untrailingslashit($_GET['rest_route']) === $route;
+        }
+
+        if (empty($_SERVER['REQUEST_URI']) || ! is_string($_SERVER['REQUEST_URI'])) {
+            return false;
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $path = (string) wp_parse_url(wp_unslash($_SERVER['REQUEST_URI']), PHP_URL_PATH);
+
+        return substr(untrailingslashit($path), -strlen('/' . rest_get_url_prefix() . $route))
+            === '/' . rest_get_url_prefix() . $route;
     }
 
     /**
@@ -423,16 +474,12 @@ class Logger implements LoggerInterface
      * @return array<string, mixed>
      * @noinspection SqlResolve
      */
-    public function fetchAll($triggerActivatedOnly = false)
+    public function fetchAll($triggerActivatedOnly = false, $workflowId = 0)
     {
         $this->ensureDebugTableExists();
 
         $databaseTableName = $this->getDatabaseTableName();
-        $where = '';
-
-        if ($triggerActivatedOnly) {
-            $where = " WHERE `request_id` IN (SELECT DISTINCT `request_id` FROM $databaseTableName WHERE `trigger_activated` = 1 AND `request_id` != '')";
-        }
+        $where = $this->buildWhereClause((bool) $triggerActivatedOnly, (int) $workflowId);
 
         return (array) $this->db->getResults("SELECT * FROM $databaseTableName{$where} ORDER BY `id`", 'ARRAY_A');
     }
@@ -443,17 +490,13 @@ class Logger implements LoggerInterface
      * @param bool $triggerActivatedOnly
      * @return array<string, mixed>
      */
-    public function fetchLatest($limit = 100, $triggerActivatedOnly = false)
+    public function fetchLatest($limit = 100, $triggerActivatedOnly = false, $workflowId = 0)
     {
         $this->ensureDebugTableExists();
 
         $databaseTableName = $this->getDatabaseTableName();
         $limit = \absint($limit);
-        $where = '';
-
-        if ($triggerActivatedOnly) {
-            $where = " WHERE `request_id` IN (SELECT DISTINCT `request_id` FROM $databaseTableName WHERE `trigger_activated` = 1 AND `request_id` != '')";
-        }
+        $where = $this->buildWhereClause((bool) $triggerActivatedOnly, (int) $workflowId);
 
         $list = (array) $this->db->getResults(
             "SELECT * FROM $databaseTableName{$where} ORDER BY `id` DESC LIMIT $limit",
@@ -467,16 +510,12 @@ class Logger implements LoggerInterface
      * @inheritDoc
      * @param bool $triggerActivatedOnly Filter to count only logs from requests with trigger activated.
      */
-    public function getTotalLogs($triggerActivatedOnly = false)
+    public function getTotalLogs($triggerActivatedOnly = false, $workflowId = 0)
     {
         $this->ensureDebugTableExists();
 
         $databaseTableName = $this->getDatabaseTableName();
-        $where = '';
-
-        if ($triggerActivatedOnly) {
-            $where = " WHERE `request_id` IN (SELECT DISTINCT `request_id` FROM $databaseTableName WHERE `trigger_activated` = 1 AND `request_id` != '')";
-        }
+        $where = $this->buildWhereClause((bool) $triggerActivatedOnly, (int) $workflowId);
 
         return (int) $this->db->getVar("SELECT COUNT(*) FROM $databaseTableName{$where}");
     }
@@ -485,18 +524,56 @@ class Logger implements LoggerInterface
      * @inheritDoc
      * @param bool $triggerActivatedOnly Filter to sum only logs from requests with trigger activated.
      */
-    public function getLogSizeInBytes($triggerActivatedOnly = false)
+    public function getLogSizeInBytes($triggerActivatedOnly = false, $workflowId = 0)
     {
         $this->ensureDebugTableExists();
 
         $databaseTableName = $this->getDatabaseTableName();
-        $where = '';
-
-        if ($triggerActivatedOnly) {
-            $where = " WHERE `request_id` IN (SELECT DISTINCT `request_id` FROM $databaseTableName WHERE `trigger_activated` = 1 AND `request_id` != '')";
-        }
+        $where = $this->buildWhereClause((bool) $triggerActivatedOnly, (int) $workflowId);
 
         return (int) $this->db->getVar("SELECT COALESCE(SUM(LENGTH(`message`)), 0) FROM $databaseTableName{$where}");
+    }
+
+    /**
+     * Builds the WHERE clause used by the log queries.
+     *
+     * Workflow-scoped entries are identified by their message prefix, e.g.
+     * "[WorkflowEngine:12]: " or "[WorkflowExecutionContext#12]: ".
+     *
+     * @since 4.13.0
+     *
+     * @param bool $triggerActivatedOnly Only rows from requests with a trigger activated. Combined with
+     *                                   $workflowId, only requests in which that workflow's trigger was activated.
+     * @param int $workflowId Only rows logged for this workflow. 0 disables the filter.
+     * @return string The clause, with a leading space, or an empty string.
+     */
+    private function buildWhereClause(bool $triggerActivatedOnly, int $workflowId): string
+    {
+        $databaseTableName = $this->getDatabaseTableName();
+        $conditions = [];
+
+        if ($triggerActivatedOnly && $workflowId > 0) {
+            // Only requests in which this workflow's trigger was activated.
+            $conditions[] = $this->db->prepare(
+                "`request_id` IN (SELECT DISTINCT `request_id` FROM $databaseTableName WHERE `request_id` != '' AND `message` REGEXP %s)",
+                '\\[WorkflowTriggerActivated:' . $workflowId . '\\]'
+            );
+        } elseif ($triggerActivatedOnly) {
+            $conditions[] = "`request_id` IN (SELECT DISTINCT `request_id` FROM $databaseTableName WHERE `trigger_activated` = 1 AND `request_id` != '')";
+        }
+
+        if ($workflowId > 0) {
+            $conditions[] = $this->db->prepare(
+                '`message` REGEXP %s',
+                '\\[[A-Za-z]+[:#]' . $workflowId . '\\]'
+            );
+        }
+
+        if (empty($conditions)) {
+            return '';
+        }
+
+        return ' WHERE ' . implode(' AND ', $conditions);
     }
 
     /**

@@ -17,6 +17,7 @@ use Closure;
 use PublishPress\Future\Framework\WordPress\Facade\McpFacade;
 use PublishPress\Future\Modules\Mcp\Registry;
 use PublishPress\Future\Modules\Workflows\CapabilitiesAbstract;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\UserActionGuard;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowModel;
 use PublishPress\Future\Modules\Workflows\Module;
 
@@ -263,6 +264,16 @@ class WorkflowsService
         $flow = $this->graph->prepare((array) $next['flow'], $next['status'] === 'publish');
         if ($flow instanceof \WP_Error) {
             return $flow;
+        }
+        if ($next['status'] === 'publish') {
+            $nodes = isset($flow['nodes']) && is_array($flow['nodes']) ? $flow['nodes'] : [];
+            $userActionError = (new UserActionGuard())->publishedWorkflowError($nodes, get_current_user_id());
+            if ($userActionError instanceof \WP_Error) {
+                $errorData = $userActionError->get_error_data();
+                $status = is_array($errorData) && isset($errorData['status']) ? (int) $errorData['status'] : 403;
+
+                return Registry::error($userActionError->get_error_message(), $status);
+            }
         }
         $flow['editorVersion'] = PUBLISHPRESS_FUTURE_VERSION;
         $next['flow'] = (object) $flow;

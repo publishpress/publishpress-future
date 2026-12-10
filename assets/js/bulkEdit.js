@@ -324,6 +324,7 @@ var FutureActionPanel = function FutureActionPanel(props) {
     _useState2 = _slicedToArray(_useState, 1),
     instanceId = _useState2[0];
   var panelRef = useRef(null);
+  var isBlockEditorStoreHydratedRef = useRef(false);
   var errorId = 'future-action-validation-error-' + instanceId;
   var _useSelect = useSelect(function (select) {
       return {
@@ -356,11 +357,6 @@ var FutureActionPanel = function FutureActionPanel(props) {
   var extraData = useSelect(function (select) {
     return select(props.storeName).getExtraData();
   }, [props.storeName]);
-  useEffect(function () {
-    if (props.context === 'block-editor' && props.onChangeData) {
-      props.onChangeData('extraData', extraData);
-    }
-  }, [extraData, props.context, props.onChangeData]);
   var hiddenFields = props.hiddenFields || {};
   var _useState3 = useState(''),
     _useState4 = _slicedToArray(_useState3, 2),
@@ -501,7 +497,15 @@ var FutureActionPanel = function FutureActionPanel(props) {
       }
       fetchTerms();
     }
+    if (props.context === 'block-editor') {
+      isBlockEditorStoreHydratedRef.current = true;
+    }
   }, []);
+  useEffect(function () {
+    if (props.context === 'block-editor' && props.onChangeData && isBlockEditorStoreHydratedRef.current) {
+      props.onChangeData('extraData', extraData);
+    }
+  }, [extraData, props.context, props.onChangeData]);
   useEffect(function () {
     storeCalendarIsVisibleOnStorage(calendarIsVisible);
   }, [calendarIsVisible]);
@@ -1442,6 +1446,22 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 
 
+var PRO_UPGRADE_URL = 'https://publishpress.com/links/future-sidebar';
+function ProFeatureLock(_ref) {
+  var label = _ref.label;
+  return /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_5__.Tooltip, {
+    text: label
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "pp-pro-feature-lock",
+    href: PRO_UPGRADE_URL,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "aria-label": label
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dashicons dashicons-lock pp-pro-loc-icon",
+    "aria-hidden": "true"
+  })));
+}
 var _wp = wp,
   apiFetch = _wp.apiFetch;
 var PanelRow = wp.components.PanelRow;
@@ -1741,12 +1761,9 @@ var PostTypeSettingsPanel = function PostTypeSettingsPanel(props) {
         disabled: true
       }), props.text.fieldCustomStatusesLabel, /*#__PURE__*/React.createElement("span", {
         className: "screen-reader-text"
-      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_5__.Tooltip, {
-        text: props.text.proFeatureTooltip
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "dashicons dashicons-lock pp-pro-loc-icon",
-        "aria-hidden": "true"
-      })), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldCustomStatusesDescription)))));
+      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(ProFeatureLock, {
+        label: props.text.proFeatureTooltip
+      }), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldCustomStatusesDescription)))));
 
       // Metadata scheduling promotional field
       settingsRows.push(/*#__PURE__*/React.createElement(___WEBPACK_IMPORTED_MODULE_0__.SettingRow, {
@@ -1757,12 +1774,9 @@ var PostTypeSettingsPanel = function PostTypeSettingsPanel(props) {
         disabled: true
       }), props.text.fieldMetadataSchedulingLabel, /*#__PURE__*/React.createElement("span", {
         className: "screen-reader-text"
-      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(_wordpress_components__WEBPACK_IMPORTED_MODULE_5__.Tooltip, {
-        text: props.text.proFeatureTooltip
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "dashicons dashicons-lock pp-pro-loc-icon",
-        "aria-hidden": "true"
-      }))), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldMetadataSchedulingDescription))));
+      }, " ", (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_6__.__)('(Pro feature)', 'post-expirator'))), /*#__PURE__*/React.createElement(ProFeatureLock, {
+        label: props.text.proFeatureTooltip
+      })), /*#__PURE__*/React.createElement(HelpText, null, props.text.fieldMetadataSchedulingDescription))));
     }
   }
   settingsRows = (0,_wordpress_hooks__WEBPACK_IMPORTED_MODULE_3__.applyFilters)('expirationdate_settings_posttype', settingsRows, props, isActive, _wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState);

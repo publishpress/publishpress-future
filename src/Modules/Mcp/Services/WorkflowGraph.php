@@ -211,6 +211,16 @@ class WorkflowGraph
     private function fieldSchema(array $field): array
     {
         $type = $field['type'] ?? '';
+        if ($type === 'select' && !empty($field['settings']['multiple'])) {
+            $items = ['type' => 'string', 'maxLength' => 200];
+            if (!empty($field['settings']['options'])) {
+                $items['enum'] = array_column($field['settings']['options'], 'value');
+            }
+            return ['type' => 'array', 'maxItems' => 100, 'items' => $items];
+        }
+        if ($type === 'integerList' || $type === 'cartProductPicker' || $type === 'cartProductPickerInline') {
+            return ['type' => 'array', 'maxItems' => 500, 'items' => ['type' => 'integer', 'minimum' => 1]];
+        }
         if (in_array($type, ['text', 'textarea', 'select', 'debugLevels', 'rayColor'], true)) {
             $schema = ['type' => 'string', 'maxLength' => 20000];
             if ($type === 'select' && !empty($field['settings']['options'])) {
@@ -229,6 +239,19 @@ class WorkflowGraph
         }
         if ($type === 'integer') {
             return ['type' => 'integer', 'minimum' => -1000000, 'maximum' => 1000000];
+        }
+        if ($type === 'dateRange' || $type === 'dateRangeInline') {
+            return Registry::object([
+                'start' => ['type' => 'string', 'maxLength' => 100],
+                'end' => ['type' => 'string', 'maxLength' => 100],
+            ]);
+        }
+        if ($type === 'cartCustomerFilter') {
+            return Registry::object([
+                'mode' => ['type' => 'string', 'enum' => array_column($field['settings']['options'], 'value')],
+                'userIds' => ['type' => 'array', 'items' => ['type' => 'integer', 'minimum' => 1]],
+                'roles' => ['type' => 'array', 'items' => ['type' => 'string', 'maxLength' => 200]],
+            ]);
         }
         if ($type === 'postStatus') {
             return Registry::object(['status' => ['type' => 'string', 'enum' => array_keys($this->wordpress->statuses())],

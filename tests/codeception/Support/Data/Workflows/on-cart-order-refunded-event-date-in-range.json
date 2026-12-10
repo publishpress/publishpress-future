@@ -1,0 +1,70 @@
+{
+    "nodes": [
+        {
+            "id": "refundDateIn_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-order-refunded",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "onCartOrderRefunded1",
+                "settings": {
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_order"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    },
+                    "eventDateRange": {
+                        "start": "2020-01-01T00:00:00.000Z",
+                        "end": "2020-12-31T23:59:59.000Z"
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "refundDateIn_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "refund date in range"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "refundDateIn_trigger",
+            "sourceHandle": "output",
+            "target": "refundDateIn_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "refundDateIn_trigger-output-refundDateIn_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

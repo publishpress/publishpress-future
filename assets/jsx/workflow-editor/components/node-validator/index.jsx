@@ -577,6 +577,76 @@ export function NodeValidator({})
                                         break;
                                     }
                                 }
+                            } else if (type === 'cartProductPicker') {
+                                let integer;
+                                for (let i = 0; i < settingValue.length; i++) {
+                                    integer = typeof settingValue[i] === 'number'
+                                        ? String(settingValue[i])
+                                        : String(settingValue[i]).trim();
+
+                                    if (!isInt(integer)) {
+                                        addNodeError(
+                                            node.id,
+                                            `${fieldName}-cartProductPicker`,
+                                            sprintf(
+                                                /* translators: %s is the field label. */
+                                                __('The field %s must contain only product IDs.', 'post-expirator'),
+                                                fieldLabel
+                                            )
+                                        );
+
+                                        break;
+                                    }
+                                }
+                            } else if (type === 'dateRange') {
+                                if (!settingValue || typeof settingValue !== 'object') {
+                                    return;
+                                }
+
+                                const start = typeof settingValue.start === 'string' ? settingValue.start.trim() : '';
+                                const end = typeof settingValue.end === 'string' ? settingValue.end.trim() : '';
+                                const startMs = start ? Date.parse(start) : null;
+                                const endMs = end ? Date.parse(end) : null;
+
+                                if (start && !Number.isFinite(startMs)) {
+                                    addNodeError(
+                                        node.id,
+                                        `${fieldName}-dateRange-start`,
+                                        sprintf(
+                                            /* translators: %s is the field label. */
+                                            __('The start date in %s is not valid.', 'post-expirator'),
+                                            fieldLabel
+                                        )
+                                    );
+                                }
+
+                                if (end && !Number.isFinite(endMs)) {
+                                    addNodeError(
+                                        node.id,
+                                        `${fieldName}-dateRange-end`,
+                                        sprintf(
+                                            /* translators: %s is the field label. */
+                                            __('The end date in %s is not valid.', 'post-expirator'),
+                                            fieldLabel
+                                        )
+                                    );
+                                }
+
+                                if (
+                                    Number.isFinite(startMs)
+                                    && Number.isFinite(endMs)
+                                    && startMs > endMs
+                                ) {
+                                    addNodeError(
+                                        node.id,
+                                        `${fieldName}-dateRange-order`,
+                                        sprintf(
+                                            /* translators: %s is the field label. */
+                                            __('The start date in %s must be on or before the end date.', 'post-expirator'),
+                                            fieldLabel
+                                        )
+                                    );
+                                }
                             } else if (type === 'nameValuePairList') {
                                 if (! settingValue) {
                                     return;

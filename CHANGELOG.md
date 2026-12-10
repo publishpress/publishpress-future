@@ -1,5 +1,36 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+[4.13.0] - 10 Dec, 2026
+
+- Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.
+- Added: PublishPress Authors workflow steps. Trigger: "Post authors are changed". Actions: "Set post authors", "Add post author", and "Remove post author". Post variables `ppma_authors` and `ppma_author_emails` are available when PublishPress Authors is active.
+- Added: PublishPress Cart coupon workflow steps. Trigger: "Cart coupon is applied". Actions: "Create a Cart coupon", "Generate a Cart coupon code", and "Expire a Cart coupon" (Issue #1812).
+- Added: PublishPress Cart workflow steps. Triggers: "Cart order is created", "Cart order is refunded", "Cart subscription status changes", "Cart subscription is created", and "Cart checkout is completed". Actions: "Add Cart order note", "Change Cart order status", "Refund Cart order", "Cancel Cart subscription", "Duplicate Cart product", and "Pause or resume Cart subscription".
+- Added: The "Cart order created" trigger outputs `customerEmail`.
+- Added: Cart triggers have trigger filters. Order, checkout, refund, coupon, and subscription triggers can run only for chosen products (searchable multi-select). "Cart coupon is applied" can run only for listed coupon codes or only when the coupon is on an order. Subscription triggers can run only for chosen statuses, and "Cart subscription status changes" can also filter on the previous status. All Cart triggers can filter by guest, selected WordPress users, or selected user roles, and support an optional event date range. A range bound without a time matches the whole day in the site timezone.
+- Added: The workflow editor shows a Debug Log button in the top toolbar when debug is enabled. It opens the debug log filtered to the current workflow, with an option to show only requests in which that workflow was activated.
+- Added: User workflow actions to change role, add role, remove role, update user meta, delete user meta, and update profile.
+- Added: WooCommerce workflow steps. Triggers: "Product price is changed", "Product stock is changed", "Order status is changed", and "Coupon is applied". Actions: "Expire a coupon", "Set product price", "Set product stock", "Change order status", "Add order note", "Create a coupon", "Generate a coupon code", "Create a product", and "Create an order". Pro steps for WooCommerce Subscriptions and Memberships: "Subscription status is changed", "Membership status is changed", "Change subscription status", "Cancel a subscription", "Add user to a membership", and "Remove user from a membership".
+- Added: Workflow actions "Change status of multiple posts" and "Delete multiple posts". Each action updates every post that matches its own query.
+- Added: Workflow step "Send choice email" is a Pro feature. The editor shows the step with the Pro badge (Issue #1810).
+- Added: Workflow trigger "New user is created" runs when a user is registered. The role filter limits the trigger to the selected roles.
+- Added: Workflow trigger "User is deleted". The trigger runs when a user is deleted, or when a user is removed from a site on multisite.
+- Changed: Sample workflow titles, descriptions, and the text inside sample steps are stored in the site locale when those samples are first created (Issue #1805).
+- Changed: The Action Workflows list shows Active or Inactive in the status column, and its Drafts and Published views use those words (Issue #1805).
+- Changed: The choice email link expiry is a number of minutes. The editor shows the amount and a unit of minutes, hours, or days on one line.
+- Changed: The choice email requires a logged-in recipient by default. The editor shows a danger sign when that requirement is off.
+- Changed: The legacy Future Action labels "Stick" and "Unstick" now read "Stick to the top of the blog" and "Remove from the top of the blog" (Issue #1719).
+- Changed: The Pro lock on post type settings and on a Pro workflow step opens the upgrade page (Issue #1654).
+- Changed: The workflow engine loads published workflow posts and metadata in one batch instead of one query per workflow (Issue #342).
+- Changed: Update translations for all bundled languages with the new and changed strings.
+- Fixed: Refreshing the debug log no longer starts the workflow engine or adds entries to the log.
+- Fixed: Database schema check messages on Settings → Diagnostics can be translated (Issue #1629).
+- Fixed: Post variables no longer emit a PHP 8.4 deprecation for the optional expiration factory (Issue #1831).
+- Fixed: Stop showing the PublishPress Hub translation notice on Future admin screens (Issue #1806).
+- Fixed: The description under a toggle field no longer covers the switch.
+- Fixed: Opening the Future Actions panel in the block editor no longer marks an existing post unsaved or schedules an action when auto-create is enabled and the post has no action (Issue #1815).
+- Fixed: Auto-created and other UTC expiration timestamps are no longer shifted by the site timezone when Action Scheduler stores the run time (Issue #1830).
+
 [4.12.0] - 24 Nov, 2026
 
 - Added: Connect AI services through PublishPress Hub to manage Future actions, workflow graphs, settings and scheduled actions with native WordPress permissions.

@@ -10,11 +10,11 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-05-28T20:05:06+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-expirator\n"
+"Language: fa_IR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Language: fa-IR\n"
 
 #: post-expirator.php:4
 #. Plugin Name of the plugin
@@ -1306,8 +1306,8 @@ msgstr "%s به لیست چسبیده ها اضافه شد."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "چسباندن"
+msgid "Stick to the top of the blog"
+msgstr "سنجاق کردن در بالای وبلاگ"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1318,8 +1318,8 @@ msgstr "%s از لیست چسبیده ها حذف شد."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "چسباندن"
+msgid "Remove from the top of the blog"
+msgstr "برداشتن از بالای وبلاگ"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
@@ -1464,6 +1464,7 @@ msgstr "اجرا"
 msgid "%s year"
 msgid_plural "%s years"
 msgstr[0] "%s سال"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:101
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:101
@@ -1472,6 +1473,7 @@ msgstr[0] "%s سال"
 msgid "%s month"
 msgid_plural "%s months"
 msgstr[0] "%s ماه"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:106
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:106
@@ -1480,6 +1482,7 @@ msgstr[0] "%s ماه"
 msgid "%s week"
 msgid_plural "%s weeks"
 msgstr[0] "%s هفته"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:111
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:111
@@ -1488,6 +1491,7 @@ msgstr[0] "%s هفته"
 msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] "%s روز"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:116
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:116
@@ -1496,6 +1500,7 @@ msgstr[0] "%s روز"
 msgid "%s hour"
 msgid_plural "%s hours"
 msgstr[0] "%s ساعت"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:121
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:121
@@ -1504,6 +1509,7 @@ msgstr[0] "%s ساعت"
 msgid "%s minute"
 msgid_plural "%s minutes"
 msgstr[0] "%s دقیقه"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:126
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:126
@@ -1512,6 +1518,7 @@ msgstr[0] "%s دقیقه"
 msgid "%s second"
 msgid_plural "%s seconds"
 msgstr[0] "%s ثانیه"
+msgstr[1] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:156
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:156
@@ -6486,6 +6493,7 @@ msgstr ""
 msgid "Error found on the database schema:"
 msgid_plural "Errors found on the database schema:"
 msgstr[0] "خطا در طرح پایگاه داده پیدا شد:"
+msgstr[1] ""
 
 #: dist/composer-path/src/Views/menu-diagnostics.php:115
 #: src/Views/menu-diagnostics.php:115
@@ -9441,6 +9449,7 @@ msgstr "هیچ مرحله‌ای دارای خطا نیست."
 msgid "%d step has errors."
 msgid_plural "%d steps have errors."
 msgstr[0] "%d مرحله دارای خطا است."
+msgstr[1] ""
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:13129
 #: assets/jsx/workflow-editor/components/node-validator/index.jsx:216
@@ -9736,6 +9745,7 @@ msgstr "هیچ نتیجه‌ای یافت نشد."
 msgid "%d result found."
 msgid_plural "%d results found."
 msgstr[0] "%d نتیجه پیدا شد."
+msgstr[1] ""
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:14177
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:14182
@@ -9801,6 +9811,7 @@ msgstr "نکته‌ای برای استفاده از ویرایشگر جریان
 msgid "%d block"
 msgid_plural "%d blocks"
 msgstr[0] "%d بلوک"
+msgstr[1] ""
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:15171
 #: assets/jsx/workflow-editor/components/secondary-sidebar/tabs.jsx:24

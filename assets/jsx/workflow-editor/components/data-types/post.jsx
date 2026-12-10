@@ -96,6 +96,18 @@ export function PostData() {
                 type: "future_action",
                 label: "Future Action",
                 description: "The future action properties of the post.",
+            },
+            {
+                name: "ppma_authors",
+                type: "array",
+                label: "PublishPress Authors",
+                description: "Display names of the PublishPress Authors on the post.",
+            },
+            {
+                name: "ppma_author_emails",
+                type: "string",
+                label: "PublishPress Author emails",
+                description: "Comma-separated email addresses of the PublishPress Authors on the post.",
             }
         ],
     };

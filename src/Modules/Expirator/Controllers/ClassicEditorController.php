@@ -286,7 +286,7 @@ class ClassicEditorController implements InitializableInterface
             }
 
             $date = isset($_POST['future_action_date']) ? sanitize_text_field($_POST['future_action_date']) : '';
-            $date = strtotime($date);
+            $date = $date !== '' ? (int) get_gmt_from_date($date, 'U') : 0;
 
             $this->hooks->doAction(ExpiratorHooks::ACTION_SCHEDULE_POST_EXPIRATION, $postId, $date, $opts);
         } catch (Throwable $th) {

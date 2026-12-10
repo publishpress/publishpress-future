@@ -372,7 +372,7 @@ class SchedulesService
             if (!$settings['enabled']) {
                 $this->scheduler->unschedule($state['post_id']);
             } else {
-                $this->scheduler->schedule($state['post_id'], $this->wordpress->localTimestamp($settings['timestamp']), [
+                $this->scheduler->schedule($state['post_id'], (int) $settings['timestamp'], [
                 'expireType' => $settings['action'], 'newStatus' => $settings['new_status'],
                 'category' => $settings['term_ids'], 'categoryTaxonomy' => $settings['taxonomy'],
                 'extraData' => $settings['workflow_id'] ? ['workflowId' => $settings['workflow_id']] : [],

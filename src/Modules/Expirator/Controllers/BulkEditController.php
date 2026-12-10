@@ -407,8 +407,8 @@ class BulkEditController implements InitializableInterface
         }
 
         $date = isset($_REQUEST['future_action_bulk_date'])
-            ? sanitize_text_field($_REQUEST['future_action_bulk_date']) : '0';
-        $date = strtotime($date);
+            ? sanitize_text_field($_REQUEST['future_action_bulk_date']) : '';
+        $date = $date !== '' && $date !== '0' ? (int) get_gmt_from_date($date, 'U') : 0;
 
         $this->hooks->doAction(
             HooksAbstract::ACTION_SCHEDULE_POST_EXPIRATION,

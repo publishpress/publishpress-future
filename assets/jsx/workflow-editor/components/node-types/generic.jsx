@@ -1,5 +1,5 @@
 import { Handle, Position, useUpdateNodeInternals } from 'reactflow';
-import { memo, useEffect, useRef } from '@wordpress/element';
+import { memo, useEffect, useRef, useState } from '@wordpress/element';
 import NodeIcon from '../node-icon';
 import { useSelect, useDispatch } from "@wordpress/data";
 import { store as workflowStore } from "../workflow-store";
@@ -42,6 +42,20 @@ export const GenericNode = memo(({ id, data, isConnectable, selected, nodeTypeIc
     const {
         openGeneralSidebar,
     } = useDispatch(editorStore);
+
+    const [isDangerNoticeOpen, setIsDangerNoticeOpen] = useState(false);
+    const showPublicLinkDanger = data.name === 'advanced/core.send-choice-email'
+        && data.settings?.requireLoggedIn === false;
+    const publicLinkDangerText = __(
+        'Anyone with this link can run the next step. The link is the only check. A forwarded email, a shared inbox, or a form that a mail scanner submits can run the branch.',
+        'post-expirator'
+    );
+
+    useEffect(() => {
+        if (! showPublicLinkDanger) {
+            setIsDangerNoticeOpen(false);
+        }
+    }, [showPublicLinkDanger]);
 
     const previousHandlesCountRef = useRef();
     const previousSourceHandlesRef = useRef();
@@ -281,6 +295,12 @@ export const GenericNode = memo(({ id, data, isConnectable, selected, nodeTypeIc
         selectedWithPointerRef.current = true;
     };
 
+    const proFeatureBadgeLabel = __('Currently this step is being skipped. Upgrade to Pro to unlock this feature.', 'post-expirator');
+
+    const stopNodeGesture = (event) => {
+        event.stopPropagation();
+    };
+
     useEffect(() => {
         if (! (selected && isSingularElementSelected) || ! selectedWithPointerRef.current) {
             return;
@@ -335,14 +355,52 @@ export const GenericNode = memo(({ id, data, isConnectable, selected, nodeTypeIc
 
                 <div className={nodeDescription ? 'react-flow__node-inner-body with-description' : 'react-flow__node-inner-body'}>
 
-                    {(nodeHasErrors || (nodeType.isProFeature && !isPro)) && (
+                    {(nodeHasErrors || showPublicLinkDanger || (nodeType.isProFeature && !isPro)) && (
                         <div className='react-flow__node-marker-wrapper'>
                             {nodeType.isProFeature && !isPro && (
-                                <div className='react-flow__node-pro-badge'
-                                    title={__('Currently this step is being skipped. Upgrade to Pro to unlock this feature.', 'post-expirator')}
+                                <a
+                                    className='react-flow__node-pro-badge nodrag nopan'
+                                    href='https://publishpress.com/links/future-workflow-inspector'
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                    title={proFeatureBadgeLabel}
+                                    aria-label={proFeatureBadgeLabel}
+                                    onClick={stopNodeGesture}
+                                    onDoubleClick={stopNodeGesture}
+                                    onPointerDown={stopNodeGesture}
                                 >
                                     <NodeIcon icon={'lock'} iconSize={8} />
-                                </div>
+                                </a>
+                            )}
+
+                            {showPublicLinkDanger && (
+                                <span className="react-flow__node-danger-anchor">
+                                    <button
+                                        type="button"
+                                        className="react-flow__node-danger nodrag nopan"
+                                        aria-label={publicLinkDangerText}
+                                        aria-expanded={isDangerNoticeOpen}
+                                        onPointerDown={(event) => event.stopPropagation()}
+                                        onClick={(event) => {
+                                            event.preventDefault();
+                                            event.stopPropagation();
+                                            setIsDangerNoticeOpen((open) => !open);
+                                        }}
+                                    >
+                                        <NodeIcon icon={'warning'} iconSize={8} />
+                                    </button>
+                                    {isDangerNoticeOpen && (
+                                        <Popover
+                                            placement="top"
+                                            offset={8}
+                                            className="react-flow__node-danger-popover"
+                                            onClose={() => setIsDangerNoticeOpen(false)}
+                                            focusOnMount={true}
+                                        >
+                                            <p className="react-flow__node-danger-notice">{publicLinkDangerText}</p>
+                                        </Popover>
+                                    )}
+                                </span>
                             )}
 
                             {nodeHasErrors && (

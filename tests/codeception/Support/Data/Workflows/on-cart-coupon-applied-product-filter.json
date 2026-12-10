@@ -1,0 +1,69 @@
+{
+    "nodes": [
+        {
+            "id": "couponProducts_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-coupon-applied",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "ppcartCouponApplied1",
+                "settings": {
+                    "productIds": [
+                        101
+                    ],
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_order"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "couponProducts_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "couponProducts fired"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "couponProducts_trigger",
+            "sourceHandle": "output",
+            "target": "couponProducts_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "couponProducts_trigger-output-couponProducts_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

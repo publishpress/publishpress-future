@@ -1,0 +1,70 @@
+{
+    "nodes": [
+        {
+            "id": "orderDateOut_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-order-created",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "onCartOrderCreated1",
+                "settings": {
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_order"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    },
+                    "eventDateRange": {
+                        "start": "2021-01-01T00:00:00.000Z",
+                        "end": "2021-12-31T23:59:59.000Z"
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "orderDateOut_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "order date out of range"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "orderDateOut_trigger",
+            "sourceHandle": "output",
+            "target": "orderDateOut_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "orderDateOut_trigger-output-orderDateOut_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

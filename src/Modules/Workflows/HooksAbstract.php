@@ -51,12 +51,94 @@ abstract class HooksAbstract
 
     public const ACTION_ADMIN_INIT = CoreHooksAbstract::ACTION_ADMIN_INIT;
 
+    public const ACTION_SHUTDOWN = CoreHooksAbstract::ACTION_SHUTDOWN;
+
+    public const ACTION_USER_REGISTER = CoreHooksAbstract::ACTION_USER_REGISTER;
+
+    public const ACTION_REST_AFTER_INSERT_USER = CoreHooksAbstract::ACTION_REST_AFTER_INSERT_USER;
+
+    /**
+     * Fires after a user is deleted. WordPress 6.7 passes the deleted user.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_DELETED_USER = CoreHooksAbstract::ACTION_DELETED_USER;
+
+    /**
+     * Fires when a user is removed from a site.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_REMOVE_USER_FROM_BLOG = CoreHooksAbstract::ACTION_REMOVE_USER_FROM_BLOG;
+
+    /**
+     * Fires when a user is deleted from the network.
+     *
+     * @since 4.13.0
+     */
+    public const ACTION_WPMU_DELETE_USER = CoreHooksAbstract::ACTION_WPMU_DELETE_USER;
+
     /**
      * @since 4.6.0
      */
     public const ACTION_WP_INSERT_POST_DATA = CoreHooksAbstract::ACTION_WP_INSERT_POST_DATA;
 
     public const ACTION_TRIGGER_FIRED = 'publishpressfuture_workflow_trigger_fired_';
+
+    /**
+     * Fired by PublishPress Cart after an order or subscription is created/saved.
+     */
+    public const ACTION_PPCART_AFTER_ORDER_CREATED = 'ppcart_after_order_created';
+
+    /**
+     * Fired by PublishPress Cart when a new order record is created.
+     */
+    public const ACTION_PPCART_ORDER_CREATED = 'ppcart_order_created';
+
+    /**
+     * Fired by PublishPress Cart when an existing order is updated.
+     */
+    public const ACTION_PPCART_ORDER_UPDATED = 'ppcart_order_updated';
+
+    /**
+     * Fired by PublishPress Cart when a subscription record is created.
+     */
+    public const ACTION_PPCART_SUBSCRIPTION_CREATED = 'ppcart_subscription_created';
+
+    /**
+     * Fired by PublishPress Cart when a subscription is updated.
+     */
+    public const ACTION_PPCART_SUBSCRIPTION_UPDATED = 'ppcart_subscription_updated';
+
+    /**
+     * Fired by PublishPress Cart when a checkout is completed.
+     */
+    public const ACTION_PPCART_CHECKOUT_COMPLETE = 'ppcart_checkout_complete';
+
+    /**
+     * Fired by PublishPress Cart after a plan coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_PLAN_COUPON = 'ppcart_order_after_apply_plan_coupon';
+
+    /**
+     * Fired by PublishPress Cart after a cart coupon is applied to an order.
+     */
+    public const ACTION_PPCART_ORDER_AFTER_APPLY_CART_COUPON = 'ppcart_order_after_apply_cart_coupon';
+
+    /**
+     * Fired by WooCommerce when a product's CRUD props change (WC_Product::save()).
+     */
+    public const ACTION_WC_PRODUCT_UPDATED_PROPS = 'woocommerce_product_object_updated_props';
+
+    /**
+     * Fired by WooCommerce when an order's status changes.
+     */
+    public const ACTION_WC_ORDER_STATUS_CHANGED = 'woocommerce_order_status_changed';
+
+    /**
+     * Fired by WooCommerce when a coupon is applied to the cart.
+     */
+    public const ACTION_WC_APPLIED_COUPON = 'woocommerce_applied_coupon';
 
     /**
      * @deprecated 4.3.2 Use ACTION_EXECUTE_STEP instead.
@@ -292,4 +374,25 @@ abstract class HooksAbstract
      * @since 4.10.0
      */
     public const ACTION_REST_AFTER_INSERT_POST_TYPE = 'rest_after_insert_%s';
+
+    /**
+     * Maximum users returned by a custom user-action role query.
+     *
+     * @since 4.12.0
+     */
+    public const FILTER_USER_ACTION_QUERY_LIMIT = 'publishpress_future_user_action_query_limit';
+
+    /**
+     * Post states printed after a title in list tables.
+     *
+     * @since 4.13.0
+     */
+    public const FILTER_DISPLAY_POST_STATES = 'display_post_states';
+
+    /**
+     * List-table view links. %s is the post type.
+     *
+     * @since 4.13.0
+     */
+    public const FILTER_VIEWS_EDIT_POST_TYPE = 'views_edit-%s';
 }
