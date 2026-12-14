@@ -77,6 +77,10 @@ class RestApiController implements InitializableInterface
                     'default' => 0,
                     'sanitize_callback' => 'absint',
                 ],
+                'workflow_id' => [
+                    'default' => 0,
+                    'sanitize_callback' => 'absint',
+                ],
             ],
         ]);
     }
@@ -93,11 +97,14 @@ class RestApiController implements InitializableInterface
         $groupByRequest = (bool) $request->get_param('group_by_request');
         $triggerActivatedOnly = (bool) $request->get_param('trigger_activated_only');
 
-        $results = $this->logger->fetchLatest($logCount, $triggerActivatedOnly);
-        $totalLogs = $this->logger->getTotalLogs($triggerActivatedOnly);
-        $totalLogsUnfiltered = $triggerActivatedOnly ? $this->logger->getTotalLogs(false) : $totalLogs;
-        $logSizeInBytes = $this->logger->getLogSizeInBytes($triggerActivatedOnly);
-        $logSizeBytesTotal = $triggerActivatedOnly ? $this->logger->getLogSizeInBytes(false) : $logSizeInBytes;
+        $workflowId = (int) $request->get_param('workflow_id');
+        $isFiltered = $triggerActivatedOnly || $workflowId > 0;
+
+        $results = $this->logger->fetchLatest($logCount, $triggerActivatedOnly, $workflowId);
+        $totalLogs = $this->logger->getTotalLogs($triggerActivatedOnly, $workflowId);
+        $totalLogsUnfiltered = $isFiltered ? $this->logger->getTotalLogs(false) : $totalLogs;
+        $logSizeInBytes = $this->logger->getLogSizeInBytes($triggerActivatedOnly, $workflowId);
+        $logSizeBytesTotal = $isFiltered ? $this->logger->getLogSizeInBytes(false) : $logSizeInBytes;
 
         $uniqueRequestIds = array_unique(array_filter(array_column($results, 'request_id')));
         $sessionCount = count($uniqueRequestIds);
@@ -123,7 +130,7 @@ class RestApiController implements InitializableInterface
                 $totalLogsUnfiltered,
                 $logSizeInBytes,
                 $logSizeBytesTotal,
-                $triggerActivatedOnly
+                $isFiltered
             ),
         ]);
     }

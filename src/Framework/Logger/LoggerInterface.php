@@ -118,28 +118,32 @@ interface LoggerInterface
 
     /**
      * @param bool $triggerActivatedOnly Filter to show only requests with trigger activated.
+     * @param int $workflowId Filter to show only entries logged for this workflow (since 4.13.0).
      * @return array<string, mixed>
      */
-    public function fetchAll($triggerActivatedOnly = false);
+    public function fetchAll($triggerActivatedOnly = false, $workflowId = 0);
 
     /**
      * @param int $limit
      * @param bool $triggerActivatedOnly Filter to show only requests with trigger activated.
+     * @param int $workflowId Filter to show only entries logged for this workflow (since 4.13.0).
      * @return array<string, mixed>
      */
-    public function fetchLatest($limit = 100, $triggerActivatedOnly = false);
+    public function fetchLatest($limit = 100, $triggerActivatedOnly = false, $workflowId = 0);
 
     /**
      * @param bool $triggerActivatedOnly Filter to count only logs from requests with trigger activated.
+     * @param int $workflowId Filter to count only entries logged for this workflow (since 4.13.0).
      * @return int
      */
-    public function getTotalLogs($triggerActivatedOnly = false);
+    public function getTotalLogs($triggerActivatedOnly = false, $workflowId = 0);
 
     /**
      * @param bool $triggerActivatedOnly Filter to sum only logs from requests with trigger activated.
+     * @param int $workflowId Filter to sum only entries logged for this workflow (since 4.13.0).
      * @return int
      */
-    public function getLogSizeInBytes($triggerActivatedOnly = false);
+    public function getLogSizeInBytes($triggerActivatedOnly = false, $workflowId = 0);
 
     /**
      * @return void
@@ -147,6 +151,10 @@ interface LoggerInterface
     public function dropDatabaseTable();
 
     /**
+     * Whether the current request only reads the debug log (download, raw view
+     * or the debug-log REST endpoint). Such requests skip the workflow engine
+     * and do not write log entries.
+     *
      * @return bool
      */
     public function isDownloadLogRequested();

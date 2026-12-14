@@ -1,7 +1,8 @@
 import {
     useState,
     useEffect,
-    useCallback
+    useCallback,
+    useRef
 } from "@wordpress/element";
 import {
     Button,
@@ -22,6 +23,7 @@ export const InlineSetting = ({
     autoOpen
 }) => {
     const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+    const anchorRef = useRef(null);
 
     useEffect(() => {
         if (autoOpen) {
@@ -46,7 +48,7 @@ export const InlineSetting = ({
         <>
             <HStack className="workflow-editor-panel__row">
                 <div className="workflow-editor-panel__row-label">{label}</div>
-                <div className="workflow-editor-panel__row-control">
+                <div className="workflow-editor-panel__row-control" ref={anchorRef}>
                     <Button
                         variant="tertiary"
                         onClick={() => setIsPopoverOpen(true)}
@@ -63,6 +65,7 @@ export const InlineSetting = ({
                     onClose={closePopover}
                     className={`workflow-editor-inspector-${name}-popover`}
                     title={popoverLabel}
+                    anchor={anchorRef.current}
                 >
                     {children}
                 </SettingPopover>

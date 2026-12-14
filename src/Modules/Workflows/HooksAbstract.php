@@ -381,4 +381,18 @@ abstract class HooksAbstract
      * @since 4.12.0
      */
     public const FILTER_USER_ACTION_QUERY_LIMIT = 'publishpress_future_user_action_query_limit';
+
+    /**
+     * Post states printed after a title in list tables.
+     *
+     * @since 4.13.0
+     */
+    public const FILTER_DISPLAY_POST_STATES = 'display_post_states';
+
+    /**
+     * List-table view links. %s is the post type.
+     *
+     * @since 4.13.0
+     */
+    public const FILTER_VIEWS_EDIT_POST_TYPE = 'views_edit-%s';
 }

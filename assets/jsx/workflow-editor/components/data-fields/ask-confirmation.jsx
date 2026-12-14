@@ -25,7 +25,7 @@ export function AskForConfirmation({ name, label, defaultValue, onChange, settin
                 />
 
                 {description && (
-                    <p className="description">{description}</p>
+                    <p className="description margin-top">{description}</p>
                 )}
 
                 {defaultValue?.enabled && (

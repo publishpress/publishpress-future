@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-05-28T20:05:06+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:32+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-expirator\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -1323,8 +1323,8 @@ msgstr "%s telah ditambahkan ke daftar yang ditempel."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "Lekatkan"
+msgid "Stick to the top of the blog"
+msgstr "Sematkan di bagian atas blog"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1335,8 +1335,8 @@ msgstr "%s telah dihapus dari daftar yang ditempel."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "Batal Lekatkan"
+msgid "Remove from the top of the blog"
+msgstr "Hapus dari bagian atas blog"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61

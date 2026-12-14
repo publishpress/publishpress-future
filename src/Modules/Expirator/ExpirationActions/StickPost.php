@@ -72,7 +72,7 @@ class StickPost implements ExpirationActionInterface
      */
     public static function getLabel(string $postType = ''): string
     {
-        return __('Stick', 'post-expirator');
+        return __('Stick to the top of the blog', 'post-expirator');
     }
 
     public function getDynamicLabel($postType = '')

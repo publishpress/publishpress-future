@@ -10,13 +10,13 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-05-28T20:05:06+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-expirator\n"
-"Plural-Forms: nplurals=4; plural=(n == 1 ? 0 : (n == 2 ? 1 : ((n > 10 && n "
 "% 10 == 0) ? 2 : 3)));\n"
 "% 10 == 0) ? 2: 3)));\n"
-"Language: he-IL\n"
+"Language: he_IL\n"
+"Plural-Forms: nplurals=4; plural=(n == 1 ? 0 : (n == 2 ? 1 : ((n > 10 && n % 10 == 0) ? 2 : 3)));\n"
 
 #: post-expirator.php:4
 #. Plugin Name of the plugin
@@ -1301,8 +1301,8 @@ msgstr "%s נוסף לרשימת ההדבקות."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "הדבק"
+msgid "Stick to the top of the blog"
+msgstr "הצמד לראש הבלוג"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1313,8 +1313,8 @@ msgstr "%s הוסר מרשימת ההדבקות."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "להסיר נעילה"
+msgid "Remove from the top of the blog"
+msgstr "הסר מראש הבלוג"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
@@ -1457,6 +1457,8 @@ msgid "%s year"
 msgid_plural "%s years"
 msgstr[0] "%s שנה"
 msgstr[1] "%s שנים"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:101
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:101
@@ -1466,6 +1468,8 @@ msgid "%s month"
 msgid_plural "%s months"
 msgstr[0] "%s חודש"
 msgstr[1] "%s חודשים"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:106
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:106
@@ -1475,6 +1479,8 @@ msgid "%s week"
 msgid_plural "%s weeks"
 msgstr[0] "%s שבוע"
 msgstr[1] "%s שבועות"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:111
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:111
@@ -1484,6 +1490,8 @@ msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] "%s יום"
 msgstr[1] "%s ימים"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:116
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:116
@@ -1493,6 +1501,8 @@ msgid "%s hour"
 msgid_plural "%s hours"
 msgstr[0] "%s שעה"
 msgstr[1] "%s שעות"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:121
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:121
@@ -1502,6 +1512,8 @@ msgid "%s minute"
 msgid_plural "%s minutes"
 msgstr[0] "%s דקה"
 msgstr[1] "%s דקות"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:126
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:126
@@ -1511,6 +1523,8 @@ msgid "%s second"
 msgid_plural "%s seconds"
 msgstr[0] "%s שנייה"
 msgstr[1] "%s שניות"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Modules/Expirator/Tables/ScheduledActionsTable.php:156
 #: src/Modules/Expirator/Tables/ScheduledActionsTable.php:156
@@ -6421,6 +6435,8 @@ msgid "Error found on the database schema:"
 msgid_plural "Errors found on the database schema:"
 msgstr[0] "נמצאה שגיאה בסכמת מסד הנתונים:"
 msgstr[1] "נמצאו שגיאות בסכמת מסד הנתונים:"
+msgstr[2] ""
+msgstr[3] ""
 
 #: dist/composer-path/src/Views/menu-diagnostics.php:115
 #: src/Views/menu-diagnostics.php:115
@@ -9350,6 +9366,8 @@ msgid "%d step has errors."
 msgid_plural "%d steps have errors."
 msgstr[0] "%d שלב יש שגיאות."
 msgstr[1] "%d שלבים יש שגיאות."
+msgstr[2] ""
+msgstr[3] ""
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:13129
 #: assets/jsx/workflow-editor/components/node-validator/index.jsx:216
@@ -9644,6 +9662,8 @@ msgid "%d result found."
 msgid_plural "%d results found."
 msgstr[0] "%d תוצאה נמצאה."
 msgstr[1] "%d תוצאות נמצאו."
+msgstr[2] ""
+msgstr[3] ""
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:14177
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:14182
@@ -9710,6 +9730,8 @@ msgid "%d block"
 msgid_plural "%d blocks"
 msgstr[0] "%d בלוק"
 msgstr[1] "%d בלוקים"
+msgstr[2] ""
+msgstr[3] ""
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:15171
 #: assets/jsx/workflow-editor/components/secondary-sidebar/tabs.jsx:24

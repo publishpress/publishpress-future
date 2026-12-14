@@ -10,13 +10,13 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-04-10T20:34:37+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-expirator\n"
-"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n "
 "% 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 ? 4 : 5);\n"
 "% 100 >= 3 && n % 100 <= 10 ? 3: n % 100 >= 11 ? 4 : 5);\n"
 "Language: ar\n"
+"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n % 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 ? 4 : 5);\n"
 
 #: post-expirator.php:4
 #. Plugin Name of the plugin
@@ -1306,8 +1306,8 @@ msgstr "%s تمت إضافته إلى قائمة الملاحظات."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "تثبيت"
+msgid "Stick to the top of the blog"
+msgstr "تثبيت في أعلى المدونة"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1318,8 +1318,8 @@ msgstr "%s تمت إزالته من قائمة الملاحظات."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "إلغاء التثبيت"
+msgid "Remove from the top of the blog"
+msgstr "إزالة من أعلى المدونة"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61

@@ -97,6 +97,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\DeletePos
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\QueryPostsRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\RemovePostTermRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\ScheduleDelayRunner;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendConfirmationEmailRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendEmailRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SendRayRunner;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners\SetPostTermRunner;
@@ -1250,9 +1251,15 @@ return [
                     break;
 
                 case OnCartOrderCreatedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartOrderCreatedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1261,9 +1268,15 @@ return [
                     break;
 
                 case OnCartOrderRefundedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartOrderRefundedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1272,9 +1285,15 @@ return [
                     break;
 
                 case OnCartSubscriptionStatusChangedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartSubscriptionStatusChangedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1283,9 +1302,15 @@ return [
                     break;
 
                 case OnCartSubscriptionCreatedRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartSubscriptionCreatedRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1294,9 +1319,15 @@ return [
                     break;
 
                 case OnCartCheckoutCompleteRunner::getNodeTypeName():
+                    $inputValidatorPostQuery = $container->build(
+                        ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                        $workflowExecutionId
+                    );
+
                     $stepRunner = new OnCartCheckoutCompleteRunner(
                         $container->get(ServicesAbstract::HOOKS),
                         $generalStepProcessor,
+                        $inputValidatorPostQuery,
                         $workflowLogger,
                         $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                         $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1306,9 +1337,15 @@ return [
 
                 case OnCartCouponAppliedRunner::getNodeTypeName():
                     if (class_exists('PPCart_Order')) {
+                        $inputValidatorPostQuery = $container->build(
+                            ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY,
+                            $workflowExecutionId
+                        );
+
                         $stepRunner = new OnCartCouponAppliedRunner(
                             $container->get(ServicesAbstract::HOOKS),
                             $generalStepProcessor,
+                            $inputValidatorPostQuery,
                             $workflowLogger,
                             $container->get(ServicesAbstract::EXPIRABLE_POST_MODEL_FACTORY),
                             $container->get(ServicesAbstract::WORKFLOW_EXECUTION_SAFEGUARD),
@@ -1646,6 +1683,13 @@ return [
                         $generalStepProcessor,
                         $container->get(ServicesAbstract::EMAIL),
                         $executionContext,
+                        $workflowLogger
+                    );
+                    break;
+
+                case SendConfirmationEmailRunner::getNodeTypeName():
+                    $stepRunner = new SendConfirmationEmailRunner(
+                        $generalStepProcessor,
                         $workflowLogger
                     );
                     break;

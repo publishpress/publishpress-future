@@ -17,3 +17,78 @@
     min-width: 30px !important;
     height: 30px !important;
 } */
+
+/* Workflow debug log popup */
+/* The popup takes a fixed height and the log box fills what is left, so only the log scrolls. */
+.workflow-debug-log-modal.components-modal__frame {
+    width: min(1100px, calc(100vw - 32px));
+    max-width: none;
+    height: calc(100vh - 128px);
+    max-height: calc(100vh - 128px);
+}
+
+.workflow-debug-log-modal .components-modal__content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.workflow-debug-log-modal .components-modal__children-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.workflow-debug-log__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 24px;
+    margin-bottom: 10px;
+}
+
+.workflow-debug-log__options .components-checkbox-control {
+    padding-bottom: 6px;
+}
+
+.workflow-debug-log__status {
+    min-height: 20px;
+    margin-bottom: 6px;
+    color: #646970;
+}
+
+.workflow-debug-log__refreshing {
+    font-style: italic;
+}
+
+.workflow-debug-log__error {
+    margin-left: 10px;
+    color: #b32d2e;
+}
+
+.workflow-debug-log-modal textarea.workflow-debug-log__textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    flex: 1;
+    min-height: 120px;
+    font-size: 12px;
+    font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    background-color: rgb(30, 30, 30); /* Beats wp-admin's textarea[readonly] grey. */
+    color: #d6d9d1;
+    border: 1px solid #2c2c2c;
+    overflow: scroll;
+    padding: 12px;
+    text-wrap: nowrap;
+    white-space: pre;
+    line-height: 1.5;
+}
+
+.workflow-debug-log__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    color: #646970;
+}

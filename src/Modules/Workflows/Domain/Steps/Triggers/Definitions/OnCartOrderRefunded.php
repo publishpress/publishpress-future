@@ -5,6 +5,8 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definition
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
+\defined('ABSPATH') || exit;
+
 class OnCartOrderRefunded implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
@@ -59,7 +61,10 @@ class OnCartOrderRefunded implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return array_merge(
+            CartTriggerFieldFilterSchema::orderProductSettingsSchema(),
+            CartTriggerPostFilterSchema::orderFilterSettingsSchema()
+        );
     }
 
     public function getValidationSchema(): array
@@ -75,7 +80,7 @@ class OnCartOrderRefunded implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [
+        return array_merge([
             [
                 "name" => "post",
                 "type" => "post",
@@ -89,12 +94,18 @@ class OnCartOrderRefunded implements StepTypeInterface
                 "description" => __("The ID of the refunded order.", "post-expirator"),
             ],
             [
+                "name" => "status",
+                "type" => "string",
+                "label" => __("Order status", "post-expirator"),
+                "description" => __("The status of the refunded order.", "post-expirator"),
+            ],
+            [
                 "name" => "refundAmount",
                 "type" => "string",
                 "label" => __("Refund amount", "post-expirator"),
                 "description" => __("The amount that was refunded.", "post-expirator"),
             ],
-        ];
+        ], CartOrderTriggerOutputSchema::additionalOutputVariablesSchema());
     }
 
     public function getOutputSchema(): array

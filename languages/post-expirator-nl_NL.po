@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-05-28T20:05:06+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-expirator\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
@@ -127,7 +127,7 @@ msgstr "Als je %1$s leuk vindt, laat ons dan een %2$s waardering achter. Bedankt
 #: dist/composer-path/legacy/classes/Display.class.php:569
 #: legacy/classes/Display.class.php:569
 msgid "five-star"
-msgstr "vijf-sterren"
+msgstr "vijfsterren"
 
 #: dist/composer-path/legacy/classes/Display.class.php:573
 #: dist/composer-path/legacy/classes/Display.class.php:587
@@ -172,12 +172,12 @@ msgstr "vijf-sterren"
 #: assets/js/settingsGeneral.js:492
 #: assets/js/settingsPostTypes.js:492
 msgid "(opens in a new tab)"
-msgstr "(opent in een nieuw tabblad)"
+msgstr "(opent in een nieuwe tab)"
 
 #: dist/composer-path/legacy/classes/Display.class.php:579
-#: legacy/classes/Display.class.php:579
+#: legacy/classes/Display.class.php:579, fuzzy
 msgid "PublishPress Future footer"
-msgstr "PublishPress Future voettekst"
+msgstr "PublishPress Future footer"
 
 #: dist/composer-path/legacy/classes/Display.class.php:584
 #: legacy/classes/Display.class.php:584
@@ -267,7 +267,7 @@ msgstr "Ongeldige datumtijd offset"
 #: dist/composer-path/src/Framework/WordPress/Facade/McpFacade.php:63
 #: src/Framework/WordPress/Facade/McpFacade.php:63
 msgid "Actions provided by PublishPress plugins."
-msgstr "Acties geleverd door PublishPress-plugins."
+msgstr "Acties geleverd door PublishPress plugins."
 
 #: dist/composer-path/src/Modules/Backup/Controllers/BackupAdminPage.php:166
 #: src/Modules/Backup/Controllers/BackupAdminPage.php:166
@@ -1335,9 +1335,9 @@ msgid "%s has been added to stickies list."
 msgstr "%s is toegevoegd aan sticky lijst."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
-#: src/Modules/Expirator/ExpirationActions/StickPost.php:75, fuzzy
-msgid "Stick"
-msgstr "Stick"
+#: src/Modules/Expirator/ExpirationActions/StickPost.php:75
+msgid "Stick to the top of the blog"
+msgstr "Bovenaan de blog vastzetten"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1348,8 +1348,8 @@ msgstr "%s is verwijderd van stickies lijst."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "Losmaken"
+msgid "Remove from the top of the blog"
+msgstr "Van de bovenkant van de blog verwijderen"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
@@ -1766,8 +1766,8 @@ msgstr "Geen geplande acties."
 #: src/Modules/Mcp/Registry.php:114
 msgid "Use the exact input types and bounded values shown in discovery."
 msgstr ""
-"Gebruik de exacte invoertypen en begrensde waarden die in de ontdekking "
-"worden weergegeven."
+"Gebruik de exacte invoertypen en begrensde waarden die in discovery worden "
+"weergegeven."
 
 #: dist/composer-path/src/Modules/Mcp/Registry.php:119
 #: src/Modules/Mcp/Registry.php:119
@@ -1775,13 +1775,13 @@ msgid ""
 "The operation did not complete normally. Read the affected data before "
 "retrying; some changes may have been applied."
 msgstr ""
-"De bewerking is niet normaal voltooid. Lees de aangetaste gegevens voordat "
+"De bewerking is niet normaal afgerond. Lees de betrokken gegevens voordat "
 "je het opnieuw probeert; sommige wijzigingen zijn mogelijk toegepast."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:54
 #: src/Modules/Mcp/Services/ConfigurationService.php:54
 msgid "Export selected Future configuration"
-msgstr "Exporteer geselecteerde Future-configuratie"
+msgstr "Exporteren geselecteerde Future configuratie"
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:55
 #: src/Modules/Mcp/Services/ConfigurationService.php:55
@@ -1792,17 +1792,17 @@ msgid ""
 "exports credentials or raw execution contexts. Omitted scopes are not "
 "exported; make separate bounded requests for large sites."
 msgstr ""
-"Exporteer expliciete workflow-ID's, instellingen groepen en post types met "
-"behulp van Future back-upversie/instellingen/workflows velden. Gebruikt "
-"dezelfde niet-geheime projecties als ontdekking en handhaaft de "
-"workflow-objectmachtigingen. Exporteert nooit inloggegevens of ruwe "
-"uitvoeringscontexten. Omitted scopes worden niet geëxporteerd; maak aparte "
-"begrensde verzoeken voor grote sites."
+"Exporteer expliciete workflow-ID's, instellingsgroepen en berichttypen met "
+"behulp van de velden Future back-up versie/settings/workflows. Gebruikt "
+"dezelfde niet-geheime projecties als discovery en handhaaft "
+"workflow-objectmachtigingen. Exporteert nooit referenties of ruwe "
+"uitvoeringscontexten. Overgeslagen scopes worden niet geëxporteerd; maak "
+"aparte begrensde aanvragen voor grote sites."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:65
 #: src/Modules/Mcp/Services/ConfigurationService.php:65
 msgid "Import workflows as disabled drafts"
-msgstr "Importeer workflows als uitgeschakelde concepten"
+msgstr "Workflows importeren als uitgeschakelde concepten"
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:66
 #: src/Modules/Mcp/Services/ConfigurationService.php:66
@@ -1814,22 +1814,22 @@ msgid ""
 "individual typed update actions with current revision hashes, not arbitrary "
 "option data."
 msgstr ""
-"Importeer tot 20 workflowrecords uit een Future back-up workflows-array. "
-"Valideert elke grafiek, native stapveld en editie voordat er concepten "
-"worden gemaakt. Bron-ID's/statussen worden niet hergebruikt; workflows "
-"blijven uitgeschakeld. dry_run valideert alle records zonder op te slaan. "
-"Instellingen imports gebruiken de individuele getypte update-acties met "
-"huidige revisie-hashes, niet willekeurige optiegegevens."
+"Importeer tot 20 workflowrecords uit een Future back-up workflows array. "
+"Valideert elke graaf, elk native stapveld en elke editie voordat er "
+"concepten worden gemaakt. Bron-ID's/statusen worden niet hergebruikt; "
+"workflows blijven uitgeschakeld. Dry_run valideert alle records zonder op "
+"te slaan. Instellingenimports gebruiken de individuele getypte "
+"updaten-acties met huidige revisiehashes, niet willekeurige optiedata."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:100
 #: src/Modules/Mcp/Services/ConfigurationService.php:100
 msgid "You cannot export a selected workflow."
-msgstr "Je kunt een geselecteerde workflow niet exporteren."
+msgstr "Je kunt geen geselecteerde workflow exporteren."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:139
 #: src/Modules/Mcp/Services/ConfigurationService.php:139
 msgid "Workflow import failed; created drafts were removed."
-msgstr "Workflow-import is mislukt; gemaakte concepten zijn verwijderd."
+msgstr "Workflowimport is mislukt; aangemaakte concepten zijn verwijderd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:140
 #: src/Modules/Mcp/Services/ConfigurationService.php:140
@@ -1837,13 +1837,13 @@ msgid ""
 "Workflow import failed and recovery was incomplete. Inspect newly created "
 "drafts before retrying."
 msgstr ""
-"Workflow-import is mislukt en herstel was onvolledig. Inspecteer de nieuw "
-"gemaakte concepten voordat je het opnieuw probeert."
+"Workflowimport is mislukt en het herstel was onvolledig. Controleer de "
+"nieuw aangemaakte concepten voordat je opnieuw probeert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:45
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:45
 msgid "Discover Future features and actions"
-msgstr "Ontdek Future-functies en acties"
+msgstr "Ontdek toekomstige functies en acties"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:46
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:46
@@ -1853,41 +1853,41 @@ msgid ""
 "requirements. Use each feature read action for exact field types, current "
 "values, choices and revision hashes. Discovery never grants access."
 msgstr ""
-"Ontdek Future Acties, workflows, per-post selectie, instellingen, geplande "
-"acties en Pro-functies. Rapporten over actienamen, editie- en "
-"machtigingsvereisten. Gebruik elke functie leesactie voor exacte veldtypes, "
-"huidige waarden, keuzes en revisie-hashes. Ontdekking verleent nooit "
+"Ontdek toekomstige acties, workflows, selectie per bericht, instellingen, "
+"geplande acties en Pro functies. Rapporten vermelden actienamen, editie en "
+"toestemmingsvereisten. Gebruik de leesactie van elke functie voor exacte "
+"veldtypen, huidige waarden, keuzes en revisiehashes. Ontdekking geeft nooit "
 "toegang."
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:62
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:62
 msgid "Future Actions in the editor, Quick Edit and Bulk Edit"
-msgstr "Future Acties in de editor, Snelle bewerking en Bulk bewerking"
+msgstr "Toekomstige acties in de editor, snel bewerken en bulk bewerken"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:65
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:65
 msgid "Action Workflows and workflow step settings"
-msgstr "Actie Workflows en workflow stapinstellingen"
+msgstr "Actieworkflows en instellingen voor workflowstappen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:68
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:68
 msgid "Manual workflow selection and execution for a post"
-msgstr "Handmatige workflowselectie en uitvoering voor een post"
+msgstr "Handmatige workflow selectie en uitvoering voor een bericht"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:71
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:71
 msgid "General, Notifications, Display, Admin and Advanced settings"
-msgstr "Algemene, Meldingen, Weergave, Admin en Geavanceerde instellingen"
+msgstr "Algemeen, meldingen, toon, beheer en geavanceerde instellingen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:73
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:73
 msgid "Post Types: Future Action defaults"
-msgstr "Post Types: Future Actie standaardinstellingen"
+msgstr "Berichttypen: standaardwaarden voor toekomstige actie"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:75
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:75
 msgid "Scheduled Actions and workflow steps"
-msgstr "Geplande Acties en workflowstappen"
+msgstr "Geplande acties en workflowstappen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:78
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:78
@@ -1897,14 +1897,14 @@ msgstr "Configuratie-export en uitgeschakelde workflow-imports"
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:80
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:80
 msgid "Debug logging status and counts"
-msgstr "Debug logging status en tellingen"
+msgstr "Debugloggingsstatus en aantallen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:82
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:82
 msgid "Pro custom statuses, base date, metadata mappings and hidden metabox fields"
 msgstr ""
-"Pro aangepaste statussen, basisdatum, metadata mappings en verborgen "
-"metabox-velden"
+"Pro aangepaste statussen, basisdatum, metadata-toewijzingen en verborgen "
+"metaboxvelden"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:84
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:84
@@ -1919,7 +1919,7 @@ msgstr "Pro meldingen en aangeboden reacties"
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:54
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:54
 msgid "Discover Future post types"
-msgstr "Ontdek Future post types"
+msgstr "Ontdek Future berichttypen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:55
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:55
@@ -1928,14 +1928,14 @@ msgid ""
 "names, labels and enabled state. Requires manage_options; does not expose "
 "content."
 msgstr ""
-"Lees post types die worden ondersteund door het native Post Types "
-"instellingen scherm, met namen, labels en ingeschakelde status. Vereist "
-"manage_options; stelt geen inhoud bloot."
+"Lees de berichttypen die worden ondersteund door het native "
+"instellingenscherm voor berichttypen, met namen, labels en ingeschakelde "
+"status. Vereist manage_opties; geeft geen content vrij."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:63
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:63
 msgid "Read Future post-type defaults"
-msgstr "Lees Future post-type standaardinstellingen"
+msgstr "Lees Future bericht-type standaardwaarden"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:64
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:64
@@ -1944,15 +1944,15 @@ msgid ""
 "choices and latest hash. These are defaults, not the saved action of a "
 "particular post. Custom statuses are supplied by active Pro."
 msgstr ""
-"Lees Post Types-instellingen, native veldnamen, actie/status/taxonomie "
-"keuzes en laatste hash. Dit zijn standaardinstellingen, niet de opgeslagen "
-"actie van een bepaalde post. Aangepaste statussen worden geleverd door "
-"actieve Pro."
+"Lees de instellingen voor berichttypen, native veldnamen, "
+"actie/status/taxonomie-keuzes en de nieuwste hash. Dit zijn "
+"standaardwaarden, niet de opgeslagen actie van een specifiek bericht. "
+"Aangepaste statussen worden geleverd door de actieve Pro."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:72
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:72
 msgid "Update Future post-type defaults"
-msgstr "Update Future post-type standaardinstellingen"
+msgstr "Toekomstige bericht-type standaardwaarden updaten"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:73
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:73
@@ -1963,17 +1963,17 @@ msgid ""
 "types; does not reschedule existing posts. dry_run validates only. Pro "
 "metadata mapping has separate actions."
 msgstr ""
-"Patch geleverde Post Types standaardinstellingen met de laatste hash. "
-"Ondersteunt het inschakelen van de metabox, automatische acties, native "
-"datum offsets, acties, statussen, termen en meldingsadressen. Behoudt "
-"weggelaten velden en andere post types; plant bestaande berichten niet "
-"opnieuw in. dry_run valideert alleen. Pro metadata mapping heeft aparte "
-"acties."
+"Patch heeft geleverde standaardwaarden voor berichttypen met de nieuwste "
+"hash. Ondersteunt het inschakelen van de metabox, automatische acties, "
+"native datumoffsets, acties, statussen, termen en meldingsadressen. Behoudt "
+"weggelaten velden en andere berichttypen; plant bestaande berichten niet "
+"opnieuw in. Proefuitvoering valideert alleen. Pro metadata mapping heeft "
+"aparte acties."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:107
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:107
 msgid "Choose a supported post type from discovery."
-msgstr "Kies een ondersteunde post type uit de ontdekking."
+msgstr "Kies een ondersteund berichttype uit discovery."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:112
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:112
@@ -1983,12 +1983,12 @@ msgstr "Automatisch inschakelen"
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:113
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:113
 msgid "Enable Future Actions"
-msgstr "Schakel Future Acties in"
+msgstr "Toekomstige acties inschakelen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:116
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:116
 msgid "Notification emails, comma separated"
-msgstr "Meldings-e-mails, door komma's gescheiden"
+msgstr "Meldings-e-mails, gescheiden door komma's"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:118
 #: dist/composer-path/src/Modules/Workflows/Domain/Steps/Triggers/Definitions/OnSchedule.php:72
@@ -2000,43 +2000,41 @@ msgstr "Datum offset"
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:155
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:155
 msgid "These defaults changed. Read them again before saving."
-msgstr ""
-"Deze standaardinstellingen zijn gewijzigd. Lees ze opnieuw voordat je "
-"opslaat."
+msgstr "Deze standaardwaarden zijn gewijzigd. Lees ze opnieuw voordat je opslaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:159
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:159
 msgid "Use exact discovered setting types."
-msgstr "Gebruik exacte ontdekte instellingstypen."
+msgstr "Gebruik de exacte ontdekte instellingstypen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:167
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:201
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:167
 #: src/Modules/Mcp/Services/SchedulesService.php:201
 msgid "Choose an assignable taxonomy for this post type."
-msgstr "Kies een toewijsbare taxonomy voor dit post type."
+msgstr "Kies een toewijsbare taxonomie voor dit berichttype."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:172
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:172
 msgid "Choose existing terms in the selected taxonomy."
-msgstr "Kies bestaande termen in de geselecteerde taxonomy."
+msgstr "Kies bestaande termen in de geselecteerde taxonomie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:176
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:176
 msgid "Use a valid native date offset."
-msgstr "Gebruik een geldige native datum offset."
+msgstr "Gebruik een geldige native datumoffset."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:180
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:180
 msgid "Use valid comma-separated email addresses."
-msgstr "Gebruik geldige door komma's gescheiden e-mailadressen."
+msgstr "Gebruik geldige komma-gescheiden e-mailadressen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:202
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:202
 msgid "Defaults save failed; original values were restored."
 msgstr ""
-"Opslaan van standaardwaarden is mislukt; oorspronkelijke waarden zijn "
-"hersteld."
+"Het opslaan van de standaardwaarden is mislukt; de oorspronkelijke waarden "
+"zijn teruggezet."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:203
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:203
@@ -2044,13 +2042,13 @@ msgid ""
 "Defaults save failed and recovery was incomplete. Read the settings before "
 "retrying."
 msgstr ""
-"Opslaan van standaardwaarden is mislukt en herstel was onvolledig. Lees de "
-"instellingen voordat u het opnieuw probeert."
+"Het opslaan van de standaardwaarden is mislukt en het herstel was "
+"onvolledig. Lees de instellingen voordat je het opnieuw probeert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:59
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:59
 msgid "Read post workflow choices"
-msgstr "Lees de keuzes voor postworkflow"
+msgstr "Lezen berichtworkflowkeuzes"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:60
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:60
@@ -2060,16 +2058,16 @@ msgid ""
 "edit_post and Future scheduling permission; workflow choices also require "
 "read_post on the workflow."
 msgstr ""
-"Lees de opgeslagen handmatige workflowselectie en in aanmerking komende "
-"ingeschakelde workflows voor één bewerkbare post. Maakt gebruik van de "
-"native trigger post-query validator. Vereist bewerk_post en toestemming "
-"voor toekomstige planning; workflowkeuzes vereisen ook lees_post op de "
+"Lees de opgeslagen handmatige workflowselectie en de geschikte "
+"ingeschakelde workflows voor één bewerkbaar bericht. Gebruikt de native "
+"trigger bericht-query validator. Vereist edit_bericht en Future "
+"scheduling-permissie; workflowkeuzes vereisen ook read_bericht op de "
 "workflow."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:68
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:68
 msgid "Select workflows for a post"
-msgstr "Selecteer workflows voor een post"
+msgstr "Selecteer workflows voor een bericht"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:69
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:69
@@ -2080,17 +2078,17 @@ msgid ""
 "selected workflow explicitly. dry_run validates without saving or "
 "cancelling. Runtime cancellation cannot be rolled back."
 msgstr ""
-"Vervang de geselecteerde workflow-ID's van deze post met behulp van de "
-"nieuwste hash en native in aanmerking komende keuzes. Het verwijderen van "
-"selecties annuleert hun lopende stappen, zoals in de editor. Voert geen "
-"nieuwe selecties uit; run-post-workflow start een geselecteerde workflow "
-"expliciet. dry_run valideert zonder op te slaan of te annuleren. "
-"Runtime-annulering kan niet worden teruggedraaid."
+"Vervang de geselecteerde workflow-ID's van dit bericht met behulp van de "
+"nieuwste hash en native geschikte keuzes. Het verwijderen van selecties "
+"annuleert hun wachtende stappen, zoals in de editor. Voert nieuwe selecties "
+"niet uit; run-bericht-workflow start een geselecteerde workflow expliciet. "
+"Dry_run valideert zonder op te slaan of te annuleren. Annulering tijdens "
+"runtime kan niet worden teruggedraaid."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:79
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:79
 msgid "Run selected post workflow"
-msgstr "Voer de geselecteerde postworkflow uit"
+msgstr "Geselecteerde berichtworkflow uitvoeren"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:80
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:80
@@ -2101,22 +2099,22 @@ msgid ""
 "idempotent. Dispatch does not guarantee all downstream steps completed. "
 "dry_run checks eligibility without triggering anything."
 msgstr ""
-"Verzend expliciet één geselecteerde, ingeschakelde en in aanmerking komende "
-"workflow via de native handmatige trigger. Vereist de laatste post-workflow "
-"hash. Kan inhoud wijzigen, berichten verzenden of stappen plannen; "
-"uitvoering is niet omkeerbaar of idempotent. Verzending garandeert niet dat "
-"alle downstream stappen zijn voltooid. dry_run controleert de geschiktheid "
-"zonder iets te activeren."
+"Verstuur expliciet één geselecteerde, ingeschakelde en in aanmerking "
+"komende workflow via de native handmatige trigger. Vereist de nieuwste "
+"bericht-workflow-hash. Kan content wijzigen, berichten verzenden of stappen "
+"plannen; de uitvoering is niet omkeerbaar of idempotent. Dispatch "
+"garandeert niet dat alle vervolgstappen afgerond zijn. Dry_run controleert "
+"de geschiktheid zonder iets te triggeren."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:130
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:130
 msgid "Post workflows changed. Read them again before saving."
-msgstr "Postworkflows zijn veranderd. Lees ze opnieuw voordat u opslaat."
+msgstr "Berichtworkflows zijn gewijzigd. Lees ze opnieuw voordat je opslaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:134
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:134
 msgid "Choose enabled workflows eligible for this post."
-msgstr "Kies ingeschakelde workflows die in aanmerking komen voor deze post."
+msgstr "Kies ingeschakelde workflows die in aanmerking komen voor dit bericht."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:149
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:149
@@ -2124,18 +2122,20 @@ msgid ""
 "Workflow selection could not be fully saved. Read it before retrying; "
 "pending steps may already have been cancelled."
 msgstr ""
-"Workflowselectie kon niet volledig worden opgeslagen. Lees het voordat u "
-"het opnieuw probeert; lopende stappen zijn mogelijk al geannuleerd."
+"De workflowselectie kon niet volledig worden opgeslagen. Lees dit voordat "
+"je het opnieuw probeert; openstaande stappen zijn mogelijk al geannuleerd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:163
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:163
 msgid "Post workflows changed. Read them again before running."
-msgstr "Postworkflows zijn veranderd. Lees ze opnieuw voordat u ze uitvoert."
+msgstr ""
+"Berichtworkflows zijn gewijzigd. Lees ze opnieuw voordat ze worden "
+"uitgevoerd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:169
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:169
 msgid "Choose a selected and eligible workflow."
-msgstr "Kies een geselecteerde en in aanmerking komende workflow."
+msgstr "Kies een geselecteerde en geschikte workflow."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:175
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:175
@@ -2143,13 +2143,14 @@ msgid ""
 "Workflow execution did not finish normally. Inspect its scheduled actions "
 "before retrying; some steps may have run."
 msgstr ""
-"Workflow-uitvoering is niet normaal voltooid. Inspecteer de geplande acties "
-"voordat u het opnieuw probeert; sommige stappen zijn mogelijk al uitgevoerd."
+"De workflow-uitvoering is niet normaal afgerond. Controleer de geplande "
+"acties voordat je het opnieuw probeert; sommige stappen kunnen zijn "
+"uitgevoerd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:60
 #: src/Modules/Mcp/Services/RuntimeService.php:60
 msgid "Inspect Future scheduled actions"
-msgstr "Controleer toekomstige geplande acties"
+msgstr "Toekomstige geplande acties inspecteren"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:61
 #: src/Modules/Mcp/Services/RuntimeService.php:61
@@ -2159,16 +2160,16 @@ msgid ""
 "post/workflow IDs, without execution context or arbitrary Action Scheduler "
 "arguments. Requires manage_options plus related object permissions."
 msgstr ""
-"Lees een begrensde pagina van door Future beheerde eenvoudige acties en "
-"workflowstappen per status. Retourneert ID's, UTC-schema, status en "
-"toegestane gerelateerde post/workflow-ID's, zonder uitvoeringscontext of "
-"willekeurige Action Scheduler-argumenten. Vereist manage_options plus "
-"gerelateerde objectmachtigingen."
+"Lees een begrensde pagina met eenvoudige acties en workflowstappen van "
+"Future per status. Geeft ID's, UTC-schema, status en toegestane "
+"gerelateerde bericht/workflow-ID's terug, zonder uitvoeringscontext of "
+"willekeurige Action Scheduler argumenten. Vereist manage_opties plus "
+"gerelateerde objectrechten."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:69
 #: src/Modules/Mcp/Services/RuntimeService.php:69
 msgid "Read Future scheduled action"
-msgstr "Lees toekomstige geplande actie"
+msgstr "Lees Future geplande actie"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:70
 #: src/Modules/Mcp/Services/RuntimeService.php:70
@@ -2176,19 +2177,19 @@ msgid ""
 "Read one verified Future action and current revision before cancelling or "
 "running it. Foreign scheduler groups and maintenance hooks are excluded."
 msgstr ""
-"Lees één geverifieerde toekomstige actie en huidige revisie voordat u deze "
-"annuleert of uitvoert. Buitenlandse planner groepen en onderhoudshaken zijn "
-"uitgesloten."
+"Lees één geverifieerde Future actie en huidige revisie voordat je deze "
+"annuleert of hebt uitgevoerd. Buitenlandse scheduler groepen en onderhoud "
+"hooks zijn uitgesloten."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:76
 #: src/Modules/Mcp/Services/RuntimeService.php:76
 msgid "Cancel Future scheduled action"
-msgstr "Annuleer toekomstige geplande actie"
+msgstr "Annuleren toekomstige geplande actie"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:76
 #: src/Modules/Mcp/Services/RuntimeService.php:76
 msgid "Run pending Future action now"
-msgstr "Voer nu de uitstaande toekomstige actie uit"
+msgstr "Nu de wachtende toekomstige actie uitvoeren"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:80
 #: src/Modules/Mcp/Services/RuntimeService.php:80
@@ -2199,17 +2200,17 @@ msgid ""
 "or send messages; it cannot be rolled back. Failed actions are not blindly "
 "cloned or replayed. dry_run checks without executing or cancelling."
 msgstr ""
-"Werk met één geverifieerde uitstaande toekomstige actie met behulp van de "
-"nieuwste hash en native Action Scheduler-service. Vereist manage_options en "
-"gerelateerde post/workflow-actiemachtigingen. Uitvoering kan inhoud "
+"Werk op één geverifieerde wachtende Future actie met de nieuwste hash en de "
+"native action scheduler dienst. Vereist manage_options en gerelateerde "
+"bericht-/workflow-actie-machtigingen. Wanneer uitgevoerd, kan het content "
 "wijzigen, gegevens verwijderen of berichten verzenden; het kan niet worden "
-"teruggedraaid. Mislukte acties worden niet blindelings gekloond of "
-"herhaald. dry_run controleert zonder uit te voeren of te annuleren."
+"teruggedraaid. Acties die zijn mislukt worden niet blind gekloond of "
+"opnieuw afgespeeld. Dry_run-controles zonder uit te voeren of te annuleren."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:91
 #: src/Modules/Mcp/Services/RuntimeService.php:91
 msgid "Read Future diagnostics"
-msgstr "Lees toekomstige diagnostiek"
+msgstr "Lezen toekomstige diagnostieken"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:92
 #: src/Modules/Mcp/Services/RuntimeService.php:92
@@ -2218,10 +2219,10 @@ msgid ""
 "bodies, credentials and execution contexts are not returned; inspect full "
 "logs in the native Debug screen. Requires manage_options."
 msgstr ""
-"Lees debug ingeschakelde status en logtellingen van de native logger. Rauwe "
-"loglichamen, referenties en uitvoeringscontexten worden niet geretourneerd; "
-"inspecteer volledige logs in het native Debug-scherm. Vereist "
-"manage_options."
+"Lees de ingeschakelde debug-status en log-aantallen uit de native logger. "
+"Ruwe log-contenten, referenties en uitvoeringscontexten worden niet "
+"geretourneerd; inspecteer de volledige logs in het native Debug-scherm. "
+"Vereist manage_opties."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:156
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:181
@@ -2234,23 +2235,23 @@ msgstr "Toekomstige geplande actie niet gevonden."
 #: src/Modules/Mcp/Services/RuntimeService.php:174
 msgid "You cannot access the objects related to this action."
 msgstr ""
-"U kunt geen toegang krijgen tot de objecten die aan deze actie zijn "
-"gerelateerd."
+"Je kunt geen toegang krijgen tot de objecten die met deze actie verband "
+"houden."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:220
 #: src/Modules/Mcp/Services/RuntimeService.php:220
 msgid "This pending action changed. Read it again before continuing."
-msgstr "Deze uitstaande actie is veranderd. Lees het opnieuw voordat u doorgaat."
+msgstr "Deze hangende actie is gewijzigd. Lees deze opnieuw voordat je verdergaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:223
 #: src/Modules/Mcp/Services/RuntimeService.php:223
 msgid "You cannot run this workflow."
-msgstr "U kunt deze workflow niet uitvoeren."
+msgstr "Je kunt deze workflow niet uitvoeren."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:228
 #: src/Modules/Mcp/Services/RuntimeService.php:228
 msgid "This is not the current post action, or its action permissions are denied."
-msgstr "Dit is niet de huidige postactie, of de actie-machtigingen zijn geweigerd."
+msgstr "Dit is niet de huidige berichtactie, of de actiemachtigingen zijn geweigerd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:251
 #: src/Modules/Mcp/Services/RuntimeService.php:251
@@ -2258,13 +2259,13 @@ msgid ""
 "The scheduler operation did not complete normally. Inspect its status "
 "before retrying; some effects may already have occurred."
 msgstr ""
-"De planner operatie is niet normaal voltooid. Inspecteer de status voordat "
-"u het opnieuw probeert; sommige effecten kunnen al hebben plaatsgevonden."
+"De schedulerbewerking is niet normaal afgerond. Controleer de status "
+"voordat je het opnieuw probeert; sommige effecten kunnen al zijn opgetreden."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:78
 #: src/Modules/Mcp/Services/SchedulesService.php:78
 msgid "Read a post's Future action"
-msgstr "Lees een toekomstige actie van een post"
+msgstr "Lees de toekomstige actie van een bericht"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:79
 #: src/Modules/Mcp/Services/SchedulesService.php:79
@@ -2273,14 +2274,15 @@ msgid ""
 "taxonomy terms and revision. Requires Future scheduling and edit_post "
 "permissions. Does not execute or synchronize an action."
 msgstr ""
-"Lees de opgeslagen eenvoudige toekomstige actie, UTC-schema, native "
-"actie/status, taxonomy termen en revisie. Vereist toekomstige planning en "
-"bewerk_post machtigingen. Voert geen actie uit of synchroniseert deze."
+"Lees de opgeslagen eenvoudige Future actie, UTC schema, native "
+"actie/status, taxonomietermen en revisie. Vereist Future scheduling en "
+"edit_bericht machtigingen. Voert geen actie uit en synchroniseert geen "
+"actie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:87
 #: src/Modules/Mcp/Services/SchedulesService.php:87
 msgid "Discover Future actions for a post"
-msgstr "Ontdek toekomstige acties voor een post"
+msgstr "Ontdek toekomstige acties voor een bericht"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:88
 #: src/Modules/Mcp/Services/SchedulesService.php:88
@@ -2289,15 +2291,15 @@ msgid ""
 "names and bounded term choices. Permission-filtered statuses include active "
 "Pro custom statuses. Authorize each post separately."
 msgstr ""
-"Lees native actie/status keuzes, ingeschakelde post-type standaardwaarden, "
-"taxonomy namen en begrensde termkeuzes. Machtiging-gefilterde statussen "
-"omvatten actieve Pro aangepaste statussen. Autoriseer elke post "
+"Lees native actie-/statuskeuzes, standaardwaarden voor ingeschakelde "
+"berichttypen, taxonomienamen en begrensde termkeuzes. Toestemminggefilterde "
+"statussen omvatten actieve aangepaste Pro statussen. Autoriseer elk bericht "
 "afzonderlijk."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:97
 #: src/Modules/Mcp/Services/SchedulesService.php:97
 msgid "Schedule, change or cancel a Future action"
-msgstr "Plan, wijzig of annuleer een toekomstige actie"
+msgstr "Plannen, wijzigen of annuleren een toekomstige actie"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:98
 #: src/Modules/Mcp/Services/SchedulesService.php:98
@@ -2308,17 +2310,17 @@ msgid ""
 "taxonomy and Pro workflow permissions apply. Omitted settings are "
 "preserved. dry_run validates without scheduling."
 msgstr ""
-"Patch een bestaande post's eenvoudige toekomstige actie met behulp van de "
-"nieuwste hash. enabled=false annuleert deze. Data vereisen een ISO 8601 "
-"tijdzone offset en moeten in de toekomst liggen. Native status publicatie, "
-"verwijdering, sticky-post, taxonomy en Pro workflow machtigingen zijn van "
-"toepassing. Weggelaten instellingen worden behouden. dry_run valideert "
-"zonder te plannen."
+"Patch de eenvoudige Future-actie van een bestaand bericht met behulp van de "
+"nieuwste hash ervan. Enabled=false annuleert deze. Datums vereisen een ISO "
+"8601-tijdzone-offset en moeten in de toekomst liggen. De native "
+"status-publicatie, verwijdering, sticky bericht, taxonomie en Pro "
+"workflow-machtigingen zijn van toepassing. Weggelaten instellingen blijven "
+"behouden. Dry_run valideert zonder te plannen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:107
 #: src/Modules/Mcp/Services/SchedulesService.php:107
 msgid "Update Future actions for several posts"
-msgstr "Update toekomstige acties voor verschillende berichten"
+msgstr "Toekomstige acties updaten voor meerdere berichten"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:108
 #: src/Modules/Mcp/Services/SchedulesService.php:108
@@ -2328,11 +2330,11 @@ msgid ""
 "failed saves attempt to restore applied schedules and report incomplete "
 "recovery."
 msgstr ""
-"Valideer alle expliciete berichten, hashes en actiepermissies voordat er "
-"wijzigingen in de planning worden aangebracht. Bewaart niet-verwante "
-"berichten. dry_run toont een preview van alle wijzigingen; mislukte "
-"opslagen proberen de toegepaste planningen te herstellen en melden "
-"onvolledige herstel."
+"Valideer alle expliciete berichten, hashes en actie-machtigingen voordat "
+"een planning wordt gewijzigd. Behoudt niet-gerelateerde berichten. Dry_run "
+"geeft een voorbeeld van alle wijzigingen; opslagen die zijn mislukt "
+"proberen toegepaste planningen terug te zetten en geven een rapport van "
+"onvolledig herstel."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:189
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:253
@@ -2344,7 +2346,7 @@ msgstr "Dit bericht bestaat niet meer."
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:233
 #: src/Modules/Mcp/Services/SchedulesService.php:233
 msgid "This Future action changed. Read it again before saving."
-msgstr "Deze toekomstige actie is gewijzigd. Lees het opnieuw voordat je opslaat."
+msgstr "Deze toekomstige actie is gewijzigd. Lees deze opnieuw voordat je opslaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:238
 #: src/Modules/Mcp/Services/SchedulesService.php:238
@@ -2354,7 +2356,7 @@ msgstr "Neem een tijdzone-offset op in de planningsdatum."
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:244
 #: src/Modules/Mcp/Services/SchedulesService.php:244
 msgid "Use a real calendar date and time."
-msgstr "Gebruik een echte kalenderdatum en -tijd."
+msgstr "Gebruik een echte kalenderdatum en tijd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:247
 #: src/Modules/Mcp/Services/SchedulesService.php:247
@@ -2372,13 +2374,13 @@ msgid ""
 "The native scheduler cannot represent this ambiguous daylight-saving time. "
 "Choose a time outside the transition."
 msgstr ""
-"De native planner kan deze onduidelijke zomertijd niet weergeven. Kies een "
-"tijd buiten de overgang."
+"De ingebouwde planner kan deze dubbelzinnige zomertijd niet weergeven. Kies "
+"een tijdstip buiten de overgang."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:263
 #: src/Modules/Mcp/Services/SchedulesService.php:263
 msgid "You cannot schedule this action or post status."
-msgstr "Je kunt deze actie of poststatus niet plannen."
+msgstr "Je kunt deze actie of berichtstatus niet plannen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:271
 #: src/Modules/Mcp/Services/SchedulesService.php:271
@@ -2388,27 +2390,27 @@ msgstr "Kies een ingeschakelde workflow die je kunt lezen."
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:277
 #: src/Modules/Mcp/Services/SchedulesService.php:277
 msgid "This workflow needs a Future Actions trigger."
-msgstr "Deze workflow heeft een trigger voor Toekomstige Acties nodig."
+msgstr "Deze workflow heeft een Future Actions trigger nodig."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:297
 #: src/Modules/Mcp/Services/SchedulesService.php:297
 msgid "Choose a taxonomy and the terms required by this action."
-msgstr "Kies een taxonomy en de termen die door deze actie vereist zijn."
+msgstr "Kies een taxonomie en de termen die vereist zijn voor deze actie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:301
 #: src/Modules/Mcp/Services/SchedulesService.php:301
 msgid "You cannot assign this taxonomy to the post."
-msgstr "Je kunt deze taxonomy niet aan de post toewijzen."
+msgstr "Je kunt deze taxonomie niet aan het bericht toewijzen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:306
 #: src/Modules/Mcp/Services/SchedulesService.php:306
 msgid "Choose existing terms from the selected taxonomy."
-msgstr "Kies bestaande termen uit de geselecteerde taxonomy."
+msgstr "Kies bestaande termen uit de geselecteerde taxonomie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:334
 #: src/Modules/Mcp/Services/SchedulesService.php:334
 msgid "Include each post only once."
-msgstr "Neem elk bericht slechts één keer op."
+msgstr "Elk bericht slechts één keer opnemen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:355
 #: src/Modules/Mcp/Services/SchedulesService.php:355
@@ -2416,23 +2418,23 @@ msgid ""
 "Schedule save failed and recovery was incomplete. Read every target post "
 "before retrying."
 msgstr ""
-"Opslaan van de planning is mislukt en het herstel was onvolledig. Lees elk "
-"doelbericht voordat je het opnieuw probeert."
+"Het opslaan van het schema is mislukt en het herstel was onvolledig. Lees "
+"elk doelbericht voordat je het opnieuw probeert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:384
 #: src/Modules/Mcp/Services/SchedulesService.php:384
 msgid "The native scheduler could not save the complete Future action."
-msgstr "De native planner kon de volledige toekomstige actie niet opslaan."
+msgstr "De native scheduler kon de volledige Future actie niet opslaan."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:388
 #: src/Modules/Mcp/Services/SchedulesService.php:388
 msgid "The native scheduler could not save the Future action."
-msgstr "De native planner kon de toekomstige actie niet opslaan."
+msgstr "De native scheduler kon de toekomstige actie niet opslaan."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:77
 #: src/Modules/Mcp/Services/SettingsService.php:77
 msgid "Read Future settings"
-msgstr "Lees toekomstige instellingen"
+msgstr "Toekomstige instellingen lezen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:78
 #: src/Modules/Mcp/Services/SettingsService.php:78
@@ -2441,15 +2443,15 @@ msgid ""
 "and their exact field schema. Requires manage_options. Post-type defaults, "
 "Pro metadata mappings and workflow graphs have separate actions."
 msgstr ""
-"Lees niet-geheime Algemene, Meldingen, Weergave, Admin of Geavanceerde "
-"instellingen en hun exacte veldschema. Vereist manage_options. Post-type "
-"standaardinstellingen, Pro metadata mappings en workflow grafieken hebben "
+"Lees niet-geheime algemene, meldingen, toon, beheer of geavanceerde "
+"instellingen en hun exacte veldschema. Vereist manage_opties. Bericht-type "
+"standaardwaarden, Pro metadata-toewijzingen en workflowgrafieken hebben "
 "aparte acties."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:97
 #: src/Modules/Mcp/Services/SettingsService.php:97
 msgid "Update Future settings"
-msgstr "Update toekomstige instellingen"
+msgstr "Toekomstige instellingen updaten"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:98
 #: src/Modules/Mcp/Services/SettingsService.php:98
@@ -2459,23 +2461,23 @@ msgid ""
 "role/code locks apply. dry_run validates without saving. Never accepts "
 "license keys, arbitrary options or callbacks."
 msgstr ""
-"Patch alleen geleverde velden in één ontdekte instellingen groep met de "
-"laatste hash. Bewaart weggelaten configuratie. Native instellingenservices "
-"en rol/code vergrendelingen zijn van toepassing. dry_run valideert zonder "
-"op te slaan. Accepteert nooit licentiesleutels, willekeurige opties of "
-"callbacks."
+"Patch alleen opgegeven velden in één ontdekte instellingengroep met de "
+"nieuwste hash. Behoudt de weggelaten configuratie. Native "
+"instellingendiensten en rol/code-vergrendelingen zijn van toepassing. "
+"Dry_run valideert zonder op te slaan. Accepteert nooit licentiesleutels, "
+"willekeurige opties of callbacks."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:168
 #: src/Modules/Mcp/Services/SettingsService.php:168
 msgid "These settings changed. Read them again before saving."
-msgstr "Deze instellingen zijn veranderd. Lees ze opnieuw voordat je opslaat."
+msgstr "Deze instellingen zijn gewijzigd. Lees ze opnieuw voordat je opslaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:172
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:178
 #: src/Modules/Mcp/Services/SettingsService.php:172
 #: src/Modules/Mcp/Services/SettingsService.php:178
 msgid "Use exact setting types returned by discovery."
-msgstr "Gebruik exacte instellingstypen die door ontdekking zijn geretourneerd."
+msgstr "Gebruik de exacte instellingstypen die door discovery worden geretourneerd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:185
 #: src/Modules/Mcp/Services/SettingsService.php:185
@@ -2485,17 +2487,19 @@ msgstr "Experimentele functies zijn uitgeschakeld door siteconfiguratie."
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:188
 #: src/Modules/Mcp/Services/SettingsService.php:188
 msgid "Debug logging is required by site configuration."
-msgstr "Debuglogging is vereist door siteconfiguratie."
+msgstr "Debug logging is vereist door de siteconfiguratie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:195
 #: src/Modules/Mcp/Services/SettingsService.php:195
 msgid "Use a valid native date offset, for example +1 week."
-msgstr "Gebruik een geldige native datum-offset, bijvoorbeeld +1 week."
+msgstr "Gebruik een geldige native datumoffset, bijvoorbeeld +1 week."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:212
 #: src/Modules/Mcp/Services/SettingsService.php:212
 msgid "Settings save failed; original values were restored."
-msgstr "Instellingen opslaan is mislukt; oorspronkelijke waarden zijn hersteld."
+msgstr ""
+"Het opslaan van de instellingen is mislukt; de oorspronkelijke waarden zijn "
+"teruggezet."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:213
 #: src/Modules/Mcp/Services/SettingsService.php:213
@@ -2503,30 +2507,30 @@ msgid ""
 "Settings save failed and recovery was incomplete. Read settings before "
 "retrying."
 msgstr ""
-"Instellingen opslaan is mislukt en het herstel was onvolledig. Lees "
-"instellingen voordat je het opnieuw probeert."
+"Het opslaan van de instellingen is mislukt en het herstel was onvolledig. "
+"Lees de instellingen voordat je opnieuw probeert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:47
 #: src/Modules/Mcp/Services/StepValidation.php:47
 msgid "Fill the required native step settings before enabling this workflow."
 msgstr ""
-"Vul de vereiste native stapinstellingen in voordat je deze workflow "
+"Voer de vereiste native stapinstellingen in voordat je deze workflow "
 "inschakelt."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:51
 #: src/Modules/Mcp/Services/StepValidation.php:51
 msgid "Close every variable placeholder in step expressions."
-msgstr "Sluit elke variabele placeholder in stapexpressies af."
+msgstr "Sluit elke variabele plaatshouder in stapuitdrukkingen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:54
 #: src/Modules/Mcp/Services/StepValidation.php:54
 msgid "Use the native variable placeholder syntax for this field."
-msgstr "Gebruik de native variabele placeholder-syntaxis voor dit veld."
+msgstr "Gebruik de native variabele plaatshoudersyntaxis voor dit veld."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:59
 #: src/Modules/Mcp/Services/StepValidation.php:59
 msgid "This expression references a workflow step that does not exist."
-msgstr "Deze expressie verwijst naar een workflowstap die niet bestaat."
+msgstr "Deze uitdrukking verwijst naar een workflowstap die niet bestaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:70
 #: src/Modules/Mcp/Services/StepValidation.php:70
@@ -2536,7 +2540,7 @@ msgstr "Ontvangers hebben geldige e-mailadressen of native variabelen nodig."
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:76
 #: src/Modules/Mcp/Services/StepValidation.php:76
 msgid "Provide the native list of named options or arguments."
-msgstr "Geef de native lijst van benoemde opties of argumenten op."
+msgstr "Geef de native lijst van benoemde opties of argumenten."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:85
 #: src/Modules/Mcp/Services/StepValidation.php:85
@@ -2546,19 +2550,17 @@ msgstr "Native opties en argumenten hebben unieke namen en vereiste labels nodig
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:75
 #: src/Modules/Mcp/Services/WorkflowGraph.php:75
 msgid "Provide a native graph with at most 200 nodes and 500 edges."
-msgstr "Geef een native grafiek met maximaal 200 knooppunten en 500 verbindingen op."
+msgstr "Geef een native graaf met maximaal 200 nodes en 500 edges."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:83
 #: src/Modules/Mcp/Services/WorkflowGraph.php:83
 msgid "Each graph node needs native data and a step name."
-msgstr "Elk grafiek-knooppunt heeft native gegevens en een stapnaam nodig."
+msgstr "Elke grafiekknoop heeft native gegevens en een stapnaam nodig."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:93
 #: src/Modules/Mcp/Services/WorkflowGraph.php:93
 msgid "Use unique node IDs and slugs, and an available discovered step type."
-msgstr ""
-"Gebruik unieke knooppunt-ID's en slugs, en een beschikbare ontdekte "
-"staptype."
+msgstr "Gebruik unieke node-ID's en slugs, en een beschikbaar ontdekt steptype."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:98
 #: src/Modules/Mcp/Services/WorkflowGraph.php:98
@@ -2570,19 +2572,17 @@ msgstr "Stapinstellingen moeten een object zijn."
 msgid ""
 "Unknown step setting or incorrect native field type. Read the step "
 "definition."
-msgstr ""
-"Onbekende stapinstelling of onjuist type voor het native veld. Lees de "
-"stapdefinitie."
+msgstr "Onbekende stapinstelling of onjuist natief veldtype. Lees de stapdefinitie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:121
 #: src/Modules/Mcp/Services/WorkflowGraph.php:121
 msgid "Interactive options need unique native option names."
-msgstr "Interactieve opties hebben unieke namen voor native opties nodig."
+msgstr "Interactieve opties hebben unieke native optienamen nodig."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:130
 #: src/Modules/Mcp/Services/WorkflowGraph.php:130
 msgid "Choose the native new-status value before enabling this workflow."
-msgstr "Kies de native nieuwe-status waarde voordat je deze workflow inschakelt."
+msgstr "Kies de native nieuwe-statuswaarde voordat je deze workflow inschakelt."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:136
 #: src/Modules/Mcp/Services/WorkflowGraph.php:136
@@ -2592,24 +2592,22 @@ msgstr "Kies een concrete invoervariabele voordat je deze workflow inschakelt."
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:141
 #: src/Modules/Mcp/Services/WorkflowGraph.php:141
 msgid "This action hook is not allowed by site configuration."
-msgstr "Deze actiehaak is niet toegestaan volgens de siteconfiguratie."
+msgstr "Deze actie-hook is niet toegestaan door de siteconfiguratie."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:160
 #: src/Modules/Mcp/Services/WorkflowGraph.php:160
 msgid "Connections need unique IDs and two different existing nodes."
-msgstr ""
-"Verbindingen hebben unieke ID's en twee verschillende bestaande knooppunten "
-"nodig."
+msgstr "Verbindingen hebben unieke ID's en twee verschillende bestaande nodes nodig."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:175
 #: src/Modules/Mcp/Services/WorkflowGraph.php:175
 msgid "Use the source and target handles returned by step discovery."
-msgstr "Gebruik de bron- en doelhendels die zijn teruggegeven door stapontdekking."
+msgstr "Gebruik de bron- en doelhandles die zijn geretourneerd door stapontdekking."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:190
 #: src/Modules/Mcp/Services/WorkflowGraph.php:190
 msgid "Connect every required workflow input and output before enabling it."
-msgstr "Verbind elke vereiste workflowinvoer en -uitvoer voordat je deze inschakelt."
+msgstr "Koppel elke vereiste workflow-invoer en -uitvoer voordat je deze inschakelt."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:200
 #: src/Modules/Mcp/Services/WorkflowGraph.php:200
@@ -2630,17 +2628,17 @@ msgid ""
 "edges use id, source, target, sourceHandle and targetHandle. Unavailable "
 "Pro steps cannot be saved."
 msgstr ""
-"Lees de native Actie Workflows stapnamen, labels, "
-"instellingenvelden/standaarden, validatieregels, variabele uitvoer, "
-"verbindingshandvatten en Pro-vereisten. Knooppunten gebruiken id, type, "
-"positie en gegevens {naam, slug, instellingen}; randen gebruiken id, bron, "
-"doel, sourceHandle en targetHandle. Niet-beschikbare Pro-stappen kunnen "
-"niet worden opgeslagen."
+"Lees native actie Workflows-stapnamen, labels, "
+"instellingsvelden/-standaardwaarden, validatieregels, variabele-uitvoeren, "
+"verbindinghandles en Pro-vereisten. Nodes gebruiken id, type, position en "
+"gegevens {name, slug, settings}; edges gebruiken id, source, target, "
+"sourceHandle en targetHandle. Niet-beschikbare Pro-stappen kunnen niet "
+"worden opgeslagen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:76
 #: src/Modules/Mcp/Services/WorkflowsService.php:76
 msgid "Find action workflows"
-msgstr "Vind actie-workflows"
+msgstr "Actieworkflows zoeken"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:77
 #: src/Modules/Mcp/Services/WorkflowsService.php:77
@@ -2649,14 +2647,14 @@ msgid ""
 "(publish), disabled (draft) and trashed workflows. Read a workflow before "
 "changing it."
 msgstr ""
-"Vind een beperkte pagina van bewerkbare toekomstige workflows op titel. "
-"Inclusief ingeschakelde (publiceren), uitgeschakelde (concept) en "
-"verwijderde workflows. Lees een workflow voordat je deze wijzigt."
+"Vind een begrensde pagina met bewerkbare Future workflows op titel. "
+"Inclusief ingeschakelde (publish), uitgeschakelde (concept) en verwijderde "
+"workflows. Lees een workflow voordat je deze wijzigt."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:85
 #: src/Modules/Mcp/Services/WorkflowsService.php:85
 msgid "Read action workflow"
-msgstr "Lees actie-workflow"
+msgstr "Actieworkflow lezen"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:86
 #: src/Modules/Mcp/Services/WorkflowsService.php:86
@@ -2665,14 +2663,14 @@ msgid ""
 "Reading does not upgrade, enable or execute a workflow. Preserve "
 "unmentioned graph/editor properties."
 msgstr ""
-"Lees de native editor grafiek, status, titel, beschrijving en laatste hash. "
-"Lezen upgradeert, schakelt niet in of voert geen workflow uit. Behoud "
-"niet-vermelde grafiek/editor-eigenschappen."
+"Lees de native editorgraaf, status, titel, beschrijving en nieuwste hash. "
+"Lezen zal niet upgraden, inschakelen of een workflow uitvoeren. Behoud "
+"niet-vermelde graaf-/editor-eigenschappen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:94
 #: src/Modules/Mcp/Services/WorkflowsService.php:94
 msgid "Create or update action workflow"
-msgstr "Maak of werk actie-workflow bij"
+msgstr "Actieworkflow aanmaken of updaten"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:95
 #: src/Modules/Mcp/Services/WorkflowsService.php:95
@@ -2685,17 +2683,16 @@ msgid ""
 "not accept executable PHP or unrestricted action hooks."
 msgstr ""
 "Maak een uitgeschakelde workflow met titel en native flow, of patch een "
-"bestaande ID met behulp van expected_hash. Gebruik ontdekte "
-"stapinstellingen en handvatten. Publiceren vereist "
-"publish_publishpress_workflows; uitschakelen vereist "
-"unpublish_publishpress_workflows. Bewerken van een ingeschakelde workflow "
-"vereist ook publicatie toestemming. dry_run valideert zonder op te slaan of "
-"uit te voeren. Accepteert geen uitvoerbare PHP of onbeperkte actiehaak."
+"bestaande ID met expected_hash. Gebruik ontdekte stapinstellingen en "
+"handles. Publiceren vereist publish_publishpress_workflows; uitschakelen "
+"vereist unpublish_publishpress_workflows. Bewerken van een ingeschakelde "
+"workflow vereist ook publiceerrechten. Dry_run valideert zonder op te slaan "
+"of uit te voeren. Accepteert geen uitvoerbare PHP of onbeperkte actiehooks."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:107
 #: src/Modules/Mcp/Services/WorkflowsService.php:107
 msgid "Update one workflow step"
-msgstr "Werk één workflowstap bij"
+msgstr "Eén workflowstap updaten"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:108
 #: src/Modules/Mcp/Services/WorkflowsService.php:108
@@ -2705,16 +2702,16 @@ msgid ""
 "presentation. Uses the same edition, graph and publishing checks as saving "
 "a workflow. dry_run validates without saving."
 msgstr ""
-"Patch de geleverde native instellingen van één geverifieerde node_id in een "
-"workflow met behulp van de laatste hash. Behoudt andere stappen, "
-"verbindingen en editorpresentatie. Gebruikt dezelfde editie, grafiek en "
-"publicatiecontroles als het opslaan van een workflow. dry_run valideert "
+"Patch de opgegeven native instellingen van één geverifieerde node_id in een "
+"workflow met behulp van de nieuwste hash. Behoudt andere stappen, "
+"verbindingen en editorpresentatie. Gebruikt dezelfde editie, graph en "
+"publicatiecontroles als bij het opslaan van een workflow. Dry_run valideert "
 "zonder op te slaan."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:121
 #: src/Modules/Mcp/Services/WorkflowsService.php:121
 msgid "Duplicate action workflow"
-msgstr "Dupliceer actie-workflow"
+msgstr "Actie-workflow dupliceren"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:122
 #: src/Modules/Mcp/Services/WorkflowsService.php:122
@@ -2723,15 +2720,15 @@ msgid ""
 "Preserves its native graph and debug options without executing it or "
 "changing the original. dry_run previews without creating a post."
 msgstr ""
-"Kopieer een geverifieerde workflow naar een nieuwe uitgeschakelde concept "
-"met behulp van de laatste hash. Behoudt de native grafiek en debugopties "
-"zonder deze uit te voeren of het origineel te wijzigen. dry_run maakt een "
-"preview zonder een bericht te creëren."
+"Kopieer een geverifieerde workflow naar een nieuw uitgeschakeld concept met "
+"behulp van de nieuwste hash ervan. Behoudt zijn native grafiek en "
+"debugopties zonder deze uit te voeren of het origineel te wijzigen. Dry_run "
+"geeft een voorbeeldweergave zonder een bericht te maken."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:132
 #: src/Modules/Mcp/Services/WorkflowsService.php:132
 msgid "Trash action workflow"
-msgstr "Verwijder actie-workflow"
+msgstr "Prullenbakactie workflow"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:133
 #: src/Modules/Mcp/Services/WorkflowsService.php:133
@@ -2740,10 +2737,10 @@ msgid ""
 "delete/unpublish permissions. Refuses permanent deletion when Trash is "
 "disabled. Does not run pending steps. dry_run checks only."
 msgstr ""
-"Verplaats een geverifieerde workflow naar de prullenbak met behulp van de "
-"laatste hash en native verwijderings-/publicatiebevoegdheden. Weigert "
-"permanente verwijdering wanneer de prullenbak is uitgeschakeld. Voert geen "
-"hangende stappen uit. Alleen dry_run controles."
+"Verplaats een geverifieerde workflow naar de prullenbak met de nieuwste "
+"hash en native verwijderen/depubliceren-machtigingen. Weigert permanente "
+"verwijdering wanneer de prullenbak is uitgeschakeld. Voert geen openstaande "
+"stappen uit. Dry_run controleert alleen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:188
 #: src/Modules/Mcp/Services/WorkflowsService.php:188
@@ -2763,24 +2760,24 @@ msgstr "Je kunt geen workflows maken."
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:241
 #: src/Modules/Mcp/Services/WorkflowsService.php:241
 msgid "This workflow changed. Read it again before saving."
-msgstr "Deze workflow is veranderd. Lees het opnieuw voordat je het opslaat."
+msgstr "Deze workflow is gewijzigd. Lees deze opnieuw voordat je opslaat."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:244
 #: src/Modules/Mcp/Services/WorkflowsService.php:244
 msgid "Restore the workflow in WordPress before editing it."
-msgstr "Herstel de workflow in WordPress voordat je deze bewerkt."
+msgstr "Zet de workflow in WordPress terug voordat je deze bewerkt."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:249
 #: src/Modules/Mcp/Services/WorkflowsService.php:249
 msgid "A workflow title is required."
-msgstr "Een workflowtitel is verplicht."
+msgstr "Een workflowtitel is vereist."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:255
 #: dist/composer-path/src/Modules/Workflows/Rest/RestApiV1.php:313
 #: src/Modules/Mcp/Services/WorkflowsService.php:255
 #: src/Modules/Workflows/Rest/RestApiV1.php:313
 msgid "You cannot publish or change an enabled workflow."
-msgstr "Je kunt een ingeschakelde workflow niet publiceren of wijzigen."
+msgstr "Je kunt geen ingeschakelde workflow publiceren of wijzigen."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:261
 #: dist/composer-path/src/Modules/Workflows/Rest/RestApiV1.php:321
@@ -2800,9 +2797,9 @@ msgid ""
 "Workflow save failed; workflow data was restored. Inspect scheduled actions "
 "before retrying because native save hooks may have run."
 msgstr ""
-"Opslaan van workflow is mislukt; workflowgegevens zijn hersteld. Inspecteer "
-"geplande acties voordat je het opnieuw probeert, omdat native opslaan "
-"haakjes mogelijk zijn uitgevoerd."
+"Het opslaan van de workflow is mislukt; de workflowgegevens zijn "
+"teruggezet. Inspecteer de geplande acties voordat je het opnieuw probeert, "
+"omdat native opslaan-hooks mogelijk zijn uitgevoerd."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:323
 #: src/Modules/Mcp/Services/WorkflowsService.php:323
@@ -2810,13 +2807,13 @@ msgid ""
 "Workflow save failed and recovery was incomplete. Inspect the workflow "
 "before retrying."
 msgstr ""
-"Opslaan van workflow is mislukt en herstel was onvolledig. Inspecteer de "
-"workflow voordat je het opnieuw probeert."
+"Het opslaan van de workflow is mislukt en het herstel was onvolledig. "
+"Controleer de workflow voordat je het opnieuw probeert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:363
 #: src/Modules/Mcp/Services/WorkflowsService.php:363
 msgid "This workflow changed. Read it again before deleting."
-msgstr "Deze workflow is veranderd. Lees het opnieuw voordat je het verwijdert."
+msgstr "Deze workflow is gewijzigd. Lees deze opnieuw voordat je hem verwijdert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:366
 #: dist/composer-path/src/Modules/Workflows/Rest/RestApiV1.php:387
@@ -2833,7 +2830,7 @@ msgstr "De workflow kon niet naar de prullenbak worden verplaatst."
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:386
 #: src/Modules/Mcp/Services/WorkflowsService.php:386
 msgid "This workflow changed. Read it again before copying."
-msgstr "Deze workflow is veranderd. Lees het opnieuw voordat je het kopieert."
+msgstr "Deze workflow is gewijzigd. Lees deze opnieuw voordat je kopieert."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:390
 #: dist/composer-path/src/Modules/Workflows/Models/WorkflowModel.php:490
@@ -3506,7 +3503,7 @@ msgstr "Activeren"
 #: dist/composer-path/src/Modules/Workflows/Controllers/WorkflowsList.php:581
 #: src/Modules/Workflows/Controllers/WorkflowsList.php:581
 msgid "Workflow is active. Deactivate workflow"
-msgstr "Workflow is actief. Deactiveer workflow"
+msgstr "Workflow is actief. Workflow deactiveren"
 
 #: dist/composer-path/src/Modules/Workflows/Controllers/WorkflowsList.php:582
 #: src/Modules/Workflows/Controllers/WorkflowsList.php:582
@@ -7214,7 +7211,7 @@ msgstr "Beheer"
 #: dist/composer-path/src/Views/tabs-future-actions.php:55
 #: src/Views/tabs-future-actions.php:55
 msgid "Future Actions sections"
-msgstr "Toekomstige Acties secties"
+msgstr "Toekomstige acties secties"
 
 #: dist/composer-path/src/Views/tabs-settings.php:25
 #: src/Views/tabs-settings.php:25
@@ -7249,7 +7246,7 @@ msgstr "Diagnostiek en gereedschappen"
 #: dist/composer-path/src/Views/tabs-settings.php:51
 #: src/Views/tabs-settings.php:51
 msgid "Settings sections"
-msgstr "Instellingen secties"
+msgstr "Instellingensecties"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:546
 #: assets/jsx/workflow-editor/components/data-fields/action-args/argument-item.jsx:29

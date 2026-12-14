@@ -398,7 +398,7 @@ class RestAPIController implements InitializableInterface
                                 $this->hooks->doAction(
                                     HooksAbstract::ACTION_SCHEDULE_POST_EXPIRATION,
                                     $post->ID,
-                                    strtotime($value['date']),
+                                    (int) get_gmt_from_date($value['date'], 'U'),
                                     $opts
                                 );
                                 return true;

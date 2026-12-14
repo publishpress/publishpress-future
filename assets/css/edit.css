@@ -183,19 +183,19 @@ body.espresso-admin #publishpress-future-classic-editor .components-input-contro
     padding: 0 4px;
 }
 
-.pp-future-workflow-status-icon {
-    margin-right: 5px;
-    cursor: pointer;
-}
-
-.pp-future-workflow-status-icon.active {
+.wp-list-table .pp-future-workflow-status-toggle.active,
+.wp-list-table .pp-future-workflow-status-toggle.active:hover,
+.wp-list-table .pp-future-workflow-status-toggle.active:focus {
     color: #008a20;
 }
 
-.pp-future-workflow-status-icon.inactive {
-    color: #dc3232;
+.wp-list-table .pp-future-workflow-status-toggle.inactive,
+.wp-list-table .pp-future-workflow-status-toggle.inactive:hover,
+.wp-list-table .pp-future-workflow-status-toggle.inactive:focus {
+    color: #646970;
 }
 
 .wp-list-table .column-workflow_status {
-    width: 75px;
+    width: 120px;
+    white-space: nowrap;
 }

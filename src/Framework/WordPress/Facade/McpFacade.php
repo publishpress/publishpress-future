@@ -264,7 +264,7 @@ class McpFacade
         return (bool) wp_delete_post($id, true);
     }
 
-    /** Native scheduler takes a local wall-clock timestamp. @since 4.12.0 */
+    /** Site-local Unix instant mislabeled as UTC for strtotime-style inputs. @since 4.12.0 */
     public function localTimestamp(int $utc): int
     {
         $local = get_date_from_gmt(gmdate('Y-m-d H:i:s', $utc));

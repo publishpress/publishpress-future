@@ -60,8 +60,8 @@ class SettingsService
             'admin' => Registry::object(['metaboxTitle' => $text, 'metaboxCheckboxLabel' => $text,
                 'columnStyle' => ['type' => 'string', 'enum' => ['verbose', 'simple']],
                 'timeFormatForDatePicker' => ['type' => 'string', 'enum' => ['inherited', '12h', '24h']]]),
-            'advanced' => Registry::object(['stepScheduleCompressedArgs' => $boolean,
-                'scheduledWorkflowStepsCleanup' => $boolean, 'scheduledWorkflowStepsCleanupRetention' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 3650],
+            'advanced' => Registry::object(['scheduledWorkflowStepsCleanup' => $boolean,
+                'scheduledWorkflowStepsCleanupRetention' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 3650],
                 'experimentalFeatures' => $boolean, 'debugEnabled' => $boolean, 'preserveDataDeactivating' => $boolean]),
         ];
     }
@@ -113,17 +113,10 @@ class SettingsService
     {
         $methods = ['general' => 'getGeneralSettings', 'notifications' => 'getNotificationsSettings',
             'display' => 'getDisplaySettings', 'admin' => 'getAdminSettings', 'advanced' => 'getAdvancedSettings'];
-        $raw = $this->settings->{$methods[$group]}();
-        if ($group === 'advanced') {
-            $raw['debugEnabled'] = $this->settings->getDebugIsEnabled();
-        }
-        if ($group === 'notifications') {
-            $raw['pastDueActionsNotification'] = $this->settings->getPastDueActionsNotificationStatus();
-            $raw['pastDueActionsNotificationList'] = $this->settings->getPastDueActionsNotificationAddressesList();
-        }
-        $values = array_intersect_key($raw, $this->schemas()[$group]['properties']);
-        foreach ($this->schemas()[$group]['properties'] as $name => $schema) {
-            $value = $values[$name] ?? null;
+        $fields = $this->schemas()[$group]['properties'];
+        $values = array_intersect_key($this->settings->{$methods[$group]}(), $fields);
+        foreach ($values as $name => $value) {
+            $schema = $fields[$name];
             if ($schema['type'] === 'boolean') {
                 $value = (bool) $value;
             } elseif ($schema['type'] === 'integer') {
@@ -141,6 +134,28 @@ class SettingsService
         return $values;
     }
 
+    /** @since 4.13.1 */
+    private function editableFields(string $group, array $values): array
+    {
+        $fields = array_intersect_key($this->schemas()[$group]['properties'], $values);
+        if ($group === 'advanced') {
+            if (!$this->wordpress->experimentalAllowed()) {
+                unset($fields['experimentalFeatures']);
+            }
+            if ($this->settings->isDebugForced()) {
+                unset($fields['debugEnabled']);
+            }
+            if (empty($values['scheduledWorkflowStepsCleanup'])) {
+                unset($fields['scheduledWorkflowStepsCleanupRetention']);
+            }
+        }
+        if ($group === 'display' && empty($values['shortcodeWrapper'])) {
+            unset($fields['shortcodeWrapperClass']);
+        }
+
+        return $fields;
+    }
+
     /**
      * @since 4.12.0
      *
@@ -150,8 +165,15 @@ class SettingsService
     public function get(array $input = []): array
     {
         $group = $input['group'] ?? 'general';
-        $values = $this->values($group);
-        return ['group' => $group, 'settings' => (object) $values, 'schema' => $this->schemas()[$group],
+        return $this->state($group, $this->values($group));
+    }
+
+    /** @since 4.13.1 */
+    private function state(string $group, array $values): array
+    {
+        $fields = $this->editableFields($group, $values);
+        return ['group' => $group, 'settings' => (object) array_intersect_key($values, $fields),
+            'schema' => Registry::object($fields),
             'hash' => $this->wordpress->hash([$group, $values]), 'dry_run' => false];
     }
 
@@ -163,17 +185,20 @@ class SettingsService
      */
     public function update(array $input)
     {
-        $before = $this->get($input);
+        $group = $input['group'];
+        $values = $this->values($group);
+        $before = $this->state($group, $values);
         if ($input['expected_hash'] !== $before['hash']) {
             return Registry::error(__('These settings changed. Read them again before saving.', 'post-expirator'), 409);
         }
-        $valid = $this->wordpress->validate($input['settings'], $before['schema'], 'settings');
-        if ($valid instanceof \WP_Error || !Registry::strict($input['settings'], $before['schema'])) {
+        $patch = $input['settings'];
+        $schema = Registry::object(array_intersect_key($this->schemas()[$group]['properties'], $values));
+        $valid = $this->wordpress->validate($patch, $schema, 'settings');
+        if ($valid instanceof \WP_Error || !Registry::strict($patch, $schema)) {
             return $valid instanceof \WP_Error ? $valid : Registry::error(__('Use exact setting types returned by discovery.', 'post-expirator'));
         }
-        $patch = $input['settings'];
         foreach ($patch as $key => $value) {
-            $type = $before['schema']['properties'][$key]['type'];
+            $type = $schema['properties'][$key]['type'];
             if (($type === 'boolean' && !is_bool($value)) || ($type === 'integer' && !is_int($value)) || ($type === 'string' && !is_string($value))) {
                 return Registry::error(__('Use exact setting types returned by discovery.', 'post-expirator'));
             }
@@ -181,29 +206,30 @@ class SettingsService
                 $patch[$key] = $key === 'footerContents' ? $this->wordpress->html($value) : ($key === 'footerStyle' ? $this->wordpress->css($value) : $this->wordpress->text($value));
             }
         }
-        if (!empty($patch['experimentalFeatures']) && !$this->wordpress->experimentalAllowed()) {
-            return Registry::error(__('Experimental features are disabled by site configuration.', 'post-expirator'));
-        }
-        if (isset($patch['debugEnabled']) && !$patch['debugEnabled'] && defined('PUBLISHPRESS_FUTURE_FORCE_DEBUG') && PUBLISHPRESS_FUTURE_FORCE_DEBUG) {
-            return Registry::error(__('Debug logging is required by site configuration.', 'post-expirator'));
-        }
-        $next = array_merge((array) $before['settings'], $patch);
-        if ($input['group'] === 'general') {
-            $next['allowUserRoles'] = array_values(array_unique(array_merge(['administrator'], $next['allowUserRoles'])));
-            sort($next['allowUserRoles']);
-            if ($next['defaultDateTimeOffset'] !== '' && strtotime($next['defaultDateTimeOffset']) === false) {
+        if ($group === 'general') {
+            if (isset($patch['allowUserRoles'])) {
+                $patch['allowUserRoles'] = array_values(array_unique(array_merge(['administrator'], $patch['allowUserRoles'])));
+                sort($patch['allowUserRoles']);
+            }
+            if (!empty($patch['defaultDateTimeOffset']) && strtotime($patch['defaultDateTimeOffset']) === false) {
                 return Registry::error(__('Use a valid native date offset, for example +1 week.', 'post-expirator'));
             }
         }
+        $next = array_replace($values, $patch);
+        $fields = $this->editableFields($group, $next);
+        if (array_diff_key($patch, $fields)) {
+            return Registry::error(__('Only settings available on the native settings screen can be changed.', 'post-expirator'));
+        }
+        $expected = array_intersect_key($next, $fields);
         if (!empty($input['dry_run'])) {
-            return array_merge($before, ['settings' => (object) $next, 'dry_run' => true]);
+            return array_merge($before, ['settings' => (object) $expected, 'schema' => Registry::object($fields), 'dry_run' => true]);
         }
         $snapshot = $this->wordpress->snapshotOptions($this->optionKeys($input['group']));
         try {
-            $this->persist($input['group'], $next);
+            $this->persist($group, $patch);
             $this->wordpress->reloadRoles();
             $saved = $this->get($input);
-            if ((array) $saved['settings'] != $next) {
+            if ((array) $saved['settings'] != $expected) {
                 throw new \RuntimeException('Verification failed');
             }
         } catch (\Throwable $error) {
@@ -222,15 +248,17 @@ class SettingsService
      */
     private function persist(string $group, array $values): void
     {
-        $methods = ['general' => 'setGeneralSettings', 'notifications' => 'setNotificationsSettings',
-            'display' => 'setDisplaySettings', 'admin' => 'setAdminSettings', 'advanced' => 'setAdvancedSettings'];
-        $this->settings->{$methods[$group]}($values);
-        if ($group === 'advanced') {
+        $this->settings->patchSettingsGroup($group, $values);
+        if ($group === 'advanced' && isset($values['debugEnabled'])) {
             $this->wordpress->setDebugEnabled($values['debugEnabled']);
         }
         if ($group === 'notifications') {
-            $this->settings->setPastDueActionsNotificationStatus($values['pastDueActionsNotification']);
-            $this->settings->setPastDueActionsNotificationAddressesList($values['pastDueActionsNotificationList']);
+            if (isset($values['pastDueActionsNotification'])) {
+                $this->settings->setPastDueActionsNotificationStatus($values['pastDueActionsNotification']);
+            }
+            if (isset($values['pastDueActionsNotificationList'])) {
+                $this->settings->setPastDueActionsNotificationAddressesList($values['pastDueActionsNotificationList']);
+            }
         }
         $this->settings->purgeCache();
     }
@@ -246,7 +274,7 @@ class SettingsService
             'notifications' => ['expirationdateEmailNotification', 'expirationdateEmailNotificationAdmins', 'expirationdateEmailNotificationList', 'pastDueActionsNotification', 'pastDueActionsNotificationList'],
             'display' => ['expirationdateDefaultDateFormat', 'expirationdateDefaultTimeFormat', 'expirationdateDisplayFooter', 'expirationdateFooterContents', 'expirationdateFooterStyle', 'shortcodeWrapper', 'shortcodeWrapperClass'],
             'admin' => [SettingsFacade::OPTION_METABOX_TITLE, SettingsFacade::OPTION_METABOX_CHECKBOX_LABEL, 'expirationdateColumnStyle', 'expirationdateTimeFormatForDatePicker'],
-            'advanced' => [SettingsFacade::OPTION_STEP_SCHEDULE_COMPRESSED_ARGS, SettingsFacade::OPTION_SCHEDULED_STEP_CLEANUP_STATUS, SettingsFacade::OPTION_FINISHED_SCHEDULED_STEP_RETENTION, SettingsFacade::OPTION_EXPERIMENTAL_ENABLED, 'expirationdatePreserveData', 'expirationdateDebug'],
+            'advanced' => [SettingsFacade::OPTION_SCHEDULED_STEP_CLEANUP_STATUS, SettingsFacade::OPTION_FINISHED_SCHEDULED_STEP_RETENTION, SettingsFacade::OPTION_EXPERIMENTAL_ENABLED, 'expirationdatePreserveData', 'expirationdateDebug'],
         ];
         return $keys[$group];
     }

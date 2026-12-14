@@ -245,8 +245,20 @@ class SettingsController implements InitializableInterface
                 $settingsPostTypesModelFactory = $this->settingsPostTypesModelFactory;
                 $settingsModel = $settingsPostTypesModelFactory();
 
-                $taxonomiesModelFactory = $this->taxonomiesModelFactory;
-                $taxonomiesModel = $taxonomiesModelFactory();
+                $postTypeSettings = $settingsModel->getPostTypesSettings();
+                $taxonomies = [];
+                $actions = [];
+                foreach (array_keys($postTypeSettings) as $postType) {
+                    $taxonomies[$postType] = $settingsModel->getAssignableTaxonomies($postType);
+                    $actions[$postType] = [];
+                    $choices = $settingsModel->filterActionChoices(
+                        $this->actionsModel->getActions($postType, false),
+                        $taxonomies[$postType]
+                    );
+                    foreach ($choices as $value => $label) {
+                        $actions[$postType][] = ['value' => $value, 'label' => $label];
+                    }
+                }
 
                 // translators: %1$s is the link to the PHP strtotime function documentation, %2$s and %3$s are the opening and closing code tags. Please, do not translate the date format text, since PHP will not be able to calculate using non-english terms.
                 $fieldDefaultDateTimeOffsetDescription = esc_html__(
@@ -309,11 +321,11 @@ class SettingsController implements InitializableInterface
                             'proFeatureTooltip' => __('This is a Pro feature. Upgrade to unlock this functionality.', 'post-expirator'),
                         ],
                         'isPro' => $this->hooks->applyFilters(WorkflowsHooksAbstract::FILTER_IS_PRO, false),
-                        'settings' => $settingsModel->getPostTypesSettings(),
-                        'expireTypeList' => $this->actionsModel->getActionsAsOptionsForAllPostTypes(false),
+                        'settings' => $postTypeSettings,
+                        'expireTypeList' => $actions,
                         'statusesList' => $this->actionsModel->getStatusesAsOptionsForAllPostTypes(),
                         'taxonomiesList' => $this->convertPostTypesListIntoOptionsList(
-                            $taxonomiesModel->getTaxonomiesByPostType(false)
+                            $taxonomies
                         ),
                         'nonce' => wp_create_nonce('postexpirator_menu_defaults'),
                         'referrer' => esc_html(remove_query_arg('_wp_http_referer')),
@@ -469,7 +481,7 @@ class SettingsController implements InitializableInterface
         $settingsPostTypesModelFactory = $this->settingsPostTypesModelFactory;
         $settingsModel = $settingsPostTypesModelFactory();
 
-        $postTypes = $settingsModel->getPostTypes();
+        $postTypes = array_keys($settingsModel->getPostTypesSettings());
 
         if (isset($_POST['expirationdateSaveDefaults'])) {
             if (
@@ -483,14 +495,12 @@ class SettingsController implements InitializableInterface
 
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
             foreach ($postTypes as $postType) {
+                $current = $this->settings->getPostTypeDefaults($postType);
+                $taxonomies = $settingsModel->getAssignableTaxonomies($postType);
                 $settings = [];
 
                 if (isset($_POST['expirationdate_expiretype-' . $postType])) {
                     $settings['expireType'] = \sanitize_key($_POST['expirationdate_expiretype-' . $postType]);
-                }
-
-                if (isset($_POST['expirationdate_autoenable-' . $postType])) {
-                    $settings['autoEnable'] = \intval($_POST['expirationdate_autoenable-' . $postType]);
                 }
 
                 if (isset($_POST['expirationdate_taxonomy-' . $postType])) {
@@ -505,6 +515,9 @@ class SettingsController implements InitializableInterface
                 if (isset($_POST['expirationdate_activemeta-' . $postType])) {
                     $settings['activeMetaBox'] = \sanitize_text_field($_POST['expirationdate_activemeta-' . $postType]);
                 }
+                if ($settings['activeMetaBox'] !== '0') {
+                    $settings['autoEnable'] = empty($_POST['expirationdate_autoenable-' . $postType]) ? 0 : 1;
+                }
 
                 if (isset($_POST['expirationdate_emailnotification-' . $postType])) {
                     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated
@@ -513,19 +526,9 @@ class SettingsController implements InitializableInterface
                     );
                 }
 
-                if (isset($settings['taxonomy']) && isset($settings['terms'])) {
-                    $settings['terms'] = $this->convertTermsToIds(
-                        $settings['taxonomy'],
-                        $settings['terms'],
-                        $postType
-                    );
-                }
-
                 if (isset($_POST['expirationdate_newstatus-' . $postType])) {
                     $settings['newStatus'] = \sanitize_key($_POST['expirationdate_newstatus-' . $postType]);
                 }
-
-                $settings['default-expire-type'] = 'custom';
 
                 if (isset($_POST['expired-custom-date-' . $postType])) {
                     $customExpirationDate = \sanitize_text_field($_POST['expired-custom-date-' . $postType]);
@@ -535,11 +538,33 @@ class SettingsController implements InitializableInterface
                     $settings['default-custom-date'] = trim($customExpirationDate);
                 }
 
-                $settings = $this->hooks->applyFilters(
-                    SettingsHooksAbstract::FILTER_SAVE_DEFAULTS_SETTINGS,
-                    $settings,
-                    $postType
-                );
+                $actions = $settingsModel->filterActionChoices($this->actionsModel->getActions($postType), $taxonomies);
+                if (isset($settings['expireType']) && !isset($actions[$settings['expireType']])) {
+                    unset($settings['expireType']);
+                }
+                if (
+                    isset($settings['newStatus'])
+                    && !isset($this->actionsModel->getStatusesForPostType($postType)[$settings['newStatus']])
+                ) {
+                    unset($settings['newStatus']);
+                }
+                $fields = $settingsModel->getEditableFields(array_replace($current, $settings), $taxonomies);
+                $settings = array_intersect_key($settings, array_flip($fields));
+                if (isset($settings['taxonomy']) && !isset($taxonomies[$settings['taxonomy']])) {
+                    unset($settings['taxonomy'], $settings['terms']);
+                }
+                $taxonomy = $settings['taxonomy'] ?? $current['taxonomy'];
+                if (isset($settings['terms'])) {
+                    if (isset($taxonomies[$taxonomy])) {
+                        $settings['terms'] = $this->convertTermsToIds($taxonomy, $settings['terms'], $postType);
+                    } else {
+                        unset($settings['terms']);
+                    }
+                }
+                if (isset($settings['default-custom-date'])) {
+                    $settings['default-expire-type'] = $settings['default-custom-date'] === '' ? 'inherit' : 'custom';
+                }
+                $settings = $settingsModel->filterSettingsForSave($settings, $postType);
 
                 $this->hooks->doAction(
                     SettingsHooksAbstract::ACTION_SAVE_POST_TYPE_SETTINGS,
@@ -548,7 +573,10 @@ class SettingsController implements InitializableInterface
                 );
 
                 // Save Settings
-                $settingsModel->updatePostTypesSettings($postType, $settings);
+                $settingsModel->updatePostTypesSettings(
+                    $postType,
+                    array_replace($this->settings->getStoredPostTypeDefaults($postType), $settings)
+                );
             }
 
             $this->hooks->doAction(

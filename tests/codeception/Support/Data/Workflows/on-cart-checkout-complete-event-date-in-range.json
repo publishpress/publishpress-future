@@ -1,0 +1,70 @@
+{
+    "nodes": [
+        {
+            "id": "checkoutDateIn_trigger",
+            "type": "trigger",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "data": {
+                "name": "trigger/core.ppcart-checkout-complete",
+                "elementaryType": "trigger",
+                "version": 1,
+                "slug": "onCartCheckoutComplete1",
+                "settings": {
+                    "postQuery": {
+                        "postSource": "custom",
+                        "postType": [
+                            "ppcart_order"
+                        ],
+                        "postId": [],
+                        "postStatus": []
+                    },
+                    "eventDateRange": {
+                        "start": "2020-01-01T00:00:00.000Z",
+                        "end": "2020-12-31T23:59:59.000Z"
+                    }
+                }
+            },
+            "width": 140,
+            "height": 68
+        },
+        {
+            "id": "checkoutDateIn_log",
+            "type": "generic",
+            "position": {
+                "x": 0,
+                "y": 140
+            },
+            "data": {
+                "name": "advanced/log.add",
+                "elementaryType": "advanced",
+                "version": 1,
+                "slug": "appendDebugLog1",
+                "settings": {
+                    "message": {
+                        "expression": "checkout date in range"
+                    }
+                }
+            },
+            "width": 146,
+            "height": 68
+        }
+    ],
+    "edges": [
+        {
+            "source": "checkoutDateIn_trigger",
+            "sourceHandle": "output",
+            "target": "checkoutDateIn_log",
+            "targetHandle": "input",
+            "type": "genericEdge",
+            "id": "checkoutDateIn_trigger-output-checkoutDateIn_log-input"
+        }
+    ],
+    "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+    }
+}

@@ -5,6 +5,8 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definition
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
+\defined('ABSPATH') || exit;
+
 class OnCartCheckoutComplete implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
@@ -59,7 +61,10 @@ class OnCartCheckoutComplete implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return array_merge(
+            CartTriggerFieldFilterSchema::orderProductSettingsSchema(),
+            CartTriggerPostFilterSchema::orderFilterSettingsSchema()
+        );
     }
 
     public function getValidationSchema(): array
@@ -75,7 +80,7 @@ class OnCartCheckoutComplete implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [
+        return array_merge([
             [
                 "name" => "post",
                 "type" => "post",
@@ -88,7 +93,7 @@ class OnCartCheckoutComplete implements StepTypeInterface
                 "label" => __("Order ID", "post-expirator"),
                 "description" => __("The ID of the completed order.", "post-expirator"),
             ],
-        ];
+        ], CartOrderTriggerOutputSchema::additionalOutputVariablesSchema());
     }
 
     public function getOutputSchema(): array

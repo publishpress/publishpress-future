@@ -248,6 +248,26 @@ p.description.margin-top {
     line-height: 20px;
 }
 
+.workflow-editor-panel__row-indented {
+    padding-left: 38%;
+}
+
+.workflow-editor-panel__selected-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.workflow-editor-panel__selected-items li {
+    color: #757575;
+    font-style: italic;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.6;
+}
+
 .workflow-editor-panel__row-control .components-button.is-tertiary {
     white-space: normal;
     height: 38px;
@@ -258,4 +278,13 @@ p.description.margin-top {
     overflow: hidden;
     align-items: center;
     padding: 4px 8px;
+}
+
+/* Date range filter: hide the TimePicker's own date fields; the calendar above sets the date. */
+.pp-future-workflow-date-range__time-only fieldset + fieldset {
+    display: none;
+}
+
+.pp-future-workflow-date-range__time-only {
+    margin-top: 16px;
 }

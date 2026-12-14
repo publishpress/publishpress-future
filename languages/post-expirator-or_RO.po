@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-05-28T20:05:06+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-expirator\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1316,8 +1316,8 @@ msgstr "%s ଷ୍ଟିକିସ୍ ତାଲିକାକୁ ଯୋଡାଯା�
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "ଷ୍ଟିକ୍"
+msgid "Stick to the top of the blog"
+msgstr "ବ୍ଲଗ୍‌ର ଶୀର୍ଷରେ ପିନ୍ କରନ୍ତୁ"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1328,8 +1328,8 @@ msgstr "%s ଷ୍ଟିକିସ୍ ତାଲିକାରୁ ବିଲୋପ କ
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "ଅନଷ୍ଟିକ୍"
+msgid "Remove from the top of the blog"
+msgstr "ବ୍ଲଗ୍‌ର ଶୀର୍ଷରୁ ହଟାନ୍ତୁ"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61

@@ -2,7 +2,7 @@
 
 For this change, language files stay in the built plugin package. `publishpress/bundled-translations` 1.0.6 loads those files ahead of a WordPress.org language pack. PublishPress Hub downloads later translation updates. The plugin does not call Weblate, and it does not call the package server.
 
-The Hub notice stays off until the plugin opts in for its own text domain. Future 4.11.2 showed that notice on every admin screen. Do not repeat that.
+The Hub notice stays off until the plugin opts in for its own text domain. Future 4.11.2 showed that notice on every admin screen. Do not repeat that. Future does not opt in. Issue 1806: the notice was still showing on Action Workflows after 4.12.0 named Future's screens.
 
 A later change removes the language files from the built package only. The files stay in the git repository. Build them with the same translation scripts, and commit the same files. Do not delete the `languages` directory from the repo in this change or in that later change.
 
@@ -78,7 +78,7 @@ WordPress builds that id in `get_plugin_page_hookname()`:
 
 List only this plugin's pages. Include each id the plugin already checks in its own enqueue code when two ids exist for one page.
 
-Future uses these ids:
+Do not add these Future screen ids. Future leaves the notice disabled:
 
 - `toplevel_page_publishpress-future`
 - `future_page_publishpress-future-settings`
@@ -103,6 +103,7 @@ Dismiss stores the user option `pp_bundled_translations_hub_notice_dismissed`. T
 ## Do not
 
 - Do not enable the notice for another plugin's text domain.
+- Do not opt `post-expirator` into the notice. Future leaves it off (issue 1806).
 - Do not return a new screen list that drops ids another callback added.
 - Do not download a language pack from the plugin.
 - Do not write translation files into `wp-content/languages/plugins/`.

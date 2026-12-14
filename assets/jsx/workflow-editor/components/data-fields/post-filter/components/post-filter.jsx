@@ -60,6 +60,16 @@ const PostFilter = (props) => {
     if (! props.defaultValue.json) {
         // Look for the first post variable in the step scoped variables
         const firstPostVariable = props.stepScopedVariables.find(variable => variable.type === 'post');
+        if (! firstPostVariable) {
+            return withConditional({
+                FieldComponent: PostFieldSelector,
+                ValueComponent: PostValueSelector,
+                modalTitle: __('Post Filter', 'post-expirator'),
+                modalDescription: __('Create filters to query specific posts based on rules.', 'post-expirator'),
+                buttonText: __('Edit rules', 'post-expirator'),
+                defaultField: '',
+            })(props);
+        }
         const jsonValue = convertLegacySettingsIntoJson(props.defaultValue, firstPostVariable.name);
 
         const query = parseJsonLogic(jsonValue);

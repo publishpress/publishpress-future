@@ -375,6 +375,7 @@ class UserActionGuard
         }
 
         $prefix = strtolower((string) $wpdb->get_blog_prefix());
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare the key under the database collation. The result is not lookup data.
         $equal = $wpdb->get_var($wpdb->prepare(
             'SELECT (%s = %s) OR (%s = %s) OR (%s = %s) OR (%s = %s) OR (%s = %s)'
             . ' OR (%s LIKE %s) OR (%s LIKE %s) OR (%s LIKE %s)',

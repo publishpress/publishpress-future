@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-10-14T20:29:56+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: Weblate 2026.6.1\n"
 "X-Domain: post-expirator\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
@@ -1330,8 +1330,8 @@ msgstr "%s foi adicionado à lista de fixos."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "Fixar"
+msgid "Stick to the top of the blog"
+msgstr "Fixar no topo do blog"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1342,8 +1342,8 @@ msgstr "%s foi removido da lista de fixos."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "Desafixar"
+msgid "Remove from the top of the blog"
+msgstr "Remover do topo do blog"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61

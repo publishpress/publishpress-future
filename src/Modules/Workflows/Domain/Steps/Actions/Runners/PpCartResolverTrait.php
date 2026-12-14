@@ -2,6 +2,8 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Runners;
 
+\defined('ABSPATH') || exit;
+
 /**
  * Shared helper for PublishPress Cart action runners: reads an `expression`
  * field and resolves {{...}} variables through the execution context.

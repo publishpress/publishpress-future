@@ -1,4 +1,5 @@
-import { PanelRow, VisuallyHidden } from "@wordpress/components";
+import { Notice, PanelRow, VisuallyHidden } from "@wordpress/components";
+import { __ } from "@wordpress/i18n";
 import { store as workflowStore } from "../workflow-store";
 import { store as editorStore } from "../editor-store";
 import { useDispatch, useSelect } from "@wordpress/data";
@@ -136,7 +137,7 @@ export const NodeSettingsPanel = ({ node }) => {
                                     description={field?.description}
                                     helpUrl={field?.helpUrl}
                                     label={field.label}
-                                    defaultValue={nodeSettings?.[field.name]}
+                                    defaultValue={nodeSettings?.[field.name] ?? field.default}
                                     onChange={onChangeSetting}
                                     variables={variableListOptions}
                                     settings={field?.settings}
@@ -153,8 +154,23 @@ export const NodeSettingsPanel = ({ node }) => {
         });
     }, [settingsSchema, nodeSettings, nodeErrors]);
 
+    const showPublicLinkWarning = node?.data?.name === 'advanced/core.send-choice-email'
+        && nodeSettings?.requireLoggedIn === false;
+
     return (
         <>
+            {showPublicLinkWarning && (
+                <Notice
+                    className="workflow-editor-public-link-notice"
+                    status="warning"
+                    isDismissible={false}
+                >
+                    {__(
+                        'Anyone with this link can run the next step. The link is the only check. A forwarded email, a shared inbox, or a form that a mail scanner submits can run the branch.',
+                        'post-expirator'
+                    )}
+                </Notice>
+            )}
             {settingsPanels}
         </>
     );

@@ -72,7 +72,7 @@ class UnstickPost implements ExpirationActionInterface
      */
     public static function getLabel(string $postType = ''): string
     {
-        return __('Unstick', 'post-expirator');
+        return __('Remove from the top of the blog', 'post-expirator');
     }
 
     public function getDynamicLabel($postType = '')

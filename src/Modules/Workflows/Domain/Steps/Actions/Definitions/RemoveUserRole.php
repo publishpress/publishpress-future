@@ -6,6 +6,8 @@ use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 use PublishPress\Future\Modules\Workflows\Models\UserRolesModel;
 
+\defined('ABSPATH') || exit;
+
 class RemoveUserRole implements StepTypeInterface
 {
     public static function getNodeTypeName(): string

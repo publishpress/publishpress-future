@@ -207,8 +207,8 @@ class QuickEditController implements InitializableInterface
                     );
                 }
 
-                $date = isset($_POST['future_action_date']) ? sanitize_text_field($_POST['future_action_date']) : '0';
-                $date = strtotime($date);
+                $date = isset($_POST['future_action_date']) ? sanitize_text_field($_POST['future_action_date']) : '';
+                $date = $date !== '' && $date !== '0' ? (int) get_gmt_from_date($date, 'U') : 0;
 
                 $this->hooks->doAction(ExpiratorHooks::ACTION_SCHEDULE_POST_EXPIRATION, $postId, $date, $opts);
 

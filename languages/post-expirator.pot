@@ -1240,7 +1240,7 @@ msgstr ""
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
+msgid "Stick to the top of the blog"
 msgstr ""
 
 #. translators: %s: post type singular label
@@ -1252,7 +1252,7 @@ msgstr ""
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
+msgid "Remove from the top of the blog"
 msgstr ""
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61

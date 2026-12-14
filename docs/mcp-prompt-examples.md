@@ -7,7 +7,7 @@ Discover the connected site's actual IDs, actions, settings and choices before w
 | “Change this post to Draft next Friday at 6pm.” | Resolve the post and exact date/timezone; discover permitted actions/statuses; read its hash; preview and schedule; verify the UTC instant and action. |
 | “Remove these categories from these three posts next month.” | Verify post and term IDs plus the date; read each post's native choices and hash; validate the entire batch; save and verify each target. |
 | “Turn off the Future Action on post 42.” | Read the actual action; preview `enabled=false` with its hash; cancel through the scheduler; verify disabled state. |
-| “Make new pages automatically use this action after two weeks.” | Read Post Types defaults for `page`; clarify which native action; patch `autoEnable`, default action and native custom date offset; existing page schedules remain unchanged. |
+| “Make new pages automatically use this action after two weeks.” | Read Post Types defaults for `page`; clarify which native action; enable `activeMetaBox` if needed and patch `autoEnable`, the default action and date offset together. Existing page schedules remain unchanged. |
 | “Enable overdue action notification emails.” | Discover the Notifications settings group; distinguish `pastDueActionsNotification` from ordinary action emails; preview/save only the requested field. |
 | “Clear the extra notification recipients.” | Read the appropriate Notifications list; send an empty JSON array for that field; preserve other notification settings. |
 | “Show a short expiration message at the end of posts.” | Discover Display settings and current footer; clarify text/date format if missing; preview the native footer fields and verify saved output settings. |

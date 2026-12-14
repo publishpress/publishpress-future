@@ -122,6 +122,7 @@ try {
             $patch['timeFormatForDatePicker'] = '24h';
         }
         if ($group === 'advanced') {
+            $patch['scheduledWorkflowStepsCleanup'] = true;
             $patch['scheduledWorkflowStepsCleanupRetention'] = 45;
         }
         $input = ['group' => $group, 'expected_hash' => $state['hash'], 'settings' => $patch];

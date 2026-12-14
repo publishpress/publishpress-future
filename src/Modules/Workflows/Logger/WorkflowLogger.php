@@ -266,9 +266,9 @@ class WorkflowLogger implements LoggerInterface
      *
      * @since 4.10.0
      */
-    public function fetchAll($triggerActivatedOnly = false)
+    public function fetchAll($triggerActivatedOnly = false, $workflowId = 0)
     {
-        return $this->logger->fetchAll($triggerActivatedOnly);
+        return $this->logger->fetchAll($triggerActivatedOnly, $workflowId);
     }
 
     /**
@@ -276,9 +276,9 @@ class WorkflowLogger implements LoggerInterface
      *
      * @since 4.10.0
      */
-    public function fetchLatest($limit = 100, $triggerActivatedOnly = false)
+    public function fetchLatest($limit = 100, $triggerActivatedOnly = false, $workflowId = 0)
     {
-        return $this->logger->fetchLatest($limit, $triggerActivatedOnly);
+        return $this->logger->fetchLatest($limit, $triggerActivatedOnly, $workflowId);
     }
 
     /**
@@ -286,9 +286,9 @@ class WorkflowLogger implements LoggerInterface
      *
      * @since 4.10.0
      */
-    public function getTotalLogs($triggerActivatedOnly = false)
+    public function getTotalLogs($triggerActivatedOnly = false, $workflowId = 0)
     {
-        return $this->logger->getTotalLogs($triggerActivatedOnly);
+        return $this->logger->getTotalLogs($triggerActivatedOnly, $workflowId);
     }
 
     /**
@@ -296,9 +296,9 @@ class WorkflowLogger implements LoggerInterface
      *
      * @since 4.10.0
      */
-    public function getLogSizeInBytes($triggerActivatedOnly = false)
+    public function getLogSizeInBytes($triggerActivatedOnly = false, $workflowId = 0)
     {
-        return $this->logger->getLogSizeInBytes($triggerActivatedOnly);
+        return $this->logger->getLogSizeInBytes($triggerActivatedOnly, $workflowId);
     }
 
     /**

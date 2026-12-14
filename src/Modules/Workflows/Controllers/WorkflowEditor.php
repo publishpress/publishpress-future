@@ -223,6 +223,7 @@ class WorkflowEditor implements InitializableInterface
                 ),
                 "backButtonLabel" => $backButtonLabel,
                 "apiUrl" => rest_url("publishpress-future/v1"),
+                "usersApiUrl" => rest_url("wp/v2/users"),
                 "pluginVersion" => PUBLISHPRESS_FUTURE_VERSION,
                 "assetsUrl" => PUBLISHPRESS_FUTURE_ASSETS_URL,
                 "workflowId" => $workflowId,
@@ -263,6 +264,10 @@ class WorkflowEditor implements InitializableInterface
                 "userRoles" => $userRoles,
                 "postAuthors" => $postAuthors,
                 "postTerms" => $postTerms,
+                "isDebugEnabled" => (bool) $this->settingsFacade->getDebugIsEnabled()
+                    && current_user_can("manage_options"),
+                "debugLogApiUrl" => rest_url("publishpress-future/v1/debug-log"),
+                "debugLogSettingsUrl" => admin_url("admin.php?page=publishpress-future-settings&tab=viewdebug"),
             ]
         );
 

@@ -23,9 +23,16 @@ import PostSearchQuery from "../data-fields/post-search-query";
 import ConditionalDateOffset from "../data-fields/conditional-date-offset";
 import ActionArgs from "../data-fields/action-args";
 import Integer from "../data-fields/integer";
+import Duration from "../data-fields/duration";
 import CustomOptions from "../data-fields/custom-options";
 import { InteractiveCustomOptions } from "../data-fields/interactive-custom-options";
 import Select from "../data-fields/select";
+import IntegerList from "../data-fields/integer-list";
+import CartCustomerFilter from "../data-fields/cart-customer-filter";
+import CartProductPicker from "../data-fields/cart-product-picker";
+import CartProductPickerInline from "../data-fields/cart-product-picker-inline";
+import DateRange from "../data-fields/date-range";
+import DateRangeInline from "../data-fields/date-range-inline";
 
 export const MappedField = (props) => {
     switch (props.type) {
@@ -125,6 +132,10 @@ export const MappedField = (props) => {
             return (
                 <Integer {...props} />
             );
+        case "duration":
+            return (
+                <Duration {...props} />
+            );
         case "customOptions":
             return (
                 <CustomOptions {...props} />
@@ -136,6 +147,30 @@ export const MappedField = (props) => {
         case "select":
             return (
                 <Select {...props} />
+            );
+        case "integerList":
+            return (
+                <IntegerList {...props} />
+            );
+        case "cartProductPicker":
+            return (
+                <CartProductPicker {...props} />
+            );
+        case "cartProductPickerInline":
+            return (
+                <CartProductPickerInline {...props} />
+            );
+        case "cartCustomerFilter":
+            return (
+                <CartCustomerFilter {...props} />
+            );
+        case "dateRange":
+            return (
+                <DateRange {...props} />
+            );
+        case "dateRangeInline":
+            return (
+                <DateRangeInline {...props} />
             );
     }
 

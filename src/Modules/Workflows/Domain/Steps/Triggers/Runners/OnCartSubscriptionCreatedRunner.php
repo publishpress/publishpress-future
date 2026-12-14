@@ -8,14 +8,24 @@ use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\Intege
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\BuildsCartSubscriptionTriggerVariables;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesCartTriggerFieldFilters;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Runners\Traits\ValidatesTriggerPostQuery;
 use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\ExecutionContextInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\InputValidatorsInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepProcessorInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\TriggerRunnerInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowExecutionSafeguardInterface;
 
+\defined('ABSPATH') || exit;
+
 class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
 {
+    use BuildsCartSubscriptionTriggerVariables;
+    use ValidatesTriggerPostQuery;
+    use ValidatesCartTriggerFieldFilters;
+
     /**
      * @var HookableInterface
      */
@@ -62,6 +72,11 @@ class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
     private $workflowId;
 
     /**
+     * @var InputValidatorsInterface
+     */
+    private $postQueryValidator;
+
+    /**
      * Cart fires ppcart_subscription_created before it assigns the post ID.
      *
      * @var int
@@ -71,6 +86,7 @@ class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
     public function __construct(
         HookableInterface $hooks,
         StepProcessorInterface $stepProcessor,
+        InputValidatorsInterface $postQueryValidator,
         LoggerInterface $logger,
         \Closure $expirablePostModelFactory,
         WorkflowExecutionSafeguardInterface $executionSafeguard,
@@ -78,6 +94,7 @@ class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
     ) {
         $this->hooks = $hooks;
         $this->stepProcessor = $stepProcessor;
+        $this->postQueryValidator = $postQueryValidator;
         $this->logger = $logger;
         $this->expirablePostModelFactory = $expirablePostModelFactory;
         $this->executionSafeguard = $executionSafeguard;
@@ -151,13 +168,51 @@ class OnCartSubscriptionCreatedRunner implements TriggerRunnerInterface
 
         $status = (is_object($sub) && isset($sub->status)) ? (string) $sub->status : '';
 
-        $this->executionContext->setVariable($this->stepSlug, [
-            'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
-            'subscriptionId' => new IntegerResolver($subscriptionId),
-            'status' => new StringResolver($status),
-        ]);
+        if (class_exists('PPCart_Subscription')) {
+            $subscriptionEntity = new \PPCart_Subscription($subscriptionId);
+        } else {
+            $subscriptionEntity = is_object($sub) ? $sub : null;
+        }
+
+        $this->executionContext->setVariable($this->stepSlug, array_merge(
+            [
+                'post' => new PostResolver($post, $this->hooks, '', $this->expirablePostModelFactory),
+                'subscriptionId' => new IntegerResolver($subscriptionId),
+                'status' => new StringResolver($status),
+            ],
+            $this->buildCartSubscriptionCreatedOutputVariables($subscriptionId, $post, $subscriptionEntity)
+        ));
 
         $this->executionContext->setVariable('global.trigger.postId', $subscriptionId);
+
+        if (! $this->passesCartCustomerFilter($subscriptionId, is_object($sub) ? $sub : null)) {
+            return;
+        }
+
+        if (! $this->passesCartStatusFilter('subscriptionStatuses', $status, $subscriptionId)) {
+            return;
+        }
+
+        if (
+            ! $this->passesCartProductFilter(function () use ($subscriptionId, $subscriptionEntity) {
+                return $this->resolveCartSubscriptionProductIdsForFilter($subscriptionId, $subscriptionEntity);
+            }, $subscriptionId)
+        ) {
+            return;
+        }
+
+        if (
+            ! $this->passesCartEventDateRangeFilter(
+                $this->resolveCartTriggerEventTimestampFromPost($post),
+                $subscriptionId
+            )
+        ) {
+            return;
+        }
+
+        if (! $this->passesPostQueryFilter($post)) {
+            return;
+        }
 
         if ($this->shouldAbortExecution($subscriptionId)) {
             return;

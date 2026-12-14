@@ -349,11 +349,15 @@
 
 /* The placeholder is a Button: reset the component styles to keep the node look. */
 .components-button.react-flow__node-placeholder-button {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     width: 100%;
     height: auto;
     min-height: 0;
     padding: 0;
+    gap: 0;
     font-size: 10px;
     line-height: normal;
     text-align: left;
@@ -378,45 +382,37 @@
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    padding-left: 0;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon {
     color: #fff;
     background-color: #646970;
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    flex: 0 0 16px;
     width: 16px;
     height: 16px;
-    padding: 0;
-    margin: 0;
     box-sizing: border-box;
-    position: static;
-    border-radius: 2px;
-    overflow: hidden;
+    border-radius: 1px;
 }
 
-.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon,
+.react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon .publishpress-icon {
+    width: 10px !important;
+    height: 10px !important;
+}
+
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .icon svg {
-    position: static;
-    top: auto;
-    left: auto;
-    transform: none;
-    display: block;
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
 }
 
 .react-flow__node-triggerPlaceholderNode .react-flow__node-header .react-flow__node-label {
     color: #646970;
     margin-left: 0;
     margin-right: 0;
-}
-
-.react-flow__node-triggerPlaceholderNode .react-flow__node-header {
-    padding-left: 0;
 }
 
 .react-flow__node-triggerPlaceholderNode:hover {

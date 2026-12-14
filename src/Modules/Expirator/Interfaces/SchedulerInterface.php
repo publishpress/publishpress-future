@@ -12,7 +12,7 @@ interface SchedulerInterface
 {
     /**
      * @param int $postId
-     * @param int $timestamp
+     * @param int $timestamp UTC Unix timestamp for the scheduled run time
      * @param array $opts
      * @return void
      */

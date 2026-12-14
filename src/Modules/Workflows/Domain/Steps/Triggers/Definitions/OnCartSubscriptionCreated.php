@@ -5,6 +5,8 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definition
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
+\defined('ABSPATH') || exit;
+
 class OnCartSubscriptionCreated implements StepTypeInterface
 {
     public static function getNodeTypeName(): string
@@ -59,7 +61,10 @@ class OnCartSubscriptionCreated implements StepTypeInterface
 
     public function getSettingsSchema(): array
     {
-        return [];
+        return array_merge(
+            CartTriggerFieldFilterSchema::subscriptionCreatedSettingsSchema(),
+            CartTriggerPostFilterSchema::subscriptionFilterSettingsSchema()
+        );
     }
 
     public function getValidationSchema(): array
@@ -75,26 +80,29 @@ class OnCartSubscriptionCreated implements StepTypeInterface
 
     public function getStepScopedVariablesSchema(): array
     {
-        return [
+        return array_merge(
             [
-                "name" => "post",
-                "type" => "post",
-                "label" => __("Subscription post", "post-expirator"),
-                "description" => __("The subscription that was created.", "post-expirator"),
+                [
+                    "name" => "post",
+                    "type" => "post",
+                    "label" => __("Subscription post", "post-expirator"),
+                    "description" => __("The subscription that was created.", "post-expirator"),
+                ],
+                [
+                    "name" => "subscriptionId",
+                    "type" => "integer",
+                    "label" => __("Subscription ID", "post-expirator"),
+                    "description" => __("The ID of the created subscription.", "post-expirator"),
+                ],
+                [
+                    "name" => "status",
+                    "type" => "string",
+                    "label" => __("Subscription status", "post-expirator"),
+                    "description" => __("The status of the created subscription.", "post-expirator"),
+                ],
             ],
-            [
-                "name" => "subscriptionId",
-                "type" => "integer",
-                "label" => __("Subscription ID", "post-expirator"),
-                "description" => __("The ID of the created subscription.", "post-expirator"),
-            ],
-            [
-                "name" => "status",
-                "type" => "string",
-                "label" => __("Subscription status", "post-expirator"),
-                "description" => __("The status of the created subscription.", "post-expirator"),
-            ],
-        ];
+            CartSubscriptionTriggerOutputSchema::createdOutputVariablesSchema()
+        );
     }
 
     public function getOutputSchema(): array

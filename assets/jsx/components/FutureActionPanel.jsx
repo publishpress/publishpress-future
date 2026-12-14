@@ -39,6 +39,7 @@ const getAdminUrl = (props) => {
 export const FutureActionPanel = (props) => {
     const [instanceId] = useState(() => ++futureActionPanelInstanceCounter);
     const panelRef = useRef(null);
+    const isBlockEditorStoreHydratedRef = useRef(false);
     const errorId = 'future-action-validation-error-' + instanceId;
     const {
         action,
@@ -73,12 +74,6 @@ export const FutureActionPanel = (props) => {
     const extraData = useSelect((select) => {
         return select(props.storeName).getExtraData();
     }, [props.storeName]);
-
-    useEffect(() => {
-        if (props.context === 'block-editor' && props.onChangeData) {
-            props.onChangeData('extraData', extraData);
-        }
-    }, [extraData, props.context, props.onChangeData]);
 
     const hiddenFields = props.hiddenFields || {};
 
@@ -245,7 +240,17 @@ export const FutureActionPanel = (props) => {
 
             fetchTerms();
         }
+
+        if (props.context === 'block-editor') {
+            isBlockEditorStoreHydratedRef.current = true;
+        }
     }, []);
+
+    useEffect(() => {
+        if (props.context === 'block-editor' && props.onChangeData && isBlockEditorStoreHydratedRef.current) {
+            props.onChangeData('extraData', extraData);
+        }
+    }, [extraData, props.context, props.onChangeData]);
 
     useEffect(() => {
         storeCalendarIsVisibleOnStorage(calendarIsVisible);

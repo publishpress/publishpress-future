@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-20T00:28:18+00:00\n"
-"PO-Revision-Date: 2026-11-20 02:28+0000\n"
+"PO-Revision-Date: 2026-12-10 21:54+0000\n"
 "X-Generator: Weblate 5.17.1\n"
 "X-Domain: post-expirator\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
@@ -124,7 +124,7 @@ msgstr "Si te gusta %1$s, por favor, déjanos una valoración de %2$s. ¡Gracias
 #: dist/composer-path/legacy/classes/Display.class.php:569
 #: legacy/classes/Display.class.php:569
 msgid "five-star"
-msgstr "cinco estrellas"
+msgstr "cinco-estrellas"
 
 #: dist/composer-path/legacy/classes/Display.class.php:573
 #: dist/composer-path/legacy/classes/Display.class.php:587
@@ -169,13 +169,13 @@ msgstr "cinco estrellas"
 #: assets/js/settingsGeneral.js:492
 #: assets/js/settingsPostTypes.js:492
 msgid "(opens in a new tab)"
-msgstr "(se abre en una pestaña nueva)"
+msgstr "(se abre en una nueva pestaña)"
 
 #: dist/composer-path/legacy/classes/Display.class.php:579
 #: legacy/classes/Display.class.php:579
 #, fuzzy
 msgid "PublishPress Future footer"
-msgstr "PublishPress Future"
+msgstr "Pie de página de PublishPress Future"
 
 #: dist/composer-path/legacy/classes/Display.class.php:584
 #: legacy/classes/Display.class.php:584
@@ -1341,8 +1341,8 @@ msgstr "%s ha sido añadido a la lista de fijos."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/StickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/StickPost.php:75
-msgid "Stick"
-msgstr "Fijar"
+msgid "Stick to the top of the blog"
+msgstr "Fijar en la parte superior del blog"
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:53
@@ -1353,8 +1353,8 @@ msgstr "%s ha sido quitado de la lista de fijos."
 
 #: dist/composer-path/src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
 #: src/Modules/Expirator/ExpirationActions/UnstickPost.php:75
-msgid "Unstick"
-msgstr "No fijar"
+msgid "Remove from the top of the blog"
+msgstr "Quitar de la parte superior del blog"
 
 #: dist/composer-path/src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
 #: src/Modules/Expirator/Migrations/V30000ActionArgsSchema.php:61
@@ -1769,8 +1769,8 @@ msgstr "No hay acciones programadas."
 #: src/Modules/Mcp/Registry.php:114
 msgid "Use the exact input types and bounded values shown in discovery."
 msgstr ""
-"Usa los tipos de entrada exactos y los valores acotados que se muestran en "
-"el descubrimiento."
+"Usa exactamente los tipos de entrada y los valores limitados que se "
+"muestran en el descubrimiento."
 
 #: dist/composer-path/src/Modules/Mcp/Registry.php:119
 #: src/Modules/Mcp/Registry.php:119
@@ -1779,13 +1779,13 @@ msgid ""
 "retrying; some changes may have been applied."
 msgstr ""
 "La operación no se ha completado con normalidad. Lee los datos afectados "
-"antes de volver a intentarlo; es posible que se hayan aplicado algunos "
-"cambios."
+"antes de volver a intentarlo; es posible que algunos cambios ya se hayan "
+"aplicado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:54
 #: src/Modules/Mcp/Services/ConfigurationService.php:54
 msgid "Export selected Future configuration"
-msgstr "Exportar la configuración seleccionada de Future"
+msgstr "Exportar la configuración seleccionada futura"
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:55
 #: src/Modules/Mcp/Services/ConfigurationService.php:55
@@ -1796,18 +1796,19 @@ msgid ""
 "exports credentials or raw execution contexts. Omitted scopes are not "
 "exported; make separate bounded requests for large sites."
 msgstr ""
-"Exporta los ID de workflow explícitos, los grupos de ajustes y los tipos de "
-"contenido mediante los campos de versión, ajustes y workflows de la copia "
-"de seguridad de Future. Usa las mismas proyecciones no secretas que el "
-"descubrimiento y aplica los permisos de objeto de workflow. Nunca exporta "
-"credenciales ni contextos de ejecución sin procesar. No se exportan los "
-"ámbitos omitidos; realiza varias solicitudes acotadas para sitios grandes."
+"Exporta los flujos de trabajo con los ID indicados, los grupos de ajustes y "
+"los tipos de contenido, usando los campos version, settings y workflows de "
+"la copia de seguridad de Future. Usa las mismas proyecciones no secretas "
+"que el descubrimiento y respeta los permisos sobre los objetos de flujo de "
+"trabajo. Nunca exporta credenciales ni contextos de ejecución en bruto. Los "
+"ámbitos omitidos no se exportan; haz peticiones separadas y limitadas para "
+"los sitios grandes."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:65
 #: src/Modules/Mcp/Services/ConfigurationService.php:65
 #, fuzzy
 msgid "Import workflows as disabled drafts"
-msgstr "Flujo de trabajo guardado como borrador."
+msgstr "Importar flujos de trabajo como borradores desactivados"
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:66
 #: src/Modules/Mcp/Services/ConfigurationService.php:66
@@ -1819,25 +1820,25 @@ msgid ""
 "individual typed update actions with current revision hashes, not arbitrary "
 "option data."
 msgstr ""
-"Importa hasta 20 registros de workflow de una matriz de workflows de una "
-"copia de seguridad de Future. Valida todos los grafos, los campos de pasos "
-"nativos y la edición antes de crear ningún borrador. No se reutilizan los "
-"ID ni los estados de origen; los workflows permanecen desactivados. dry_run "
-"valida todos los registros sin guardarlos. Para importar ajustes, usa las "
-"acciones de actualización tipadas individuales con los hashes de revisión "
-"actuales, no datos de opciones arbitrarios."
+"Importa hasta 20 registros de flujos de trabajo desde el array workflows de "
+"una copia de seguridad de Future. Valida todos los grafos, los campos "
+"nativos de los pasos y la edición antes de crear ningún borrador. No se "
+"reutilizan los ID ni los estados de origen; los flujos quedan desactivados. "
+"dry_run valida todos los registros sin guardar. Las importaciones de "
+"ajustes usan las acciones de actualización tipadas individuales con los "
+"hashes de revisión actuales, no datos arbitrarios de opciones."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:100
 #: src/Modules/Mcp/Services/ConfigurationService.php:100
 msgid "You cannot export a selected workflow."
-msgstr "No puedes exportar un workflow seleccionado."
+msgstr "No puedes exportar el flujo de trabajo seleccionado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:139
 #: src/Modules/Mcp/Services/ConfigurationService.php:139
 msgid "Workflow import failed; created drafts were removed."
 msgstr ""
-"La importación de workflows ha fallado; se han eliminado los borradores "
-"creados."
+"Falló la importación del flujo de trabajo, los borradores creados fueron "
+"quitados."
 
 #: dist/composer-path/src/Modules/Mcp/Services/ConfigurationService.php:140
 #: src/Modules/Mcp/Services/ConfigurationService.php:140
@@ -1845,14 +1846,13 @@ msgid ""
 "Workflow import failed and recovery was incomplete. Inspect newly created "
 "drafts before retrying."
 msgstr ""
-"La importación de workflows ha fallado y la recuperación no se ha "
-"completado. Inspecciona los borradores recién creados antes de volver a "
-"intentarlo."
+"La importación de flujo de trabajo ha fallado y la recuperación fue "
+"incompleta. Inspecciona los borradores creados nuevos antes de reintentar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:45
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:45
 msgid "Discover Future features and actions"
-msgstr "Descubrir funciones y acciones de Future"
+msgstr "Descubre las funciones y acciones de Future"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:46
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:46
@@ -1862,77 +1862,77 @@ msgid ""
 "requirements. Use each feature read action for exact field types, current "
 "values, choices and revision hashes. Discovery never grants access."
 msgstr ""
-"Descubre las acciones, los workflows, la selección por entrada, los "
-"ajustes, las acciones programadas y las funciones Pro de Future. Informa de "
-"los nombres de las acciones, la edición y los requisitos de permisos. Usa "
-"la acción de lectura de cada función para consultar los tipos exactos de "
-"campo, los valores actuales, las opciones y los hashes de revisión. El "
-"descubrimiento no concede acceso."
+"Descubre las acciones futuras, los flujos de trabajo, la selección por "
+"entrada, los ajustes, las acciones programadas y las funciones de Pro de "
+"Future. Informa de los nombres de acción, la edición y los requisitos de "
+"permisos. Usa la acción de lectura de cada función para conocer los tipos "
+"de campo exactos, los valores actuales, las opciones y los hashes de "
+"revisión. El descubrimiento no concede acceso."
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:62
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:62
 msgid "Future Actions in the editor, Quick Edit and Bulk Edit"
-msgstr "Acciones de Future en el editor, Edición rápida y Edición en lote"
+msgstr "Acciones futuras en el editor, edición rápida y edición por lotes"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:65
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:65
 #, fuzzy
 msgid "Action Workflows and workflow step settings"
-msgstr "Lista de los flujos de trabajos de acción"
+msgstr "Ajustes de acciones de flujos de trabajo y pasos del flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:68
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:68
 msgid "Manual workflow selection and execution for a post"
-msgstr "Selección y ejecución manual de workflows para una entrada"
+msgstr "Selección de flujo de trabajo manual y ejecución para la entrada"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:71
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:71
 msgid "General, Notifications, Display, Admin and Advanced settings"
-msgstr "Ajustes generales, notificaciones, visualización, admin y avanzados"
+msgstr "General, avisos, visualización, administración y ajustes avanzados"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:73
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:73
 #, fuzzy
 msgid "Post Types: Future Action defaults"
-msgstr "Actualización de las acciones de Future"
+msgstr "Tipos de contenido: Acciones futuras por defecto"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:75
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:75
 #, fuzzy
 msgid "Scheduled Actions and workflow steps"
-msgstr "Programa tus flujos de trabajo"
+msgstr "Acciones programadas y pasos del flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:78
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:78
 msgid "Configuration export and disabled workflow imports"
-msgstr "Exportación de la configuración e importación de workflows desactivados"
+msgstr "Exportación de configuración e importación de flujos de trabajo desactivados"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:80
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:80
 msgid "Debug logging status and counts"
-msgstr "Estado y recuentos del registro de depuración"
+msgstr "Estado del registro de depuración y conteos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:82
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:82
 msgid "Pro custom statuses, base date, metadata mappings and hidden metabox fields"
 msgstr ""
-"Estados personalizados Pro, fecha base, asignaciones de metadatos y campos "
-"de metabox ocultos"
+"Estados personalizados de Pro, fecha base, asignaciones de metadatos y "
+"campos ocultos de la caja meta"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:84
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:84
 msgid "Pro workflow buttons in the posts list"
-msgstr "Botones de workflows Pro en la lista de entradas"
+msgstr "Botones de flujo de trabajo de Pro en la lista de entradas"
 
 #: dist/composer-path/src/Modules/Mcp/Services/FeatureCatalogService.php:87
 #: src/Modules/Mcp/Services/FeatureCatalogService.php:87
 msgid "Pro notifications and offered responses"
-msgstr "Notificaciones Pro y respuestas disponibles"
+msgstr "Avisos de Pro y respuestas ofrecidas"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:54
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:54
 msgid "Discover Future post types"
-msgstr "Descubrir los tipos de contenido de Future"
+msgstr "Descubrir tipos de contenido de Future"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:55
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:55
@@ -1942,13 +1942,13 @@ msgid ""
 "content."
 msgstr ""
 "Lee los tipos de contenido compatibles con la pantalla nativa de ajustes de "
-"tipos de contenido, incluidos los nombres, las etiquetas y el estado de "
-"activación. Requiere manage_options; no expone contenido."
+"Tipos de contenido, con sus nombres, etiquetas y estado de activación. "
+"Requiere manage_options; no expone contenido."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:63
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:63
 msgid "Read Future post-type defaults"
-msgstr "Leer los valores predeterminados de los tipos de contenido de Future"
+msgstr "Leer los valores por defecto de los tipos de contenido de Future"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:64
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:64
@@ -1957,16 +1957,16 @@ msgid ""
 "choices and latest hash. These are defaults, not the saved action of a "
 "particular post. Custom statuses are supplied by active Pro."
 msgstr ""
-"Lee los ajustes de tipos de contenido, los nombres de campos nativos, las "
-"opciones de acciones, estados y taxonomías, y el hash más reciente. Estos "
-"son valores predeterminados, no la acción guardada de una entrada concreta. "
-"Los estados personalizados los proporciona Pro si está activo."
+"Lee los ajustes de Tipos de contenido, los nombres de campos nativos, las "
+"opciones de acción, estado y taxonomía, y el hash más reciente. Son valores "
+"por defecto, no la acción guardada de una entrada concreta. Los estados "
+"personalizados los aporta Pro, si está activo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:72
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:72
 #, fuzzy
 msgid "Update Future post-type defaults"
-msgstr "Actualizar la fecha de la entrada"
+msgstr "Actualizar los valores por defecto de los tipos de contenido de Future"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:73
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:73
@@ -1977,35 +1977,34 @@ msgid ""
 "types; does not reschedule existing posts. dry_run validates only. Pro "
 "metadata mapping has separate actions."
 msgstr ""
-"Aplica un parche a los valores predeterminados proporcionados para los "
-"tipos de contenido usando el hash más reciente. Permite activar el metabox "
-"y configurar acciones automáticas, desplazamientos de fecha nativos, "
-"acciones, estados, términos y direcciones de notificación. Conserva los "
-"campos omitidos y los demás tipos de contenido; no vuelve a programar las "
-"entradas existentes. dry_run solo valida. La asignación de metadatos Pro "
-"tiene acciones independientes."
+"Modifica los valores por defecto de Tipos de contenido usando el hash más "
+"reciente. Permite activar la caja meta, las acciones automáticas, los "
+"desfases horarios nativos, las acciones, los estados, los términos y las "
+"direcciones de aviso. Conserva los campos omitidos y los demás tipos de "
+"contenido; no reprograma las entradas existentes. dry_run solo valida. La "
+"asignación de metadatos de Pro tiene acciones aparte."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:107
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:107
 msgid "Choose a supported post type from discovery."
-msgstr "Elige un tipo de contenido compatible del descubrimiento."
+msgstr "Elige un tipo de contenido compatible de los descubiertos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:112
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:112
 #, fuzzy
 msgid "Automatically enable"
-msgstr "Crear acciones automáticamente"
+msgstr "Activar automáticamente"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:113
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:113
 #, fuzzy
 msgid "Enable Future Actions"
-msgstr "Activar caducidad de la entrada"
+msgstr "Activar acciones futuras"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:116
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:116
 msgid "Notification emails, comma separated"
-msgstr "Correos electrónicos de notificación, separados por comas"
+msgstr "Correos electrónicos de aviso, separados por comas"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:118
 #: dist/composer-path/src/Modules/Workflows/Domain/Steps/Triggers/Definitions/OnSchedule.php:72
@@ -2017,14 +2016,12 @@ msgstr "Cambio de fecha"
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:155
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:155
 msgid "These defaults changed. Read them again before saving."
-msgstr ""
-"Estos valores predeterminados han cambiado. Vuelve a leerlos antes de "
-"guardarlos."
+msgstr "Estos valores por defecto han cambiado. Léelos de nuevo antes de guardarlos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:159
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:159
 msgid "Use exact discovered setting types."
-msgstr "Usa los tipos exactos de ajustes detectados."
+msgstr "Usa exactamente los tipos de ajuste descubiertos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:167
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:201
@@ -2032,35 +2029,31 @@ msgstr "Usa los tipos exactos de ajustes detectados."
 #: src/Modules/Mcp/Services/SchedulesService.php:201
 #, fuzzy
 msgid "Choose an assignable taxonomy for this post type."
-msgstr ""
-"Debe asignar una taxonomía a este tipo de entrada para utilizar esta "
-"función."
+msgstr "Elegir una taxonomía asignable para este tipo de contenido."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:172
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:172
 msgid "Choose existing terms in the selected taxonomy."
-msgstr "Elige términos existentes en la taxonomy seleccionada."
+msgstr "Elegir unos términos existentes en la taxonomía seleccionada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:176
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:176
 #, fuzzy
 msgid "Use a valid native date offset."
-msgstr "Desplazamiento de fecha y hora no válido."
+msgstr "Usa un desfase horario nativo válido."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:180
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:180
 #, fuzzy
 msgid "Use valid comma-separated email addresses."
-msgstr ""
-"Una lista separada por comas de direcciones de correo electrónico a las que "
-"enviar el mensaje."
+msgstr "Usa direcciones de correo electrónico válidas, separadas por comas."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:202
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:202
 msgid "Defaults save failed; original values were restored."
 msgstr ""
-"No se han podido guardar los valores predeterminados; se han restaurado los "
-"valores originales."
+"Ha fallado el guardado por defecto, los valores originales fueron "
+"restaurados."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostTypeSettingsService.php:203
 #: src/Modules/Mcp/Services/PostTypeSettingsService.php:203
@@ -2068,14 +2061,14 @@ msgid ""
 "Defaults save failed and recovery was incomplete. Read the settings before "
 "retrying."
 msgstr ""
-"No se han podido guardar los valores predeterminados y la recuperación no "
-"se ha completado. Lee los ajustes antes de volver a intentarlo."
+"No se han podido guardar los valores por defecto y la recuperación ha "
+"quedado incompleta. Lee los ajustes antes de volver a intentarlo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:59
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:59
 #, fuzzy
 msgid "Read post workflow choices"
-msgstr "Archivos de flujo de trabajo"
+msgstr "Leer las opciones del flujo de trabajo de la entrada"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:60
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:60
@@ -2085,17 +2078,17 @@ msgid ""
 "edit_post and Future scheduling permission; workflow choices also require "
 "read_post on the workflow."
 msgstr ""
-"Lee la selección manual de workflow guardada y los workflows activados que "
-"cumplen los requisitos para una entrada editable. Usa el validador nativo "
-"de consultas de entradas del activador. Requiere edit_post y permiso de "
-"programación de Future; las opciones de workflow también requieren "
-"read_post en el workflow."
+"Lee la selección manual guardada de flujos de trabajo y los flujos "
+"activados aptos de una entrada editable. Usa el validador nativo de "
+"consultas del disparador de entradas. Requiere edit_post y permiso de "
+"programación futura; las opciones de flujo de trabajo también requieren "
+"read_post sobre el flujo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:68
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:68
 #, fuzzy
 msgid "Select workflows for a post"
-msgstr "Desactivar el flujo de trabajo para la entrada"
+msgstr "Seleccionar flujos de trabajo para una entrada"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:69
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:69
@@ -2106,18 +2099,18 @@ msgid ""
 "selected workflow explicitly. dry_run validates without saving or "
 "cancelling. Runtime cancellation cannot be rolled back."
 msgstr ""
-"Sustituye los ID de workflow seleccionados para esta entrada usando su hash "
-"más reciente y las opciones nativas que cumplen los requisitos. Al quitar "
-"selecciones se cancelan sus pasos pendientes, igual que en el editor. No "
-"ejecuta las nuevas selecciones; run-post-workflow inicia explícitamente un "
-"workflow seleccionado. dry_run valida sin guardar ni cancelar. La "
-"cancelación en tiempo de ejecución no se puede revertir."
+"Sustituye los ID de flujos de trabajo seleccionados de esta entrada usando "
+"su hash más reciente y las opciones nativas aptas. Quitar selecciones "
+"cancela sus pasos pendientes, como en el editor. No ejecuta las nuevas "
+"selecciones; run-post-workflow inicia un flujo seleccionado de forma "
+"explícita. dry_run valida sin guardar ni cancelar. La cancelación en tiempo "
+"de ejecución no se puede revertir."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:79
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:79
 #, fuzzy
 msgid "Run selected post workflow"
-msgstr "Insertar en el flujo de trabajo"
+msgstr "Ejecutar el flujo de trabajo de la entrada seleccionada"
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:80
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:80
@@ -2128,27 +2121,25 @@ msgid ""
 "idempotent. Dispatch does not guarantee all downstream steps completed. "
 "dry_run checks eligibility without triggering anything."
 msgstr ""
-"Inicia explícitamente un workflow seleccionado, activado y apto mediante su "
-"activador manual nativo. Requiere el hash más reciente del workflow de la "
-"entrada. Puede modificar contenido, enviar mensajes o programar pasos; la "
-"ejecución no se puede revertir ni repetir de forma idempotente. El inicio "
-"no garantiza que se completen todos los pasos posteriores. dry_run "
-"comprueba si cumple los requisitos sin activar nada."
+"Lanza de forma explícita un flujo de trabajo seleccionado, activado y apto "
+"mediante su disparador manual nativo. Requiere el hash más reciente de la "
+"entrada. Puede cambiar el contenido, enviar mensajes o programar pasos; la "
+"ejecución no se puede revertir ni es idempotente. Lanzar el flujo no "
+"garantiza que todos los pasos posteriores se hayan completado. dry_run "
+"comprueba la elegibilidad sin lanzar nada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:130
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:130
 msgid "Post workflows changed. Read them again before saving."
 msgstr ""
-"Los workflows de la entrada han cambiado. Vuelve a leerlos antes de "
-"guardarlos."
+"Los flujos de trabajo de la entrada han cambiado. Vuelve a leerlos antes de "
+"guardar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:134
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:134
 #, fuzzy
 msgid "Choose enabled workflows eligible for this post."
-msgstr ""
-"Lo sentimos, no tienes permisos para ver el flujo de trabajo para esta "
-"entrada."
+msgstr "Elige los flujos de trabajo activados que sean aptos para esta entrada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:149
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:149
@@ -2156,22 +2147,22 @@ msgid ""
 "Workflow selection could not be fully saved. Read it before retrying; "
 "pending steps may already have been cancelled."
 msgstr ""
-"No se ha podido guardar por completo la selección de workflow. Léela antes "
-"de volver a intentarlo; es posible que ya se hayan cancelado pasos "
-"pendientes."
+"No se ha podido guardar del todo la selección de flujos de trabajo. Léela "
+"antes de volver a intentarlo; es posible que los pasos pendientes ya se "
+"hayan cancelado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:163
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:163
 msgid "Post workflows changed. Read them again before running."
 msgstr ""
-"Los workflows de la entrada han cambiado. Vuelve a leerlos antes de "
-"ejecutarlos."
+"Flujos de trabajo de la entrada cambiados. Léelos de nuevo antes de "
+"ejecutar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:169
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:169
 #, fuzzy
 msgid "Choose a selected and eligible workflow."
-msgstr "Elige un programa para activar el flujo de trabajo."
+msgstr "Elegir un flujo de trabajo seleccionado y elegible."
 
 #: dist/composer-path/src/Modules/Mcp/Services/PostWorkflowsService.php:175
 #: src/Modules/Mcp/Services/PostWorkflowsService.php:175
@@ -2179,15 +2170,15 @@ msgid ""
 "Workflow execution did not finish normally. Inspect its scheduled actions "
 "before retrying; some steps may have run."
 msgstr ""
-"La ejecución del workflow no ha terminado con normalidad. Inspecciona sus "
-"acciones programadas antes de volver a intentarlo; es posible que se hayan "
-"ejecutado algunos pasos."
+"La ejecución del flujo de trabajo no ha terminado con normalidad. Revisa "
+"sus acciones programadas antes de volver a intentarlo; es posible que "
+"algunos pasos ya se hayan ejecutado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:60
 #: src/Modules/Mcp/Services/RuntimeService.php:60
 #, fuzzy
 msgid "Inspect Future scheduled actions"
-msgstr "Acción programada ejecutada"
+msgstr "Inspeccionar las acciones programadas futuras"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:61
 #: src/Modules/Mcp/Services/RuntimeService.php:61
@@ -2197,17 +2188,18 @@ msgid ""
 "post/workflow IDs, without execution context or arbitrary Action Scheduler "
 "arguments. Requires manage_options plus related object permissions."
 msgstr ""
-"Lee una página acotada de acciones simples y pasos de flujo de trabajo de "
-"Future según su estado. Devuelve los ID, la programación UTC, el estado y "
-"los ID permitidos de publicaciones y flujos de trabajo relacionados, sin "
-"contexto de ejecución ni argumentos arbitrarios de Action Scheduler. "
-"Requiere manage_options y permisos sobre los objetos relacionados."
+"Lee una página limitada de acciones simples y pasos de flujo de trabajo "
+"propios de Future, filtrados por estado. Devuelve los ID, la programación "
+"en UTC, el estado y los ID de entradas o flujos de trabajo relacionados "
+"permitidos, sin contexto de ejecución ni argumentos arbitrarios de Action "
+"Scheduler. Requiere manage_options y permisos sobre los objetos "
+"relacionados."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:69
 #: src/Modules/Mcp/Services/RuntimeService.php:69
 #, fuzzy
 msgid "Read Future scheduled action"
-msgstr "Acción programada ejecutada"
+msgstr "Leer la acción programada futura"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:70
 #: src/Modules/Mcp/Services/RuntimeService.php:70
@@ -2215,21 +2207,21 @@ msgid ""
 "Read one verified Future action and current revision before cancelling or "
 "running it. Foreign scheduler groups and maintenance hooks are excluded."
 msgstr ""
-"Lee una acción de Future verificada y su revisión actual antes de "
-"cancelarla o ejecutarla. Se excluyen los grupos externos del planificador y "
-"los hooks de mantenimiento."
+"Lee una acción futura verificada y la revisión actual antes de cancelarla o "
+"ejecutarla. Se excluyen los grupos del programador ajenos y los ganchos de "
+"mantenimiento."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:76
 #: src/Modules/Mcp/Services/RuntimeService.php:76
 #, fuzzy
 msgid "Cancel Future scheduled action"
-msgstr "Cancelar acciones programadas"
+msgstr "Cancelar la acción programada futura"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:76
 #: src/Modules/Mcp/Services/RuntimeService.php:76
 #, fuzzy
 msgid "Run pending Future action now"
-msgstr "Activar caducidad de la entrada"
+msgstr "Ejecutar ahora la acción futura pendiente"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:80
 #: src/Modules/Mcp/Services/RuntimeService.php:80
@@ -2240,17 +2232,17 @@ msgid ""
 "or send messages; it cannot be rolled back. Failed actions are not blindly "
 "cloned or replayed. dry_run checks without executing or cancelling."
 msgstr ""
-"Opera sobre una acción pendiente de Future verificada usando su hash más "
+"Opera sobre una acción futura pendiente verificada usando su hash más "
 "reciente y el servicio nativo de Action Scheduler. Requiere manage_options "
-"y permisos sobre las acciones de publicaciones o flujos de trabajo "
-"relacionados. La ejecución puede cambiar contenido, eliminar datos o enviar "
-"mensajes; no se puede revertir. Las acciones fallidas no se clonan ni se "
-"vuelven a ejecutar a ciegas. dry_run comprueba sin ejecutar ni cancelar."
+"y los permisos de acción relacionados con la entrada o el flujo de trabajo. "
+"Ejecutarla puede cambiar contenido, eliminar datos o enviar mensajes, y no "
+"se puede deshacer. Las acciones fallidas no se clonan ni se repiten a "
+"ciegas. dry_run comprueba sin ejecutar ni cancelar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:91
 #: src/Modules/Mcp/Services/RuntimeService.php:91
 msgid "Read Future diagnostics"
-msgstr "Leer los diagnósticos de Future"
+msgstr "Leer diagnósticos futuros"
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:92
 #: src/Modules/Mcp/Services/RuntimeService.php:92
@@ -2259,10 +2251,11 @@ msgid ""
 "bodies, credentials and execution contexts are not returned; inspect full "
 "logs in the native Debug screen. Requires manage_options."
 msgstr ""
-"Lee el estado de la depuración y el recuento de registros del registrador "
-"nativo. No se devuelven los cuerpos sin procesar de los registros, las "
-"credenciales ni los contextos de ejecución; consulta los registros "
-"completos en la pantalla nativa de depuración. Requiere manage_options."
+"Lee si la depuración está activada y los recuentos de registros del "
+"registrador nativo. No se devuelven los contenidos de los registros en "
+"bruto, las credenciales ni los contextos de ejecución; consulta los "
+"registros completos en la pantalla nativa de Depuración. Requiere "
+"manage_options."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:156
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:181
@@ -2270,30 +2263,30 @@ msgstr ""
 #: src/Modules/Mcp/Services/RuntimeService.php:181
 #, fuzzy
 msgid "Future scheduled action not found."
-msgstr "Acción programada ejecutada"
+msgstr "Acción de programación futura no encontrada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:174
 #: src/Modules/Mcp/Services/RuntimeService.php:174
 msgid "You cannot access the objects related to this action."
-msgstr "No tienes permiso para acceder a los objetos relacionados con esta acción."
+msgstr "No puedes acceder a los objetos relacionados con esta acción."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:220
 #: src/Modules/Mcp/Services/RuntimeService.php:220
 msgid "This pending action changed. Read it again before continuing."
-msgstr "Esta acción pendiente ha cambiado. Vuelve a leerla antes de continuar."
+msgstr "La acción pendiente ha cambiado. Léela de nuevo antes de continuar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:223
 #: src/Modules/Mcp/Services/RuntimeService.php:223
 #, fuzzy
 msgid "You cannot run this workflow."
-msgstr "Copiar este flujo de trabajo"
+msgstr "No puedes ejecutar este flujo de trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:228
 #: src/Modules/Mcp/Services/RuntimeService.php:228
 msgid "This is not the current post action, or its action permissions are denied."
 msgstr ""
-"Esta no es la acción actual de la publicación o se han denegado sus "
-"permisos."
+"Esto no es una acción de la entrada actual, o sus permisos de acción están "
+"denegados."
 
 #: dist/composer-path/src/Modules/Mcp/Services/RuntimeService.php:251
 #: src/Modules/Mcp/Services/RuntimeService.php:251
@@ -2301,7 +2294,7 @@ msgid ""
 "The scheduler operation did not complete normally. Inspect its status "
 "before retrying; some effects may already have occurred."
 msgstr ""
-"La operación del planificador no se completó con normalidad. Comprueba su "
+"La operación del programador no se ha completado con normalidad. Revisa su "
 "estado antes de volver a intentarlo; es posible que algunos efectos ya se "
 "hayan producido."
 
@@ -2309,7 +2302,7 @@ msgstr ""
 #: src/Modules/Mcp/Services/SchedulesService.php:78
 #, fuzzy
 msgid "Read a post's Future action"
-msgstr "Ninguna acción Future"
+msgstr "Leer la acción futura de una entrada"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:79
 #: src/Modules/Mcp/Services/SchedulesService.php:79
@@ -2318,16 +2311,16 @@ msgid ""
 "taxonomy terms and revision. Requires Future scheduling and edit_post "
 "permissions. Does not execute or synchronize an action."
 msgstr ""
-"Lee la acción simple de Future guardada, la programación UTC, la acción y "
+"Lee la acción futura simple guardada, la programación en UTC, la acción y "
 "el estado nativos, los términos de taxonomía y la revisión. Requiere "
-"permisos de programación de Future y edit_post. No ejecuta ni sincroniza "
+"permisos de programación futura y edit_post. No ejecuta ni sincroniza "
 "ninguna acción."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:87
 #: src/Modules/Mcp/Services/SchedulesService.php:87
 #, fuzzy
 msgid "Discover Future actions for a post"
-msgstr "Añade o actualiza la acción para las entradas"
+msgstr "Descubrir acciones futuras para la entrada"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:88
 #: src/Modules/Mcp/Services/SchedulesService.php:88
@@ -2336,16 +2329,15 @@ msgid ""
 "names and bounded term choices. Permission-filtered statuses include active "
 "Pro custom statuses. Authorize each post separately."
 msgstr ""
-"Lee las opciones nativas de acción y estado, los valores predeterminados "
-"habilitados para los tipos de contenido, los nombres de taxonomías y una "
-"selección acotada de términos. Los estados filtrados por permisos incluyen "
-"los estados personalizados activos de Pro. Autoriza cada publicación por "
-"separado."
+"Lee las opciones nativas de acción y estado, los tipos de contenido "
+"activados por defecto, los nombres de taxonomías y una selección limitada "
+"de términos. Los estados filtrados por permisos incluyen los estados "
+"personalizados de Pro que estén activos. Autoriza cada entrada por separado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:97
 #: src/Modules/Mcp/Services/SchedulesService.php:97
 msgid "Schedule, change or cancel a Future action"
-msgstr "Programar, cambiar o cancelar una acción de Future"
+msgstr "Programar, cambiar o cancelar una acción futura"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:98
 #: src/Modules/Mcp/Services/SchedulesService.php:98
@@ -2356,18 +2348,18 @@ msgid ""
 "taxonomy and Pro workflow permissions apply. Omitted settings are "
 "preserved. dry_run validates without scheduling."
 msgstr ""
-"Modifica la acción simple de Future de una publicación existente usando su "
-"hash más reciente. enabled=false la cancela. Las fechas deben incluir un "
-"desfase de zona horaria ISO 8601 y ser futuras. Se aplican los permisos "
-"nativos para publicar estados, eliminar, fijar publicaciones, gestionar "
-"taxonomías y flujos de trabajo de Pro. Se conservan los ajustes omitidos. "
-"dry_run valida sin programar."
+"Modifica la acción futura simple de una entrada existente usando su hash "
+"más reciente. enabled=false la cancela. Las fechas requieren un desfase "
+"horario ISO 8601 y deben estar en el futuro. Se aplican los permisos "
+"nativos de publicación de estados, eliminación, entradas fijas, taxonomías "
+"y flujos de trabajo de Pro. Se conservan los ajustes omitidos. dry_run "
+"valida sin programar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:107
 #: src/Modules/Mcp/Services/SchedulesService.php:107
 #, fuzzy
 msgid "Update Future actions for several posts"
-msgstr "Actualiza las acciones existentes para las entradas"
+msgstr "Actualizar acciones futuras para varias entradas"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:108
 #: src/Modules/Mcp/Services/SchedulesService.php:108
@@ -2377,33 +2369,33 @@ msgid ""
 "failed saves attempt to restore applied schedules and report incomplete "
 "recovery."
 msgstr ""
-"Valida todas las publicaciones explícitas, los hashes y los permisos de "
-"acción antes de realizar cualquier cambio en la programación. Conserva las "
-"publicaciones no relacionadas. dry_run muestra una vista previa de todos "
-"los cambios; si falla algún guardado, se intenta restaurar las "
-"programaciones aplicadas y se informa de cualquier recuperación incompleta."
+"Valida todas las entradas explícitas, los hashes y los permisos de acción "
+"antes de cualquier cambio en las programaciones. Conserva las entradas no "
+"relacionadas. dry_run muestra una vista previa de todos los cambios; si un "
+"guardado falla, se intenta restaurar las programaciones aplicadas e informa "
+"de que la recuperación ha quedado incompleta."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:189
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:253
 #: src/Modules/Mcp/Services/SchedulesService.php:189
 #: src/Modules/Mcp/Services/SchedulesService.php:253
 msgid "This post no longer exists."
-msgstr "Esta publicación ya no existe."
+msgstr "Esta entrada ya no existe."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:233
 #: src/Modules/Mcp/Services/SchedulesService.php:233
 msgid "This Future action changed. Read it again before saving."
-msgstr "Esta acción de Future ha cambiado. Vuelve a leerla antes de guardar."
+msgstr "Esta acción futura ha cambiado. Léelo de nuevo antes de guardar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:238
 #: src/Modules/Mcp/Services/SchedulesService.php:238
 msgid "Include a timezone offset in the schedule date."
-msgstr "Incluye el desfase de zona horaria en la fecha de programación."
+msgstr "Incluye la diferencia horaria en la fecha de la programación."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:244
 #: src/Modules/Mcp/Services/SchedulesService.php:244
 msgid "Use a real calendar date and time."
-msgstr "Usa una fecha y hora reales del calendario."
+msgstr "Usa una fecha y una hora reales."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:247
 #: src/Modules/Mcp/Services/SchedulesService.php:247
@@ -2421,48 +2413,46 @@ msgid ""
 "The native scheduler cannot represent this ambiguous daylight-saving time. "
 "Choose a time outside the transition."
 msgstr ""
-"El planificador nativo no puede representar esta hora ambigua por el cambio "
-"de horario de verano. Elige una hora fuera del cambio."
+"El programador nativo no puede representar esta hora ambigua por el horario "
+"de verano. Elige una hora fuera del cambio horario."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:263
 #: src/Modules/Mcp/Services/SchedulesService.php:263
 msgid "You cannot schedule this action or post status."
-msgstr "No tienes permiso para programar esta acción o el estado de la publicación."
+msgstr "No puedes programar esta acción o estado de la entrada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:271
 #: src/Modules/Mcp/Services/SchedulesService.php:271
 #, fuzzy
 msgid "Choose an enabled workflow you can read."
-msgstr "Cambiar los flujos de trabajo activados manualmente"
+msgstr "Elegir un flujo de trabajo activado que puedas leer."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:277
 #: src/Modules/Mcp/Services/SchedulesService.php:277
 #, fuzzy
 msgid "This workflow needs a Future Actions trigger."
-msgstr "El flujo de trabajo no se ha desencadenado."
+msgstr "Este flujo de trabajo necesita un disparador de acciones futuras."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:297
 #: src/Modules/Mcp/Services/SchedulesService.php:297
 msgid "Choose a taxonomy and the terms required by this action."
-msgstr "Elige una taxonomía y los términos que requiere esta acción."
+msgstr "Elegir la taxonomía y los términos obligatorios para esta acción."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:301
 #: src/Modules/Mcp/Services/SchedulesService.php:301
 #, fuzzy
 msgid "You cannot assign this taxonomy to the post."
-msgstr ""
-"Debe asignar una taxonomía a este tipo de entrada para utilizar esta "
-"función."
+msgstr "No puedes asignar esta taxonomía a la entrada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:306
 #: src/Modules/Mcp/Services/SchedulesService.php:306
 msgid "Choose existing terms from the selected taxonomy."
-msgstr "Elige términos existentes de la taxonomía seleccionada."
+msgstr "Elegir términos existentes de la taxonomía seleccionada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:334
 #: src/Modules/Mcp/Services/SchedulesService.php:334
 msgid "Include each post only once."
-msgstr "Incluye cada publicación una sola vez."
+msgstr "Incluir cada entrada solo una vez."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:355
 #: src/Modules/Mcp/Services/SchedulesService.php:355
@@ -2470,25 +2460,24 @@ msgid ""
 "Schedule save failed and recovery was incomplete. Read every target post "
 "before retrying."
 msgstr ""
-"El guardado de la programación ha fallado y la recuperación no se ha "
-"completado. Lee todas las publicaciones de destino antes de volver a "
-"intentarlo."
+"Ha fallado el guardado de la programación y la recuperación ha quedado "
+"incompleta. Lee todas las entradas de destino antes de volver a intentarlo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:384
 #: src/Modules/Mcp/Services/SchedulesService.php:384
 msgid "The native scheduler could not save the complete Future action."
-msgstr "El planificador nativo no ha podido guardar la acción de Future completa."
+msgstr "El programador nativo no ha podido guardar la acción futura completa."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SchedulesService.php:388
 #: src/Modules/Mcp/Services/SchedulesService.php:388
 msgid "The native scheduler could not save the Future action."
-msgstr "El planificador nativo no ha podido guardar la acción de Future."
+msgstr "El programador nativo no ha podido guardar la acción futura."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:77
 #: src/Modules/Mcp/Services/SettingsService.php:77
 #, fuzzy
 msgid "Read Future settings"
-msgstr "Ajustes meta"
+msgstr "Leer ajustes futuros"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:78
 #: src/Modules/Mcp/Services/SettingsService.php:78
@@ -2497,17 +2486,17 @@ msgid ""
 "and their exact field schema. Requires manage_options. Post-type defaults, "
 "Pro metadata mappings and workflow graphs have separate actions."
 msgstr ""
-"Lee los ajustes no confidenciales de General, Notificaciones, "
-"Visualización, Admin o Avanzado, así como el esquema exacto de sus campos. "
-"Requiere manage_options. Los valores predeterminados de los tipos de "
-"contenido, las asignaciones de metadatos de Pro y los grafos de flujos de "
-"trabajo tienen acciones independientes."
+"Lee los ajustes no secretos de General, Avisos, Visualización, "
+"Administración o Avanzado, y su esquema exacto de campos. Requiere "
+"manage_options. Los valores por defecto de los tipos de contenido, las "
+"asignaciones de metadatos de Pro y los grafos de flujos de trabajo tienen "
+"acciones aparte."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:97
 #: src/Modules/Mcp/Services/SettingsService.php:97
 #, fuzzy
 msgid "Update Future settings"
-msgstr "Actualizar el título de la entrada"
+msgstr "Actualizar ajustes futuros"
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:98
 #: src/Modules/Mcp/Services/SettingsService.php:98
@@ -2517,44 +2506,46 @@ msgid ""
 "role/code locks apply. dry_run validates without saving. Never accepts "
 "license keys, arbitrary options or callbacks."
 msgstr ""
-"Modifica solo los campos proporcionados en un grupo de ajustes descubierto, "
+"Modifica solo los campos indicados de un grupo de ajustes descubierto "
 "usando su hash más reciente. Conserva la configuración omitida. Se aplican "
-"los servicios de ajustes nativos y los bloqueos por rol o código. dry_run "
-"valida sin guardar. Nunca acepta claves de licencia, opciones arbitrarias "
-"ni callbacks."
+"los servicios nativos de ajustes y los bloqueos por perfil o código. "
+"dry_run valida sin guardar. Nunca acepta claves de licencia, opciones "
+"arbitrarias ni callbacks."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:168
 #: src/Modules/Mcp/Services/SettingsService.php:168
 msgid "These settings changed. Read them again before saving."
-msgstr "Estos ajustes han cambiado. Vuelve a leerlos antes de guardar."
+msgstr "Estos ajustes han cambiado. Léelos de nuevo antes de guardarlos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:172
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:178
 #: src/Modules/Mcp/Services/SettingsService.php:172
 #: src/Modules/Mcp/Services/SettingsService.php:178
 msgid "Use exact setting types returned by discovery."
-msgstr "Usa los tipos de ajuste exactos que devuelve la detección."
+msgstr "Usa los ajustes exactos que devuelve el proceso de detección."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:185
 #: src/Modules/Mcp/Services/SettingsService.php:185
 msgid "Experimental features are disabled by site configuration."
-msgstr "La configuración del sitio desactiva las funciones experimentales."
+msgstr ""
+"Las características experimentales están desactivadas por la configuración "
+"del sitio."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:188
 #: src/Modules/Mcp/Services/SettingsService.php:188
 msgid "Debug logging is required by site configuration."
-msgstr "La configuración del sitio requiere el registro de depuración."
+msgstr "La configuración del sitio exige que se activen los registros de depuración."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:195
 #: src/Modules/Mcp/Services/SettingsService.php:195
 msgid "Use a valid native date offset, for example +1 week."
-msgstr "Usa un desfase de fecha nativo válido, por ejemplo, +1 week."
+msgstr "Usa un desplazamiento de fecha nativo válido, por ejemplo, +1 semana."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:212
 #: src/Modules/Mcp/Services/SettingsService.php:212
 msgid "Settings save failed; original values were restored."
 msgstr ""
-"No se han podido guardar los ajustes; se han restaurado los valores "
+"No se han podido guardar los ajustes; se han restablecido los valores "
 "originales."
 
 #: dist/composer-path/src/Modules/Mcp/Services/SettingsService.php:213
@@ -2570,36 +2561,34 @@ msgstr ""
 #: src/Modules/Mcp/Services/StepValidation.php:47
 msgid "Fill the required native step settings before enabling this workflow."
 msgstr ""
-"Completa los ajustes nativos obligatorios del paso antes de habilitar este "
-"flujo de trabajo."
+"Rellena los ajustes necesarios del paso nativo antes de activar este flujo "
+"de trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:51
 #: src/Modules/Mcp/Services/StepValidation.php:51
 #, fuzzy
 msgid "Close every variable placeholder in step expressions."
 msgstr ""
-"Por favor, utiliza el selector de variables para seleccionar una expresión "
-"válida."
+"Cierra todos los marcadores de posición de variables en las expresiones de "
+"paso."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:54
 #: src/Modules/Mcp/Services/StepValidation.php:54
 msgid "Use the native variable placeholder syntax for this field."
-msgstr ""
-"Usa la sintaxis nativa de marcadores de posición de variables para este "
-"campo."
+msgstr "Usa la sintaxis nativa de marcadores de posición para este campo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:59
 #: src/Modules/Mcp/Services/StepValidation.php:59
 #, fuzzy
 msgid "This expression references a workflow step that does not exist."
-msgstr "Este es un nodo marcador de posición para un nodo que no existe."
+msgstr "Esta expresión hace referencia a un paso del flujo de trabajo que no existe."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:70
 #: src/Modules/Mcp/Services/StepValidation.php:70
 msgid "Recipients need valid email addresses or native variables."
 msgstr ""
-"Los destinatarios deben tener direcciones de correo electrónico válidas o "
-"usar variables nativas."
+"Los destinatarios necesitan direcciones de correo electrónico válidas o "
+"variables nativas."
 
 #: dist/composer-path/src/Modules/Mcp/Services/StepValidation.php:76
 #: src/Modules/Mcp/Services/StepValidation.php:76
@@ -2616,25 +2605,25 @@ msgstr ""
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:75
 #: src/Modules/Mcp/Services/WorkflowGraph.php:75
 msgid "Provide a native graph with at most 200 nodes and 500 edges."
-msgstr "Proporciona un grafo nativo con un máximo de 200 nodos y 500 conexiones."
+msgstr "Proporciona un grafo nativo de como máximo 200 nodos y 500 conexiones."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:83
 #: src/Modules/Mcp/Services/WorkflowGraph.php:83
 #, fuzzy
 msgid "Each graph node needs native data and a step name."
-msgstr "Cada nodo debe tener un ID y un tipo."
+msgstr "Cada nodo del grafo necesita datos nativos y un nombre de paso."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:93
 #: src/Modules/Mcp/Services/WorkflowGraph.php:93
 msgid "Use unique node IDs and slugs, and an available discovered step type."
 msgstr ""
-"Usa ID y slugs de nodo únicos, y un tipo de paso descubierto que esté "
-"disponible."
+"Usa IDs de nodo y slugs únicos, y un tipo de paso disponible de los "
+"descubiertos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:98
 #: src/Modules/Mcp/Services/WorkflowGraph.php:98
 msgid "Step settings must be an object."
-msgstr "La configuración del paso debe ser un objeto."
+msgstr "Los ajustes de paso tienen que ser un objeto."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:112
 #: src/Modules/Mcp/Services/WorkflowGraph.php:112
@@ -2642,8 +2631,8 @@ msgid ""
 "Unknown step setting or incorrect native field type. Read the step "
 "definition."
 msgstr ""
-"Configuración de paso desconocida o tipo de campo nativo incorrecto. "
-"Consulta la definición del paso."
+"Ajuste de paso desconocido o tipo de campo nativo incorrecto. Lee la "
+"definición del paso."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:121
 #: src/Modules/Mcp/Services/WorkflowGraph.php:121
@@ -2654,50 +2643,54 @@ msgstr "Las opciones interactivas necesitan nombres de opción nativos únicos."
 #: src/Modules/Mcp/Services/WorkflowGraph.php:130
 msgid "Choose the native new-status value before enabling this workflow."
 msgstr ""
-"Elige el valor nativo del nuevo estado antes de activar este flujo de "
+"Elige el nuevo valor de estado nativo antes de activar este flujo de "
 "trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:136
 #: src/Modules/Mcp/Services/WorkflowGraph.php:136
 #, fuzzy
 msgid "Choose a concrete input variable before enabling this workflow."
-msgstr "Elige un programa para activar el flujo de trabajo."
+msgstr ""
+"Elige una variable de entrada concreta antes de activar este flujo de "
+"trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:141
 #: src/Modules/Mcp/Services/WorkflowGraph.php:141
 msgid "This action hook is not allowed by site configuration."
-msgstr "La configuración del sitio no permite este hook de acción."
+msgstr "La configuración del sitio no permite este gancho de acción."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:160
 #: src/Modules/Mcp/Services/WorkflowGraph.php:160
 msgid "Connections need unique IDs and two different existing nodes."
-msgstr "Las conexiones necesitan ID únicos y dos nodos existentes distintos."
+msgstr ""
+"Las conexiones necesitan identificadores únicos y dos nodos diferentes que "
+"ya existan."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:175
 #: src/Modules/Mcp/Services/WorkflowGraph.php:175
 msgid "Use the source and target handles returned by step discovery."
 msgstr ""
-"Usa los puntos de conexión de origen y destino devueltos al descubrir los "
+"Usa los identificadores de origen y destino que te devuelve la detección de "
 "pasos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:190
 #: src/Modules/Mcp/Services/WorkflowGraph.php:190
 msgid "Connect every required workflow input and output before enabling it."
 msgstr ""
-"Conecta todas las entradas y salidas obligatorias del flujo de trabajo "
-"antes de activarlo."
+"Conecta todas las entradas y salidas necesarias del flujo de trabajo antes "
+"de activarlo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowGraph.php:200
 #: src/Modules/Mcp/Services/WorkflowGraph.php:200
 #, fuzzy
 msgid "An enabled workflow needs a trigger."
-msgstr "El flujo de trabajo no se ha desencadenado."
+msgstr "Un flujo de trabajo activado necesita un disparador."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:67
 #: src/Modules/Mcp/Services/WorkflowsService.php:67
 #, fuzzy
 msgid "Discover workflow steps"
-msgstr "Filtrar la lista de los flujos de trabajos"
+msgstr "Descubrir los pasos del flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:68
 #: src/Modules/Mcp/Services/WorkflowsService.php:68
@@ -2708,18 +2701,18 @@ msgid ""
 "edges use id, source, target, sourceHandle and targetHandle. Unavailable "
 "Pro steps cannot be saved."
 msgstr ""
-"Consulta los nombres de los pasos de Action Workflows nativos, las "
-"etiquetas, los campos y valores predeterminados de configuración, las "
-"reglas de validación, las salidas de variables, los puntos de conexión y "
-"los requisitos de Pro. Los nodos usan id, type, position y data {name, "
-"slug, settings}; las conexiones usan id, source, target, sourceHandle y "
-"targetHandle. Los pasos de Pro no disponibles no se pueden guardar."
+"Lee los nombres de pasos nativos de Action Workflows, sus etiquetas, los "
+"campos y valores por defecto de los ajustes, las reglas de validación, las "
+"salidas de variables, los puntos de conexión y los requisitos de Pro. Los "
+"nodos usan id, type, position y data {name, slug, settings}; las conexiones "
+"usan id, source, target, sourceHandle y targetHandle. Los pasos de Pro no "
+"disponibles no se pueden guardar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:76
 #: src/Modules/Mcp/Services/WorkflowsService.php:76
 #, fuzzy
 msgid "Find action workflows"
-msgstr "Flujos de trabajo de acción"
+msgstr "Buscar flujos de trabajo de acción"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:77
 #: src/Modules/Mcp/Services/WorkflowsService.php:77
@@ -2728,15 +2721,15 @@ msgid ""
 "(publish), disabled (draft) and trashed workflows. Read a workflow before "
 "changing it."
 msgstr ""
-"Busca una página limitada de flujos de trabajo Future editables por título. "
-"Incluye flujos activados (publish), desactivados (draft) y en la papelera. "
-"Lee un flujo de trabajo antes de modificarlo."
+"Busca una página limitada de flujos de trabajo editables de Future por "
+"título. Incluye los activados (publicados), los desactivados (borradores) y "
+"los enviados a la papelera. Lee un flujo de trabajo antes de modificarlo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:85
 #: src/Modules/Mcp/Services/WorkflowsService.php:85
 #, fuzzy
 msgid "Read action workflow"
-msgstr "Flujos de trabajo de acción"
+msgstr "Leer acción de flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:86
 #: src/Modules/Mcp/Services/WorkflowsService.php:86
@@ -2746,7 +2739,7 @@ msgid ""
 "unmentioned graph/editor properties."
 msgstr ""
 "Lee el grafo del editor nativo, el estado, el título, la descripción y el "
-"hash más reciente. La lectura no actualiza, activa ni ejecuta un flujo de "
+"hash más reciente. Leer no actualiza, no activa ni ejecuta un flujo de "
 "trabajo. Conserva las propiedades del grafo y del editor que no se "
 "mencionen."
 
@@ -2754,7 +2747,7 @@ msgstr ""
 #: src/Modules/Mcp/Services/WorkflowsService.php:94
 #, fuzzy
 msgid "Create or update action workflow"
-msgstr "Añade o actualiza la acción para las entradas"
+msgstr "Crear o actualizar la acción del flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:95
 #: src/Modules/Mcp/Services/WorkflowsService.php:95
@@ -2766,20 +2759,19 @@ msgid ""
 "publishing permission. dry_run validates without saving or executing. Does "
 "not accept executable PHP or unrestricted action hooks."
 msgstr ""
-"Crea un flujo de trabajo desactivado con un título y un flujo nativo, o "
-"aplica cambios a un ID existente usando expected_hash. Usa la configuración "
-"y los puntos de conexión de los pasos descubiertos. Para publicar se "
-"necesita publish_publishpress_workflows; para desactivar, "
-"unpublish_publishpress_workflows. Editar un flujo de trabajo activado "
-"también requiere permiso de publicación. dry_run valida sin guardar ni "
-"ejecutar. No acepta código PHP ejecutable ni hooks de acción sin "
+"Crea un flujo de trabajo desactivado con título y flujo nativo, o modifica "
+"uno existente por su ID usando expected_hash. Usa los pasos y los puntos de "
+"conexión descubiertos. Publicar requiere publish_publishpress_workflows; "
+"desactivar requiere unpublish_publishpress_workflows. Editar un flujo de "
+"trabajo activado también requiere permiso de publicación. dry_run valida "
+"sin guardar ni ejecutar. No acepta PHP ejecutable ni ganchos de acción sin "
 "restricciones."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:107
 #: src/Modules/Mcp/Services/WorkflowsService.php:107
 #, fuzzy
 msgid "Update one workflow step"
-msgstr "Filtrar la lista de los flujos de trabajos"
+msgstr "Actualizar un paso del flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:108
 #: src/Modules/Mcp/Services/WorkflowsService.php:108
@@ -2789,17 +2781,17 @@ msgid ""
 "presentation. Uses the same edition, graph and publishing checks as saving "
 "a workflow. dry_run validates without saving."
 msgstr ""
-"Aplica los cambios a la configuración nativa proporcionada de un node_id "
-"verificado en un flujo de trabajo usando su hash más reciente. Conserva los "
-"demás pasos, conexiones y la presentación del editor. Aplica las mismas "
-"comprobaciones de edición, grafo y publicación que al guardar un flujo de "
-"trabajo. dry_run valida sin guardar."
+"Modifica los ajustes nativos indicados de un node_id verificado de un flujo "
+"de trabajo usando su hash más reciente. Conserva los demás pasos, las "
+"conexiones y la presentación del editor. Aplica las mismas comprobaciones "
+"de edición, grafo y publicación que al guardar un flujo de trabajo. dry_run "
+"valida sin guardar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:121
 #: src/Modules/Mcp/Services/WorkflowsService.php:121
 #, fuzzy
 msgid "Duplicate action workflow"
-msgstr "Subido a este flujo de trabajo"
+msgstr "Duplicar el flujo de trabajo de acción"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:122
 #: src/Modules/Mcp/Services/WorkflowsService.php:122
@@ -2808,16 +2800,16 @@ msgid ""
 "Preserves its native graph and debug options without executing it or "
 "changing the original. dry_run previews without creating a post."
 msgstr ""
-"Copia un flujo de trabajo verificado en un borrador nuevo desactivado "
-"usando su hash más reciente. Conserva el grafo nativo y las opciones de "
+"Copia un flujo de trabajo verificado en un nuevo borrador desactivado "
+"usando su hash más reciente. Conserva su grafo nativo y sus opciones de "
 "depuración sin ejecutarlo ni modificar el original. dry_run muestra una "
-"vista previa sin crear una entrada."
+"vista previa sin crear ninguna entrada."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:132
 #: src/Modules/Mcp/Services/WorkflowsService.php:132
 #, fuzzy
 msgid "Trash action workflow"
-msgstr "Flujos de trabajo de acción"
+msgstr "Mover a la papelera el flujo de trabajo de acción"
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:133
 #: src/Modules/Mcp/Services/WorkflowsService.php:133
@@ -2826,33 +2818,33 @@ msgid ""
 "delete/unpublish permissions. Refuses permanent deletion when Trash is "
 "disabled. Does not run pending steps. dry_run checks only."
 msgstr ""
-"Mueve un flujo de trabajo verificado a la papelera usando su hash más "
-"reciente y los permisos nativos de eliminación y despublicación. No permite "
-"la eliminación permanente si la papelera está desactivada. No ejecuta pasos "
-"pendientes. dry_run solo realiza comprobaciones."
+"Mueve a la papelera un flujo de trabajo verificado usando su hash más "
+"reciente y los permisos nativos de eliminar o despublicar. Rechaza la "
+"eliminación permanente si la papelera está desactivada. No ejecuta los "
+"pasos pendientes. dry_run solo realiza comprobaciones."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:188
 #: src/Modules/Mcp/Services/WorkflowsService.php:188
 #, fuzzy
 msgid "Workflow not found."
-msgstr "Flujo de trabajo no encontrado"
+msgstr "Flujo de trabajo no encontrado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:219
 #: src/Modules/Mcp/Services/WorkflowsService.php:219
 #, fuzzy
 msgid "Workflow step not found."
-msgstr "Flujo de trabajo no encontrado"
+msgstr "Paso de flujo de trabajo no encontrado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:233
 #: src/Modules/Mcp/Services/WorkflowsService.php:233
 #, fuzzy
 msgid "You cannot create workflows."
-msgstr "No se ha podido crear un nuevo flujo de trabajo."
+msgstr "No puedes crear flujos de trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:241
 #: src/Modules/Mcp/Services/WorkflowsService.php:241
 msgid "This workflow changed. Read it again before saving."
-msgstr "Este flujo de trabajo ha cambiado. Vuelve a leerlo antes de guardarlo."
+msgstr "Este flujo de trabajo ha cambiado. Léelo de nuevo antes de guardar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:244
 #: src/Modules/Mcp/Services/WorkflowsService.php:244
@@ -2863,7 +2855,7 @@ msgstr "Restaura el flujo de trabajo en WordPress antes de editarlo."
 #: src/Modules/Mcp/Services/WorkflowsService.php:249
 #, fuzzy
 msgid "A workflow title is required."
-msgstr "Se requiere un título para el flujo de trabajo."
+msgstr "Se necesita un título para el flujo de trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:255
 #: dist/composer-path/src/Modules/Workflows/Rest/RestApiV1.php:313
@@ -2871,7 +2863,7 @@ msgstr "Se requiere un título para el flujo de trabajo."
 #: src/Modules/Workflows/Rest/RestApiV1.php:313
 #, fuzzy
 msgid "You cannot publish or change an enabled workflow."
-msgstr "Cambiar los flujos de trabajo activados manualmente"
+msgstr "No puedes publicar ni cambiar un flujo de trabajo activado."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:261
 #: dist/composer-path/src/Modules/Workflows/Rest/RestApiV1.php:321
@@ -2879,13 +2871,13 @@ msgstr "Cambiar los flujos de trabajo activados manualmente"
 #: src/Modules/Workflows/Rest/RestApiV1.php:321
 #, fuzzy
 msgid "You cannot disable this workflow."
-msgstr "Subido a este flujo de trabajo"
+msgstr "No puedes desactivar este flujo de trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:278
 #: src/Modules/Mcp/Services/WorkflowsService.php:278
 msgid "This workflow disappeared. Read the workflow list again."
 msgstr ""
-"Este flujo de trabajo ha desaparecido. Vuelve a leer la lista de flujos de "
+"Este flujo de trabajo desapareció. Vuelve a leer la lista de flujos de "
 "trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:322
@@ -2894,9 +2886,9 @@ msgid ""
 "Workflow save failed; workflow data was restored. Inspect scheduled actions "
 "before retrying because native save hooks may have run."
 msgstr ""
-"No se ha podido guardar el flujo de trabajo; se han restaurado sus datos. "
-"Inspecciona las acciones programadas antes de volver a intentarlo, ya que "
-"es posible que se hayan ejecutado los hooks nativos de guardado."
+"No se ha podido guardar el flujo de trabajo; sus datos se han restaurado. "
+"Revisa las acciones programadas antes de volver a intentarlo, porque es "
+"posible que ya se hayan ejecutado los ganchos de guardado nativos."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:323
 #: src/Modules/Mcp/Services/WorkflowsService.php:323
@@ -2904,13 +2896,13 @@ msgid ""
 "Workflow save failed and recovery was incomplete. Inspect the workflow "
 "before retrying."
 msgstr ""
-"No se ha podido guardar el flujo de trabajo y la recuperación no se ha "
-"completado. Inspecciona el flujo de trabajo antes de volver a intentarlo."
+"El guardado del flujo de trabajo ha fallado y la recuperación fue "
+"incompleta. Inspecciónalo antes de reintentar."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:363
 #: src/Modules/Mcp/Services/WorkflowsService.php:363
 msgid "This workflow changed. Read it again before deleting."
-msgstr "Este flujo de trabajo ha cambiado. Vuelve a leerlo antes de eliminarlo."
+msgstr "Este flujo de trabajo ha cambiado. Léelo de nuevo antes de borrarlo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:366
 #: dist/composer-path/src/Modules/Workflows/Rest/RestApiV1.php:387
@@ -2918,18 +2910,18 @@ msgstr "Este flujo de trabajo ha cambiado. Vuelve a leerlo antes de eliminarlo."
 #: src/Modules/Workflows/Rest/RestApiV1.php:387
 #, fuzzy
 msgid "You cannot delete this workflow."
-msgstr "¿Estás seguro de querer borrar este flujo de trabajo?"
+msgstr "No puedes borrar este flujo de trabajo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:369
 #: src/Modules/Mcp/Services/WorkflowsService.php:369
 #, fuzzy
 msgid "The workflow could not be moved to Trash."
-msgstr "El flujo de trabajo no se ha desencadenado."
+msgstr "No se ha podido mover este flujo de trabajo a la papelera."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:386
 #: src/Modules/Mcp/Services/WorkflowsService.php:386
 msgid "This workflow changed. Read it again before copying."
-msgstr "Este flujo de trabajo ha cambiado. Vuelve a leerlo antes de copiarlo."
+msgstr "Este flujo de trabajo ha cambiado. Léelo de nuevo antes de copiarlo."
 
 #: dist/composer-path/src/Modules/Mcp/Services/WorkflowsService.php:390
 #: dist/composer-path/src/Modules/Workflows/Models/WorkflowModel.php:490
@@ -3608,13 +3600,13 @@ msgstr "Activar"
 #: src/Modules/Workflows/Controllers/WorkflowsList.php:581
 #, fuzzy
 msgid "Workflow is active. Deactivate workflow"
-msgstr "Entrada para desactivar el flujo de trabajo"
+msgstr "El flujo de trabajo está activo. Desactivar el flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Workflows/Controllers/WorkflowsList.php:582
 #: src/Modules/Workflows/Controllers/WorkflowsList.php:582
 #, fuzzy
 msgid "Workflow is inactive. Activate workflow"
-msgstr "Entrada para desactivar el flujo de trabajo"
+msgstr "El flujo de trabajo está inactivo. Activar el flujo de trabajo"
 
 #: dist/composer-path/src/Modules/Workflows/Controllers/WorkflowsList.php:653
 #: src/Modules/Workflows/Controllers/WorkflowsList.php:653
@@ -7315,7 +7307,7 @@ msgstr "Administrador"
 #: src/Views/tabs-future-actions.php:55
 #, fuzzy
 msgid "Future Actions sections"
-msgstr "Columna de acciones de Future"
+msgstr "Secciones de acciones futuras"
 
 #: dist/composer-path/src/Views/tabs-settings.php:25
 #: src/Views/tabs-settings.php:25
@@ -7351,7 +7343,7 @@ msgstr "Diagnóstico y herramientas"
 #: src/Views/tabs-settings.php:51
 #, fuzzy
 msgid "Settings sections"
-msgstr "Acción de repetición"
+msgstr "Secciones de ajustes"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:546
 #: assets/jsx/workflow-editor/components/data-fields/action-args/argument-item.jsx:29
@@ -7651,7 +7643,7 @@ msgstr "Regla movida a la posición %d."
 #: dist/composer-path/assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:72
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1288
 msgid "Move group up"
-msgstr "Subir grupo"
+msgstr "Mover grupo hacia arriba"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1672
 #: assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:72
@@ -7659,7 +7651,7 @@ msgstr "Subir grupo"
 #: dist/composer-path/assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:72
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1288
 msgid "Move rule up"
-msgstr "Subir regla"
+msgstr "Mover regla hacia arriba"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1682
 #: assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:81
@@ -7667,7 +7659,7 @@ msgstr "Subir regla"
 #: dist/composer-path/assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:81
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1297
 msgid "Move group down"
-msgstr "Bajar grupo"
+msgstr "Mover grupo hacia abajo"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1682
 #: assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:81
@@ -7675,7 +7667,7 @@ msgstr "Bajar grupo"
 #: dist/composer-path/assets/jsx/workflow-editor/components/data-fields/conditional/components/shift-actions.jsx:81
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:1297
 msgid "Move rule down"
-msgstr "Bajar regla"
+msgstr "Mover regla hacia abajo"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:2222
 #: assets/jsx/workflow-editor/components/data-fields/custom-options/index.jsx:12
@@ -7896,7 +7888,6 @@ msgstr "Haz clic para más información"
 #: dist/composer-path/assets/jsx/workflow-editor/components/data-fields/date-offset/index.jsx:207
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:2127
 #. translators: 1: opening link tag, 2: closing link tag, 3: opening code tag, 4: closing code tag, 5: opening code tag, 6: closing code tag, 7: opening code tag, 8: closing code tag.
-#, fuzzy
 msgid ""
 "For more information on formatting, see the %1$sPHP strtotime function%2$s. "
 "For example, you could enter %3$s+1 month%4$s or %5$s+1 week 2 days 4 hours "
@@ -8862,7 +8853,7 @@ msgstr "[%1$s] %2$s"
 #. translators: %s: the step name.
 #, fuzzy
 msgid "%s, has errors"
-msgstr "%s tiene errores"
+msgstr "%s, tiene errores"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:8222
 #: assets/jsx/workflow-editor/components/flow-editor/index.jsx:171
@@ -9294,7 +9285,7 @@ msgstr "Ajustes del nodo"
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:8796
 msgid "Plain text JSON (keyboard and screen reader friendly)"
 msgstr ""
-"JSON de texto sin formato (compatible con el teclado y los lectores de "
+"JSON en texto sin formato (compatible con el teclado y los lectores de "
 "pantalla)"
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:11036
@@ -10388,8 +10379,7 @@ msgid ""
 "workflow flow and non-default step settings."
 msgstr ""
 "Copia este resumen en texto sin formato para compartirlo en conversaciones. "
-"Incluye el flujo del proceso y los ajustes de los pasos que no son "
-"predeterminados."
+"Incluye el flujo de trabajo y los ajustes no predeterminados de los pasos."
 
 #: assets/js/assets_jsx_workflow-editor_components_app_jsx.js:17210
 #: assets/jsx/workflow-editor/components/workflow-store/actions.jsx:31
@@ -10653,7 +10643,7 @@ msgstr "Mostrar todos los datos como texto"
 #: dist/composer-path/assets/jsx/backup-panel/components/json-preview.jsx:39
 #: assets/js/backupPanel.js:165
 msgid "Full data as JSON"
-msgstr "Todos los datos en formato JSON"
+msgstr "Datos completos en JSON"
 
 #: assets/js/backupPanel.js:256
 #: assets/jsx/backup-panel/components/selectable-list/index.jsx:22
