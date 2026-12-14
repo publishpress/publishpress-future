@@ -160,7 +160,7 @@ class SettingsFacade
      */
     public function getDebugIsEnabled($default = false)
     {
-        if (defined('PUBLISHPRESS_FUTURE_FORCE_DEBUG') && constant('PUBLISHPRESS_FUTURE_FORCE_DEBUG')) {
+        if ($this->isDebugForced()) {
             return true;
         }
 
@@ -169,6 +169,12 @@ class SettingsFacade
         }
 
         return (bool) $this->cache['debugIsEnabled'];
+    }
+
+    /** @since 4.13.1 */
+    public function isDebugForced(): bool
+    {
+        return defined('PUBLISHPRESS_FUTURE_FORCE_DEBUG') && (bool) constant('PUBLISHPRESS_FUTURE_FORCE_DEBUG');
     }
 
     public function getSendEmailNotification()
@@ -220,7 +226,7 @@ class SettingsFacade
 
         $defaults = array_merge(
             $defaults,
-            (array) $this->options->getOption('expirationdateDefaults' . ucfirst($postType))
+            $this->getStoredPostTypeDefaults($postType)
         );
 
         if (empty($defaults['expireType'])) {
@@ -275,6 +281,12 @@ class SettingsFacade
         $this->cache['postTypeDefaults'][$postType] = $defaults;
 
         return $this->cache['postTypeDefaults'][$postType];
+    }
+
+    /** @since 4.13.1 */
+    public function getStoredPostTypeDefaults(string $postType): array
+    {
+        return (array) $this->options->getOption('expirationdateDefaults' . ucfirst($postType), []);
     }
 
     public function setPostTypeDefaults(string $postType, array $defaults): void
@@ -392,7 +404,7 @@ class SettingsFacade
 
     public function setScheduledWorkflowStepsCleanupStatus(bool $value): void
     {
-        $this->options->updateOption(self::OPTION_SCHEDULED_STEP_CLEANUP_STATUS, $value);
+        $this->options->updateOption(self::OPTION_SCHEDULED_STEP_CLEANUP_STATUS, (int) $value);
     }
 
     public function setScheduledWorkflowStepsCleanupRetention(int $value): void
@@ -584,11 +596,7 @@ class SettingsFacade
 
     public function setGeneralSettings(array $settings): void
     {
-        $this->setGeneralDateTimeOffset($settings['defaultDateTimeOffset'] ?? '');
-        $this->setHideCalendarByDefault($settings['hideCalendarByDefault'] ?? false);
-        $this->setAllowUserRoles($settings['allowUserRoles'] ?? []);
-
-        $this->hooks->doAction(HooksAbstract::ACTION_SETTINGS_SET_GENERAL, $settings);
+        $this->writeSettingsGroup('general', $settings, false);
     }
 
     public function getNotificationsSettings(): array
@@ -597,6 +605,8 @@ class SettingsFacade
             'enableEmailNotification' => $this->getSendEmailNotification(),
             'enableEmailNotificationToAdmins' => $this->getSendEmailNotificationToAdmins(),
             'emailNotificationAddressesList' => $this->getEmailNotificationAddressesList(),
+            'pastDueActionsNotification' => $this->getPastDueActionsNotificationStatus(),
+            'pastDueActionsNotificationList' => $this->getPastDueActionsNotificationAddressesList(),
         ];
 
         $settings = $this->hooks->applyFilters(HooksAbstract::FILTER_SETTINGS_NOTIFICATIONS, $settings);
@@ -606,11 +616,7 @@ class SettingsFacade
 
     public function setNotificationsSettings(array $settings): void
     {
-        $this->setSendEmailNotification($settings['enableEmailNotification'] ?? false);
-        $this->setSendEmailNotificationToAdmins($settings['enableEmailNotificationToAdmins'] ?? false);
-        $this->setEmailNotificationAddressesList($settings['emailNotificationAddressesList'] ?? []);
-
-        $this->hooks->doAction(HooksAbstract::ACTION_SETTINGS_SET_NOTIFICATIONS, $settings);
+        $this->writeSettingsGroup('notifications', $settings, false);
     }
 
     public function getDisplaySettings(): array
@@ -646,31 +652,19 @@ class SettingsFacade
 
     public function setDisplaySettings(array $settings): void
     {
-        $this->setDefaultDateFormat($settings['defaultDateFormat'] ?? '');
-        $this->setDefaultTimeFormat($settings['defaultTimeFormat'] ?? '');
-        $this->setShowInPostFooter($settings['showInPostFooter'] ?? false);
-        $this->setFooterContents($settings['footerContents'] ?? '');
-        $this->setFooterStyle($settings['footerStyle'] ?? '');
-        $this->setShortcodeWrapper($settings['shortcodeWrapper'] ?? '');
-        $this->setShortcodeWrapperClass($settings['shortcodeWrapperClass'] ?? '');
-
-        $this->hooks->doAction(HooksAbstract::ACTION_SETTINGS_SET_DISPLAY, $settings);
+        $this->writeSettingsGroup('display', $settings, false);
     }
 
     public function setAdminSettings(array $settings): void
     {
-        $this->setMetaboxTitle($settings['metaboxTitle'] ?? '');
-        $this->setMetaboxCheckboxLabel($settings['metaboxCheckboxLabel'] ?? '');
-        $this->setColumnStyle($settings['columnStyle'] ?? '');
-        $this->setTimeFormatForDatePicker($settings['timeFormatForDatePicker'] ?? '');
-
-        $this->hooks->doAction(HooksAbstract::ACTION_SETTINGS_SET_ADMIN, $settings);
+        $this->writeSettingsGroup('admin', $settings, false);
     }
 
     public function getAdvancedSettings(): array
     {
         $settings = [
             'stepScheduleCompressedArgs' => $this->getStepScheduleCompressedArgsStatus(),
+            'debugEnabled' => $this->getDebugIsEnabled(),
             'scheduledWorkflowStepsCleanup' => $this->getScheduledWorkflowStepsCleanupStatus(),
             'scheduledWorkflowStepsCleanupRetention' => $this->getScheduledWorkflowStepsCleanupRetention(),
             'experimentalFeatures' => $this->getExperimentalFeaturesStatus(),
@@ -684,13 +678,60 @@ class SettingsFacade
 
     public function setAdvancedSettings(array $settings): void
     {
-        $this->setStepScheduleCompressedArgsStatus($settings['stepScheduleCompressedArgs'] ?? false);
-        $this->setScheduledWorkflowStepsCleanupStatus($settings['scheduledWorkflowStepsCleanup'] ?? true);
-        $this->setScheduledWorkflowStepsCleanupRetention($settings['scheduledWorkflowStepsCleanupRetention'] ?? 30);
-        $this->setExperimentalFeaturesStatus($settings['experimentalFeatures'] ?? false);
-        $this->setSettingPreserveData($settings['preserveDataDeactivating'] ?? false);
+        $this->writeSettingsGroup('advanced', $settings, false);
+    }
 
-        $this->hooks->doAction(HooksAbstract::ACTION_SETTINGS_SET_ADVANCED, $settings);
+    /** @since 4.13.1 */
+    public function patchSettingsGroup(string $group, array $settings): void
+    {
+        $this->writeSettingsGroup($group, $settings, true);
+    }
+
+    /** @since 4.13.1 */
+    private function writeSettingsGroup(string $group, array $settings, bool $partial): void
+    {
+        [$hook, $fields] = match ($group) {
+            'general' => [HooksAbstract::ACTION_SETTINGS_SET_GENERAL, [
+                'defaultDateTimeOffset' => ['setGeneralDateTimeOffset', ''],
+                'hideCalendarByDefault' => ['setHideCalendarByDefault', false],
+                'allowUserRoles' => ['setAllowUserRoles', []],
+            ]],
+            'notifications' => [HooksAbstract::ACTION_SETTINGS_SET_NOTIFICATIONS, [
+                'enableEmailNotification' => ['setSendEmailNotification', false],
+                'enableEmailNotificationToAdmins' => ['setSendEmailNotificationToAdmins', false],
+                'emailNotificationAddressesList' => ['setEmailNotificationAddressesList', []],
+            ]],
+            'display' => [HooksAbstract::ACTION_SETTINGS_SET_DISPLAY, [
+                'defaultDateFormat' => ['setDefaultDateFormat', ''],
+                'defaultTimeFormat' => ['setDefaultTimeFormat', ''],
+                'showInPostFooter' => ['setShowInPostFooter', false],
+                'footerContents' => ['setFooterContents', ''],
+                'footerStyle' => ['setFooterStyle', ''],
+                'shortcodeWrapper' => ['setShortcodeWrapper', ''],
+                'shortcodeWrapperClass' => ['setShortcodeWrapperClass', ''],
+            ]],
+            'admin' => [HooksAbstract::ACTION_SETTINGS_SET_ADMIN, [
+                'metaboxTitle' => ['setMetaboxTitle', ''],
+                'metaboxCheckboxLabel' => ['setMetaboxCheckboxLabel', ''],
+                'columnStyle' => ['setColumnStyle', ''],
+                'timeFormatForDatePicker' => ['setTimeFormatForDatePicker', ''],
+            ]],
+            'advanced' => [HooksAbstract::ACTION_SETTINGS_SET_ADVANCED, [
+                'stepScheduleCompressedArgs' => ['setStepScheduleCompressedArgsStatus', false],
+                'scheduledWorkflowStepsCleanup' => ['setScheduledWorkflowStepsCleanupStatus', true],
+                'scheduledWorkflowStepsCleanupRetention' => ['setScheduledWorkflowStepsCleanupRetention', 30],
+                'experimentalFeatures' => ['setExperimentalFeaturesStatus', false],
+                'preserveDataDeactivating' => ['setPreserveData', false],
+            ]],
+            default => throw new \InvalidArgumentException('Unknown settings group.'),
+        };
+
+        foreach ($fields as $field => [$setter, $default]) {
+            if (!$partial || isset($settings[$field])) {
+                $this->{$setter}($settings[$field] ?? $default);
+            }
+        }
+        $this->hooks->doAction($hook, $settings);
     }
 
     public function getPastDueActionsNotificationStatus(): bool
@@ -700,7 +741,7 @@ class SettingsFacade
 
     public function setPastDueActionsNotificationStatus(bool $value): void
     {
-        $this->options->updateOption('pastDueActionsNotification', $value);
+        $this->options->updateOption('pastDueActionsNotification', (int) $value);
     }
 
     public function setPastDueActionsNotificationAddressesList(array $value): void

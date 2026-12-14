@@ -44,6 +44,8 @@ With Pro, `get-post-row-actions` discovers eligible workflow buttons for one pos
 
 `list-post-types`, `get-post-type-settings` and `update-post-type-settings` cover native Post Types defaults, notification addresses, taxonomies, automatic enabling and date offsets. These settings configure subsequent scheduling; they do not reschedule existing posts. Settings actions require `manage_options`; taxonomy assignment and configuration locks are checked where applicable.
 
+The returned schemas show fields editable in the current configuration. A patch can enable a control and set its dependent values together. For example, enable `activeMetaBox` and `autoEnable` in the same patch as `expireType`, or set `scheduledWorkflowStepsCleanup` to `true` together with its retention. Post type status requires the change-status action. Term choices require a term action and an assignable taxonomy. Set `default-custom-date` to an empty string to use the global date offset.
+
 Pro adds `get-pro-settings` and `update-pro-settings`. These cover the global scheduling base date and one supported post type's custom statuses, metadata mappings, hidden fields and metabox visibility. Nested patches preserve omitted mapping entries and other post types. Discover exact native metadata keys before editing. Licensing credentials are excluded. Pro requires a matching Free package containing these shared actions.
 
 ## Scheduled actions, notifications and diagnostics

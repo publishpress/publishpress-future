@@ -61,7 +61,7 @@ class PostTypeSettingsService
         $registry->add(
             'get-post-type-settings',
             __('Read Future post-type defaults', 'post-expirator'),
-            __('Read Post Types settings, native field names, action/status/taxonomy choices and latest hash. These are defaults, not the saved action of a particular post. Custom statuses are supplied by active Pro.', 'post-expirator'),
+            __('Read Post Types settings, currently editable fields, native choices and latest hash. These are defaults, not the saved action of a particular post.', 'post-expirator'),
             Registry::object(['post_type' => $target], ['post_type']),
             $output,
             [$this, 'get'],
@@ -70,7 +70,7 @@ class PostTypeSettingsService
         $registry->add(
             'update-post-type-settings',
             __('Update Future post-type defaults', 'post-expirator'),
-            __('Patch supplied Post Types defaults using the latest hash. Supports enabling the metabox, automatic actions, native date offsets, actions, statuses, terms and notification addresses. Preserves omitted fields and other post types; does not reschedule existing posts. dry_run validates only. Pro metadata mapping has separate actions.', 'post-expirator'),
+            __('Patch Post Types defaults using the latest hash. A patch can enable the metabox and automatic actions together with their dependent settings. Status requires a change-status action, and terms require a term action. Omitted settings are preserved. dry_run validates only.', 'post-expirator'),
             Registry::object(['post_type' => $target, 'settings' => ['type' => 'object', 'minProperties' => 1, 'maxProperties' => 20],
                 'expected_hash' => Registry::revision(), 'dry_run' => Registry::preview()], ['post_type', 'settings', 'expected_hash']),
             $output,
@@ -102,41 +102,65 @@ class PostTypeSettingsService
      */
     public function get(array $input)
     {
-        $type = $input['post_type'];
-        if (!in_array($type, $this->types->getPostTypes(), true)) {
+        return $this->state($input['post_type']);
+    }
+
+    /** @since 4.13.1 */
+    private function state(string $type, ?array $patch = null)
+    {
+        if (!in_array($type, $this->types->getPostTypes(), true) || !isset($this->types->getPostTypesSettings()[$type])) {
             return Registry::error(__('Choose a supported post type from discovery.', 'post-expirator'));
         }
-        $schema = Registry::object([
-            'expireType' => ['type' => 'string', 'title' => __('Action', 'post-expirator'), 'enum' => array_keys($this->actions->getActions($type))],
-            'newStatus' => ['type' => 'string', 'title' => __('New status', 'post-expirator'), 'enum' => array_keys($this->actions->getStatusesForPostType($type))],
+        $taxonomies = $this->types->getAssignableTaxonomies($type);
+        $actions = $this->types->filterActionChoices($this->actions->getActions($type), $taxonomies);
+        $statuses = $this->actions->getStatusesForPostType($type);
+        $fields = [
+            'expireType' => ['type' => 'string', 'title' => __('Action', 'post-expirator'), 'enum' => array_keys($actions)],
+            'newStatus' => ['type' => 'string', 'title' => __('New status', 'post-expirator'), 'enum' => array_keys($statuses)],
             'autoEnable' => ['type' => 'boolean', 'title' => __('Automatically enable', 'post-expirator')],
             'activeMetaBox' => ['type' => 'boolean', 'title' => __('Enable Future Actions', 'post-expirator')],
-            'taxonomy' => ['type' => 'string', 'maxLength' => 100],
+            'taxonomy' => ['type' => 'string', 'enum' => array_keys($taxonomies)],
             'terms' => ['type' => 'array', 'items' => Registry::id(), 'maxItems' => 100, 'uniqueItems' => true],
             'emailnotification' => ['type' => 'string', 'maxLength' => 10000, 'title' => __('Notification emails, comma separated', 'post-expirator')],
-            'default-expire-type' => ['type' => 'string', 'enum' => ['inherit', 'custom']],
             'default-custom-date' => ['type' => 'string', 'maxLength' => 500, 'title' => __('Date offset', 'post-expirator')],
-        ]);
+        ];
+        if (!$actions) {
+            unset($fields['expireType']);
+        }
+        if (!$statuses) {
+            unset($fields['newStatus']);
+        }
         $raw = $this->settings->getPostTypeDefaults($type);
-        $values = array_intersect_key($raw, $schema['properties']);
-        $values['activeMetaBox'] = !in_array((string) $values['activeMetaBox'], ['inactive', '0', ''], true);
-        $values['autoEnable'] = (bool) $values['autoEnable'];
-        $values['terms'] = array_values(array_filter(array_map('intval', is_array($values['terms']) ? $values['terms'] : explode(',', (string) $values['terms']))));
-        foreach ($values as $key => $value) {
-            if ($schema['properties'][$key]['type'] === 'string') {
-                $values[$key] = (string) $value;
+        $stored = $this->settings->getStoredPostTypeDefaults($type);
+        $values = array_intersect_key($raw, $fields);
+        $values['activeMetaBox'] = !in_array((string) ($raw['activeMetaBox'] ?? ''), ['inactive', '0', ''], true);
+        $values['autoEnable'] = (bool) ($raw['autoEnable'] ?? false);
+        $terms = $raw['terms'] ?? [];
+        $values['terms'] = array_values(array_filter(array_map('intval', is_array($terms) ? $terms : explode(',', $terms))));
+        foreach ($fields as $key => $field) {
+            if ($field['type'] === 'string' && array_key_exists($key, $values)) {
+                $values[$key] = (string) $values[$key];
             }
         }
-        $taxonomies = [];
-        foreach ($this->wordpress->taxonomies($type) as $taxonomy) {
-            if ($this->wordpress->can($taxonomy->cap->assign_terms)) {
-                $taxonomies[] = ['name' => $taxonomy->name, 'label' => $taxonomy->label];
+        $fields = array_intersect_key($fields, $raw);
+        $prospective = $values;
+        foreach (['activeMetaBox', 'autoEnable'] as $field) {
+            if (is_bool($patch[$field] ?? null)) {
+                $prospective[$field] = $patch[$field];
             }
         }
+        if (is_string($patch['expireType'] ?? null)) {
+            $prospective['expireType'] = $patch['expireType'];
+        }
+        $editable = $this->types->getEditableFields($prospective, $taxonomies);
+        $schema = Registry::object(array_intersect_key($fields, array_flip($editable)));
         return ['post_type' => $type, 'settings' => (object) $values, 'schema' => $schema,
-            'choices' => (object) ['actions' => $this->actions->getActionsAsOptions($type),
-                'statuses' => Registry::options($this->actions->getStatusesForPostType($type)), 'taxonomies' => $taxonomies],
-            'hash' => $this->wordpress->hash([$type, $raw]), 'dry_run' => false];
+            'choices' => (object) ['actions' => Registry::options($actions), 'statuses' => Registry::options($statuses),
+                'taxonomies' => array_values(array_map(static fn ($taxonomy) => [
+                    'name' => $taxonomy->name, 'label' => $taxonomy->label,
+                ], $taxonomies))],
+            'hash' => $this->wordpress->hash([$type, $stored, $raw, $actions, $statuses, array_keys($taxonomies)]),
+            'dry_run' => false];
     }
 
     /**
@@ -147,53 +171,80 @@ class PostTypeSettingsService
      */
     public function update(array $input)
     {
-        $before = $this->get($input);
+        $type = $input['post_type'];
+        $inputPatch = $input['settings'];
+        $before = $this->state($type, $inputPatch);
         if ($before instanceof \WP_Error) {
             return $before;
         }
         if ($before['hash'] !== $input['expected_hash']) {
             return Registry::error(__('These defaults changed. Read them again before saving.', 'post-expirator'), 409);
         }
-        $valid = $this->wordpress->validate($input['settings'], $before['schema']);
-        if ($valid instanceof \WP_Error || !Registry::strict($input['settings'], $before['schema'])) {
+        $valid = $this->wordpress->validate($inputPatch, $before['schema']);
+        if ($valid instanceof \WP_Error || !Registry::strict($inputPatch, $before['schema'])) {
             return $valid instanceof \WP_Error ? $valid : Registry::error(__('Use exact discovered setting types.', 'post-expirator'));
         }
-        $next = array_merge((array) $before['settings'], $input['settings']);
-        $taxonomy = $next['taxonomy'] !== '' ? $this->wordpress->taxonomy($next['taxonomy']) : null;
-        if (
-            ($next['terms'] || $next['taxonomy'] !== '') && (!$taxonomy || !in_array($input['post_type'], $taxonomy->object_type, true)
-            || !$this->wordpress->can($taxonomy->cap->assign_terms))
-        ) {
-            return Registry::error(__('Choose an assignable taxonomy for this post type.', 'post-expirator'), 403);
-        }
-        foreach ($next['terms'] as $id) {
-            $term = $this->wordpress->term($id, $next['taxonomy']);
-            if (!$term || $term instanceof \WP_Error) {
-                return Registry::error(__('Choose existing terms in the selected taxonomy.', 'post-expirator'));
+        $next = array_replace((array) $before['settings'], $inputPatch);
+        if (array_intersect_key($inputPatch, array_flip(['terms', 'taxonomy', 'expireType']))) {
+            $terms = isset($before['schema']['properties']['terms']) ? $next['terms'] : [];
+            $taxonomy = $next['taxonomy'] ?? '';
+            if ($terms && !in_array($taxonomy, array_column($before['choices']->taxonomies, 'name'), true)) {
+                return Registry::error(__('Choose an assignable taxonomy for this post type.', 'post-expirator'), 403);
+            }
+            foreach ($terms as $id) {
+                $term = $this->wordpress->term($id, $taxonomy);
+                if (!$term || $term instanceof \WP_Error) {
+                    return Registry::error(__('Choose existing terms in the selected taxonomy.', 'post-expirator'));
+                }
             }
         }
-        if ($next['default-expire-type'] === 'custom' && ($next['default-custom-date'] === '' || strtotime($next['default-custom-date']) === false)) {
+        $offset = $inputPatch['default-custom-date'] ?? '';
+        if ($offset !== '' && strtotime($offset) === false) {
             return Registry::error(__('Use a valid native date offset.', 'post-expirator'));
         }
-        foreach (array_filter(array_map('trim', explode(',', $next['emailnotification']))) as $email) {
+        foreach (array_filter(array_map('trim', explode(',', $inputPatch['emailnotification'] ?? ''))) as $email) {
             if ($this->wordpress->validate($email, ['type' => 'string', 'format' => 'email']) instanceof \WP_Error) {
                 return Registry::error(__('Use valid comma-separated email addresses.', 'post-expirator'));
+            }
+        }
+        $key = 'expirationdateDefaults' . ucfirst($type);
+        $stored = $this->settings->getStoredPostTypeDefaults($type);
+        $patch = $inputPatch;
+        if (isset($patch['default-custom-date'])) {
+            $patch['default-expire-type'] = $patch['default-custom-date'] === '' ? 'inherit' : 'custom';
+        }
+        foreach (['autoEnable', 'activeMetaBox'] as $field) {
+            if (isset($patch[$field])) {
+                $patch[$field] = $patch[$field] ? '1' : '0';
+            }
+        }
+        $proposed = array_replace($stored, $patch);
+        $candidate = array_replace($this->settings->getPostTypeDefaults($type), $proposed);
+        $filtered = $this->types->filterSettingsForSave($candidate, $type);
+        $restricted = array_intersect_key($candidate, array_flip(array_merge(
+            array_keys($patch),
+            ['activeMetaBox', 'autoEnable', 'expireType', 'taxonomy']
+        )));
+        foreach ($restricted as $field => $value) {
+            if (!array_key_exists($field, $filtered) || $filtered[$field] !== $value) {
+                return Registry::error(__('The post type settings are restricted by site configuration.', 'post-expirator'));
             }
         }
         if (!empty($input['dry_run'])) {
             return array_merge($before, ['settings' => (object) $next, 'dry_run' => true]);
         }
-        $key = 'expirationdateDefaults' . ucfirst($input['post_type']);
         $snapshot = $this->wordpress->snapshotOptions([$key]);
-        $raw = array_merge($this->settings->getPostTypeDefaults($input['post_type']), $next);
-        $raw['autoEnable'] = $next['autoEnable'] ? '1' : '0';
-        $raw['activeMetaBox'] = $next['activeMetaBox'] ? '1' : '0';
         try {
-            $this->settings->setPostTypeDefaults($input['post_type'], $raw);
+            $this->settings->setPostTypeDefaults($type, $proposed);
             $this->settings->purgeCache();
             $saved = $this->get($input);
-            if ($saved instanceof \WP_Error || (array) $saved['settings'] != $next) {
+            if ($saved instanceof \WP_Error) {
                 throw new \RuntimeException('Verification failed');
+            }
+            foreach ($inputPatch as $field => $value) {
+                if (($saved['settings']->{$field} ?? null) !== $value) {
+                    throw new \RuntimeException('Verification failed');
+                }
             }
             return $saved;
         } catch (\Throwable $error) {

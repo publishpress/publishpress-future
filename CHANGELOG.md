@@ -1,5 +1,9 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+[Unreleased]
+
+- Fixed: MCP settings updates only accept fields and choices available in Future's native settings. Updates preserve omitted values, honor site restrictions, and no longer expose the retired compression toggle.
+
 [4.13.0] - 10 Dec, 2026
 
 - Security: User meta actions reject a protected key after WordPress removes slashes or the database ignores accents. User meta and profile updates keep backslashes.

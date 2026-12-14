@@ -175,6 +175,37 @@ class SettingsFormSubmissionTest extends \lucatume\WPBrowser\TestCase\WPTestCase
         $this->assertSame(0, $displaySaveCount);
     }
 
+    public function test_should_preserve_hidden_defaults_when_automatic_actions_are_disabled(): void
+    {
+        $type = 'future_settings_test';
+        $key = 'expirationdateDefaults' . ucfirst($type);
+        register_post_type($type, ['public' => true]);
+        update_option($key, [
+            'activeMetaBox' => '1',
+            'autoEnable' => 1,
+            'emailnotification' => 'saved@example.org',
+            'extension_value' => 'keep',
+        ]);
+
+        try {
+            $_GET = ['page' => 'publishpress-future', 'tab' => 'defaults'];
+            $_POST = [
+                'expirationdateSaveDefaults' => '1',
+                '_postExpiratorMenuDefaults_nonce' => wp_create_nonce('postexpirator_menu_defaults'),
+                'expirationdate_activemeta-' . $type => '1',
+            ];
+
+            $this->dispatchAdminInit();
+
+            $saved = get_option($key);
+            $this->assertSame(0, $saved['autoEnable']);
+            $this->assertSame('saved@example.org', $saved['emailnotification']);
+            $this->assertSame('keep', $saved['extension_value']);
+        } finally {
+            unregister_post_type($type);
+        }
+    }
+
     private function dispatchAdminInit(): void
     {
         // Core registers privacy policy text on admin_init. These tests are not
