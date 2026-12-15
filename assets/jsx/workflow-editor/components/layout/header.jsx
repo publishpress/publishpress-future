@@ -173,8 +173,6 @@ export const LayoutHeader = () => {
                             }
                         </ToolbarItem>
 
-                        <WorkflowDebugLogButton showIconLabels={showIconLabels} />
-
                         {!isPro && (
                             <ToolbarItem
                                 as={Button}
@@ -212,6 +210,8 @@ export const LayoutHeader = () => {
             <div className="edit-post-header__settings editor-header__settings">
                 <WorkflowSaveDraftButton />
                 <WorkflowPublishButton />
+
+                <WorkflowDebugLogButton showIconLabels={showIconLabels} />
 
                 <PinnedItems.Slot scope={SLOT_SCOPE_WORKFLOW_EDITOR} />
 

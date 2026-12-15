@@ -69,6 +69,10 @@ export function AiChatProvider({ children }) {
                 data: { description, workflow: base, messages: history },
                 signal: controller.current.signal,
             });
+            if (typeof response.reply === 'string') {
+                add({ role: 'assistant', content: response.reply });
+                return true;
+            }
             add({
                 role: 'assistant',
                 content: limit(sprintf(

@@ -67,6 +67,8 @@ class WordPressAiClient implements LanguageModelClientInterface
     {
         $system = $user = '';
         $promptBytes = 0;
+        // The prompt builder takes one user text, so earlier turns are sent as a labeled transcript.
+        $hasHistory = in_array('assistant', array_column($messages, 'role'), true);
         foreach ($messages as $message) {
             $content = $message['content'] ?? null;
             if (! is_string($content)) {
@@ -76,7 +78,9 @@ class WordPressAiClient implements LanguageModelClientInterface
             if (($message['role'] ?? '') === 'system') {
                 $system .= $content . "\n";
             } elseif (($message['role'] ?? '') === 'user') {
-                $user .= $content . "\n";
+                $user .= ($hasHistory ? "[User]\n" : '') . $content . "\n";
+            } elseif (($message['role'] ?? '') === 'assistant') {
+                $user .= "[Assistant]\n" . $content . "\n";
             } else {
                 throw new RuntimeException('Unsupported workflow prompt role.');
             }

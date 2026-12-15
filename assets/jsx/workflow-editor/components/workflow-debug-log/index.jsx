@@ -6,7 +6,6 @@ import {
     CheckboxControl,
     Modal,
     SelectControl,
-    ToolbarItem,
 } from '@wordpress/components';
 import { addQueryArgs } from '@wordpress/url';
 import apiFetch from '@wordpress/api-fetch';
@@ -226,9 +225,9 @@ export function WorkflowDebugLogButton({ showIconLabels }) {
 
     return (
         <>
-            <ToolbarItem
-                as={Button}
+            <Button
                 className="edit-post-header-toolbar__debug-log"
+                variant="tertiary"
                 onMouseDown={preventDefault}
                 onClick={() => setIsOpen(true)}
                 icon={bug}
@@ -241,7 +240,7 @@ export function WorkflowDebugLogButton({ showIconLabels }) {
                 isPressed={isOpen}
             >
                 {showIconLabels && label}
-            </ToolbarItem>
+            </Button>
 
             {isOpen && (
                 <WorkflowDebugLogModal
