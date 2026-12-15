@@ -18,6 +18,7 @@ use PublishPress\Future\Modules\Workflows\Models\PostTypesModel;
 use PublishPress\Future\Modules\Workflows\Models\TaxonomiesModel;
 use PublishPress\Future\Modules\Workflows\Models\UserRolesModel;
 use PublishPress\Future\Modules\Workflows\Module;
+use PublishPress\Future\Modules\Workflows\Rest\RestApiV1;
 
 \defined('ABSPATH') || exit;
 
@@ -222,7 +223,7 @@ class WorkflowEditor implements InitializableInterface
                     ">="
                 ),
                 "backButtonLabel" => $backButtonLabel,
-                "apiUrl" => rest_url("publishpress-future/v1"),
+                "apiUrl" => '/' . RestApiV1::BASE_PATH,
                 "usersApiUrl" => rest_url("wp/v2/users"),
                 "pluginVersion" => PUBLISHPRESS_FUTURE_VERSION,
                 "assetsUrl" => PUBLISHPRESS_FUTURE_ASSETS_URL,

@@ -1,13 +1,25 @@
 <?php
 
+/**
+ * OnPostPublish workflow step definition.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnPostPublish implements StepTypeInterface
+class OnPostPublish implements StepTypeInterface, WorkflowLanguageStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -152,5 +164,36 @@ class OnPostPublish implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+
+    /** @since 4.13.0 */
+    public function getLanguageDefinition(): array
+    {
+        return [
+            'references' => [
+                'event.post' => ['type' => 'post', 'path' => 'postAfter'],
+                'event.post.type' => ['type' => 'string', 'path' => 'postAfter.type'],
+                'event.post.status' => ['type' => 'string', 'path' => 'postAfter.status'],
+                'event.post.id' => ['type' => 'integer', 'path' => 'postId'],
+                'event.post.title' => ['type' => 'string', 'path' => 'postAfter.title'],
+            ],
+            'name' => 'post.published',
+            'parameters' => [
+                'post_types' => ['type' => 'post_types', 'required' => true, 'description' => 'Registered post type slugs.'],
+            ],
+            'examples' => [['post_types' => ['post', 'page']]],
+        ];
+    }
+
+    /** @since 4.13.0 */
+    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        return ['postQuery' => [
+            'postSource' => 'custom',
+            'postType' => $context->postTypes($parameters['post_types']),
+            'postId' => [],
+            'postStatus' => [],
+        ]];
     }
 }

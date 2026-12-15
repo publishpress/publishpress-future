@@ -1,13 +1,25 @@
 <?php
 
+/**
+ * PublishPress Cart order creation trigger and blueprint contract.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnCartOrderCreated implements StepTypeInterface
+class OnCartOrderCreated implements StepTypeInterface, WorkflowLanguageStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -59,6 +71,7 @@ class OnCartOrderCreated implements StepTypeInterface
         return "publishpress-cart";
     }
 
+    /** @return array<mixed> */
     public function getSettingsSchema(): array
     {
         return array_merge(
@@ -67,6 +80,7 @@ class OnCartOrderCreated implements StepTypeInterface
         );
     }
 
+    /** @return array<string, mixed> */
     public function getValidationSchema(): array
     {
         return [
@@ -78,6 +92,7 @@ class OnCartOrderCreated implements StepTypeInterface
         ];
     }
 
+    /** @return array<array<string, mixed>> */
     public function getStepScopedVariablesSchema(): array
     {
         return array_merge([
@@ -102,6 +117,7 @@ class OnCartOrderCreated implements StepTypeInterface
         ], CartOrderTriggerOutputSchema::additionalOutputVariablesSchema());
     }
 
+    /** @return array<array<string, mixed>> */
     public function getOutputSchema(): array
     {
         return $this->getStepScopedVariablesSchema();
@@ -112,6 +128,7 @@ class OnCartOrderCreated implements StepTypeInterface
         return "react-flow__node-genericTrigger";
     }
 
+    /** @return array<string, array<array<string, mixed>>> */
     public function getHandleSchema(): array
     {
         return [
@@ -125,5 +142,30 @@ class OnCartOrderCreated implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+
+    /** @since 4.13.0 */
+    public function getLanguageDefinition(): array
+    {
+        return [
+            'name' => 'cart.order_created',
+            'description' => 'When a PublishPress Cart order is created. Use this for Cart orders, not post.published.',
+            'parameters' => [],
+            'references' => [
+                'event.order' => ['type' => 'post', 'path' => 'post'],
+                'event.order.id' => ['type' => 'integer', 'path' => 'orderId'],
+                'event.order.status' => ['type' => 'string', 'path' => 'status'],
+                'event.order.amount' => ['type' => 'string', 'path' => 'orderAmount',
+                    'description' => 'Total as a decimal string. Compare with a quoted decimal string, e.g. right: "100".'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
+    /** @since 4.13.0 */
+    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        return [];
     }
 }

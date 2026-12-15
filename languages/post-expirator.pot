@@ -10048,3 +10048,191 @@ msgstr ""
 #, js-format
 msgid "Enable workflow %s"
 msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:266
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:267
+#: assets/js/workflowsListCreateWithAi.js:158
+#: assets/js/workflowsListCreateWithAi.js:284
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:24
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:180
+#: assets/js/workflowsListCreateWithAi.js:82
+#: assets/js/workflowsListCreateWithAi.js:238
+msgid "Create with AI"
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:268
+#: assets/js/workflowsListCreateWithAi.js:159
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:25
+#: assets/js/workflowsListCreateWithAi.js:83
+msgid "Describe the workflow you would like to create."
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:269
+#: assets/js/workflowsListCreateWithAi.js:228
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:118
+#: assets/js/workflowsListCreateWithAi.js:176
+msgid "Example: When a post is published, wait 7 days, move it to draft, and email the site admin."
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:274
+#: assets/js/workflowsListCreateWithAi.js:246
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:135
+#: assets/js/workflowsListCreateWithAi.js:193
+msgid "Create"
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:280
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:155
+#: assets/js/workflowsListCreateWithAi.js:160
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:26
+#: assets/js/workflowsListCreateWithAi.js:84
+msgid "The workflow draft could not be created."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:63
+msgid "A short description of the workflow to create."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:108
+msgid "Wait a few minutes before creating another workflow with AI."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:122
+msgid "The language model request failed. Try again in a moment."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:139
+msgid "The API account has no available credit. Add credits or check billing with your model provider, then try again."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:132
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:144
+msgid "The model did not return a workflow."
+msgstr ""
+
+#: src/Views/menu-advanced.php:63
+msgid "Create workflows with AI"
+msgstr ""
+
+
+
+
+
+#: src/Views/menu-advanced.php:79
+msgid "Model"
+msgstr ""
+
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:278
+#: assets/js/workflowsListCreateWithAi.js:266
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:153
+#: assets/js/workflowsListCreateWithAi.js:211
+msgid "Creating…"
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:279
+#: assets/js/workflowsListCreateWithAi.js:253
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:138
+#: assets/js/workflowsListCreateWithAi.js:196
+msgid "Creating your workflow. This may take a moment."
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:280
+#: assets/js/workflowsListCreateWithAi.js:230
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:111
+#: assets/js/workflowsListCreateWithAi.js:169
+msgid "Connect an AI provider in WordPress before creating a workflow with AI."
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:700
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:762
+msgid "Inactive"
+msgstr ""
+
+#: src/Modules/Workflows/Controllers/WorkflowsList.php:899
+msgid "You cannot publish a workflow that changes users."
+msgstr ""
+
+#: src/Modules/Workflows/Infrastructure/Ai/WordPressAiSetup.php:47
+msgid "Install OpenAI adapter"
+msgstr ""
+
+#: src/Modules/Workflows/Infrastructure/Ai/WordPressAiSetup.php:51
+#: assets/js/workflowsListCreateWithAi.js:232
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:115
+#: assets/js/workflowsListCreateWithAi.js:173
+msgid "Open WordPress Connections"
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:106
+msgid "Connect an AI provider in WordPress Connections before creating a workflow with AI."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:137
+msgid "The model reached the response limit. Try a simpler workflow."
+msgstr ""
+
+#: src/Modules/Workflows/Rest/AiWorkflowDraftRest.php:138
+msgid "The AI request is too large. Shorten the description and try again."
+msgstr ""
+
+#: src/Views/menu-advanced.php:83
+msgid "Choose a text-generation model from a connected WordPress provider. Future uses that exact provider and model."
+msgstr ""
+
+#: src/Views/menu-advanced.php:89
+msgid "Requests are limited to 2,048 output tokens. Provider charges still apply. New workflows are saved as inactive drafts."
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:64
+msgid "Loading models…"
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:66
+msgid "No text-generation models available"
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:67
+msgid "Choose a model"
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:71
+#, javascript-format
+msgid "Saved model unavailable: %s"
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:84
+msgid "Some models could not be loaded. Check WordPress Connections or try again."
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:86
+msgid "Connect an AI provider in WordPress Connections to choose a model."
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:88
+msgid "The saved model is unavailable. Choose an available model to replace it."
+msgstr ""
+
+#: assets/jsx/workflow-editor-settings/ai-model-picker.jsx:93
+msgid "Retry loading models"
+msgstr ""
+
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:155
+msgid "Debug Workflow Blueprint"
+msgstr ""
+
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:171
+msgid "Workflow Blueprint debug report"
+msgstr ""
+
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:173
+msgid "Generated Workflow Blueprint (YAML)"
+msgstr ""
+
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:183
+msgid "Compiled workflow graph (JSON)"
+msgstr ""
+
+#: assets/jsx/workflows-list/create-with-ai/index.jsx:191
+msgid "Open workflow draft"
+msgstr ""

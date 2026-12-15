@@ -16,11 +16,25 @@ const text = (key, fallback) => {
 
 const isConfigured = () => config.configured === true || config.configured === 1 || config.configured === '1';
 
+const errorText = (error, fallback) => {
+    if (!error || typeof error.message !== 'string' || error.message.trim() === '') {
+        return fallback;
+    }
+
+    const document = new DOMParser().parseFromString(error.message, 'text/html');
+    document.querySelectorAll('script, style').forEach((element) => element.remove());
+
+    return document.body.textContent.trim() || fallback;
+};
+
 const Dialog = ({ onClose, configured }) => {
     const textareaRef = useRef(null);
     const [draft, setDraft] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [debug, setDebug] = useState(false);
+    const [report, setReport] = useState(null);
+    const [createdUrl, setCreatedUrl] = useState('');
     const title = text('title', __('Create with AI', 'post-expirator'));
     const intro = text('intro', __('Describe the workflow you would like to create.', 'post-expirator'));
     const failed = text('failed', __('The workflow draft could not be created.', 'post-expirator'));
@@ -38,7 +52,9 @@ const Dialog = ({ onClose, configured }) => {
             }
 
             event.preventDefault();
-            onClose();
+            if (!busy) {
+                onClose();
+            }
         };
 
         document.addEventListener('keydown', onKeyDown);
@@ -46,7 +62,7 @@ const Dialog = ({ onClose, configured }) => {
         return () => {
             document.removeEventListener('keydown', onKeyDown);
         };
-    }, [onClose]);
+    }, [onClose, busy]);
 
     const onCreate = () => {
         if (!configured || busy) {
@@ -55,6 +71,8 @@ const Dialog = ({ onClose, configured }) => {
 
         setBusy(true);
         setError('');
+        setReport(null);
+        setCreatedUrl('');
 
         apiFetch({
             url: config.restUrl,
@@ -64,11 +82,18 @@ const Dialog = ({ onClose, configured }) => {
             },
             data: {
                 description: draft,
+                debug,
             },
         }).then((result) => {
             const editUrl = editorUrl(result && result.editUrl);
 
             if (editUrl !== '') {
+                if (debug && result.debug) {
+                    setReport(result.debug);
+                    setCreatedUrl(editUrl);
+                    setBusy(false);
+                    return;
+                }
                 window.location.assign(editUrl);
                 return;
             }
@@ -76,10 +101,10 @@ const Dialog = ({ onClose, configured }) => {
             setError(failed);
             setBusy(false);
         }).catch((err) => {
-            const message = err && typeof err.message === 'string' && err.message !== ''
-                ? err.message
-                : failed;
-            setError(message);
+            setError(errorText(err, failed));
+            if (debug && err?.data?.debug) {
+                setReport(err.data.debug);
+            }
             setBusy(false);
         });
     };
@@ -91,7 +116,6 @@ const Dialog = ({ onClose, configured }) => {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="pp-future-create-with-ai-title"
-                aria-busy={busy}
             >
                 <h2 id="pp-future-create-with-ai-title">{title}</h2>
                 <p>{intro}</p>
@@ -99,11 +123,11 @@ const Dialog = ({ onClose, configured }) => {
                     <p className="pp-future-ai-dialog-notice">
                         {text(
                             'notConfigured',
-                            __('Add an API key before creating a workflow with AI.', 'post-expirator')
+                            __('Connect an AI provider in WordPress before creating a workflow with AI.', 'post-expirator')
                         )}
                         {' '}
                         <a href={config.settingsUrl}>
-                            {text('settingsLink', __('Open AI settings', 'post-expirator'))}
+                            {text('settingsLink', __('Open WordPress Connections', 'post-expirator'))}
                         </a>
                     </p>
                 )}
@@ -112,27 +136,71 @@ const Dialog = ({ onClose, configured }) => {
                     value={draft}
                     rows={5}
                     maxLength={2000}
+                    disabled={busy}
                     aria-label={intro}
                     placeholder={text(
                         'placeholder',
                         __('Example: When a post is published, wait 7 days, move it to draft, and email the site admin.', 'post-expirator')
                     )}
-                    onChange={(event) => setDraft(event.target.value)}
+                    onChange={(event) => {
+                        setDraft(event.target.value);
+                        setCreatedUrl('');
+                        setReport(null);
+                    }}
                 />
+                <p>
+                    <label>
+                        <input type="checkbox" checked={debug} disabled={busy || createdUrl !== ''}
+                            onChange={(event) => setDebug(event.target.checked)} />
+                        {__('Debug Workflow Blueprint', 'post-expirator')}
+                    </label>
+                </p>
                 {error !== '' && (
                     <p className="pp-future-ai-dialog-error" role="alert">{error}</p>
                 )}
+                {busy && (
+                    <p className="pp-future-ai-dialog-progress" role="status" aria-live="polite">
+                        <span className="spinner is-active" aria-hidden="true" />
+                        {text('processing', __('Creating your workflow. This may take a moment.', 'post-expirator'))}
+                    </p>
+                )}
+                {report && (
+                    <section className="pp-future-ai-debug" aria-label={__('Workflow Blueprint debug report', 'post-expirator')}>
+                        <details open>
+                            <summary>{__('Generated Workflow Blueprint (YAML)', 'post-expirator')}</summary>
+                            <pre>{report.blueprint}</pre>
+                        </details>
+                        {(report.nodes || []).map((entry, index) => (
+                            <details key={index}>
+                                <summary>{entry.path} — {entry.type} ({entry.status})</summary>
+                                <pre>{JSON.stringify(entry, null, 2)}</pre>
+                            </details>
+                        ))}
+                        <details>
+                            <summary>{__('Compiled workflow graph (JSON)', 'post-expirator')}</summary>
+                            <pre>{JSON.stringify(report.flow, null, 2)}</pre>
+                        </details>
+                    </section>
+                )}
                 <div className="pp-future-ai-dialog-actions">
-                    <button type="button" className="button" onClick={onClose}>
+                    {createdUrl !== '' && (
+                        <a className="button button-primary" href={createdUrl}>
+                            {__('Open workflow draft', 'post-expirator')}
+                        </a>
+                    )}
+                    <button type="button" className="button" disabled={busy} onClick={onClose}>
                         {text('cancel', __('Cancel', 'post-expirator'))}
                     </button>
                     <button
                         type="button"
                         className="button"
-                        disabled={busy || !configured}
+                        disabled={busy || !configured || createdUrl !== ''}
+                        aria-busy={busy}
                         onClick={onCreate}
                     >
-                        {text('create', __('Create', 'post-expirator'))}
+                        {busy
+                            ? text('creating', __('Creating…', 'post-expirator'))
+                            : text('create', __('Create', 'post-expirator'))}
                     </button>
                 </div>
             </div>

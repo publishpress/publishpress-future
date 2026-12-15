@@ -3,7 +3,7 @@ Contributors: publishpress, kevinB, stevejburge, andergmartins
 Author: publishpress
 Author URI: https://publishpress.com
 Tags: automation, workflow, schedule, expire, unpublish posts
-Requires at least: 6.8
+Requires at least: 7.0
 Requires PHP: 8.2
 Tested up to: 7.2
 License: GPLv2 or later
@@ -102,6 +102,16 @@ You can use shortcodes to show the expiration date inside your posts. You can cu
 PublishPress Future can support any post type in WordPress. Go to Future > Post Types and you can choose default actions for each post type. Turn on "Automatically create actions" if new content should get that action on its own.
 
 [Click here to see the default options](https://publishpress.com/knowledge-base/defaults-for-post-types/).
+
+## Create Workflows with AI
+
+Connect an AI provider in WordPress Connections, then choose a model in Future > Settings > Advanced. Future offers installation of the official OpenAI adapter when no provider adapter is installed. Credentials are managed by WordPress; Future does not collect a separate API key.
+
+When you request a workflow draft, Future sends your description and the available step catalog through the WordPress AI Client to the selected provider and model. Provider usage charges may apply. Requests are limited to 2,048 output tokens and a 16 KiB prompt, with up to eight attempts per user every ten minutes. Generated workflows are validated and saved inactive for review.
+
+Enable Debug Workflow Blueprint in the Create with AI dialog to inspect the generated YAML and each compiled node before opening the draft.
+
+When using OpenAI, its [terms](https://openai.com/policies/terms-of-use/) and [privacy policy](https://openai.com/policies/privacy-policy/) apply. For another connected service, consult that provider's terms and privacy policy.
 
 ## PublishPress Future Email Notifications
 

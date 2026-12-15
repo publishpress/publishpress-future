@@ -13,10 +13,14 @@ namespace PublishPress\Future\Modules\Workflows\Rest;
 
 use PublishPress\Future\Modules\Settings\SettingsFacade;
 use PublishPress\Future\Modules\Workflows\CapabilitiesAbstract;
+use PublishPress\Future\Modules\Workflows\Domain\Ai\LanguageModelLimitException;
+use PublishPress\Future\Modules\Workflows\Domain\Ai\LanguageModelQuotaException;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftAssembler;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftPrompt;
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
+use PublishPress\Future\Modules\Workflows\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Interfaces\LanguageModelClientInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowModel;
 use RuntimeException;
@@ -61,6 +65,7 @@ class AiWorkflowDraftRest
                 'callback' => [$this, 'createDraft'],
                 'permission_callback' => [$this, 'permission'],
                 'args' => [
+                    'debug' => ['type' => 'boolean', 'default' => false],
                     'description' => [
                         'description' => __('A short description of the workflow to create.', 'post-expirator'),
                         'type' => 'string',
@@ -96,12 +101,10 @@ class AiWorkflowDraftRest
      */
     public function createDraft(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
-        $apiKey = $this->settings->getAiWorkflowApiKey();
-
-        if ($apiKey === '') {
+        if (! $this->client->isAvailable()) {
             return new WP_Error(
                 'publishpressfuture_ai_not_configured',
-                __('Add an API key in Future settings before creating a workflow with AI.', 'post-expirator'),
+                __('Connect an AI provider in WordPress Connections before creating a workflow with AI.', 'post-expirator'),
                 ['status' => 400]
             );
         }
@@ -115,13 +118,36 @@ class AiWorkflowDraftRest
         }
 
         $catalog = $this->stepCatalog();
+        $postTypes = array_values(array_diff(get_post_types(), [
+            \PublishPress\Future\Modules\Workflows\Module::POST_TYPE_WORKFLOW,
+        ]));
+        $postStatuses = array_values(get_post_stati());
 
         try {
             $content = $this->client->complete(
-                $this->settings->getAiWorkflowBaseUrl(),
-                $apiKey,
+                $this->prompt->messages((string) $request->get_param('description'), $catalog, [
+                    'post_types' => $postTypes,
+                    'post_statuses' => $postStatuses,
+                ]),
                 $this->settings->getAiWorkflowModel(),
-                $this->prompt->messages((string) $request->get_param('description'), $catalog)
+                $this->settings->getAiWorkflowProvider()
+            );
+        } catch (LanguageModelLimitException $exception) {
+            return new WP_Error(
+                'publishpressfuture_ai_request_limit',
+                $exception->outputLimitReached
+                    ? __('The model reached the response limit. Try a simpler workflow.', 'post-expirator')
+                    : __('The AI request is too large. Shorten the description and try again.', 'post-expirator'),
+                ['status' => 422]
+            );
+        } catch (LanguageModelQuotaException) {
+            return new WP_Error(
+                'publishpressfuture_ai_quota_exhausted',
+                __(
+                    'The API account has no available credit. Add credits or check billing with your model provider, then try again.',
+                    'post-expirator'
+                ),
+                ['status' => 402]
             );
         } catch (RuntimeException) {
             return new WP_Error(
@@ -131,17 +157,12 @@ class AiWorkflowDraftRest
             );
         }
 
-        $proposal = $this->decodeProposal($content);
-
-        if ($proposal === null) {
-            return new WP_Error(
-                'publishpressfuture_ai_draft_invalid',
-                __('The model did not return a workflow.', 'post-expirator'),
-                ['status' => 422]
-            );
-        }
-
-        $assembled = $this->assembler->assemble($proposal, $catalog);
+        $assembled = $this->assembler->assemble(
+            $content,
+            $catalog,
+            new CompilationContext($postTypes, $postStatuses),
+            $request->get_param('debug') === true
+        );
 
         if ($assembled['ok'] !== true) {
             return new WP_Error(
@@ -149,7 +170,7 @@ class AiWorkflowDraftRest
                 $assembled['error'] !== ''
                     ? $assembled['error']
                     : __('The model did not return a workflow.', 'post-expirator'),
-                ['status' => 422]
+                ['status' => 422] + (isset($assembled['debug']) ? ['debug' => $assembled['debug']] : [])
             );
         }
 
@@ -173,7 +194,7 @@ class AiWorkflowDraftRest
         return rest_ensure_response([
             'id' => $id,
             'editUrl' => admin_url('admin.php?page=future_workflow_editor&workflow=' . $id),
-        ]);
+        ] + (isset($assembled['debug']) ? ['debug' => $assembled['debug']] : []));
     }
 
     /**
@@ -181,85 +202,10 @@ class AiWorkflowDraftRest
      */
     private function stepCatalog(): array
     {
-        $catalog = [];
-
-        foreach ($this->stepTypesModel->getAllStepTypes() as $step) {
-            if (! $step instanceof StepTypeInterface) {
-                continue;
-            }
-
-            $name = $step::getNodeTypeName();
-            $catalog[$name] = [
-                'label' => wp_strip_all_tags($step->getLabel()),
-                'elementaryType' => $step->getElementaryType(),
-                'reactFlowType' => $step->getReactFlowNodeType(),
-                'baseSlug' => $step->getBaseSlug(),
-                'version' => $step->getVersion(),
-                'fields' => $this->stepFields($step),
-            ];
-        }
-
-        return $catalog;
-    }
-
-    /**
-     * @return array<string, array{type: string, default: mixed}>
-     */
-    private function stepFields(StepTypeInterface $step): array
-    {
-        $fields = [];
-
-        foreach ($step->getSettingsSchema() as $group) {
-            if (! is_array($group) || ! isset($group['fields']) || ! is_array($group['fields'])) {
-                continue;
-            }
-
-            foreach ($group['fields'] as $field) {
-                if (! is_array($field) || ! isset($field['name'], $field['type'])) {
-                    continue;
-                }
-
-                $fieldName = (string) $field['name'];
-
-                if ($fieldName === '') {
-                    continue;
-                }
-
-                $fields[$fieldName] = [
-                    'type' => (string) $field['type'],
-                    'default' => $field['default'] ?? null,
-                ];
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function decodeProposal(string $content): ?array
-    {
-        $decoded = json_decode($content, true);
-
-        if (is_array($decoded) && ! array_is_list($decoded)) {
-            return $decoded;
-        }
-
-        $start = strpos($content, '{');
-        $end = strrpos($content, '}');
-
-        if ($start === false || $end === false || $end <= $start) {
-            return null;
-        }
-
-        $extracted = json_decode(substr($content, $start, $end - $start + 1), true);
-
-        if (is_array($extracted) && ! array_is_list($extracted)) {
-            return $extracted;
-        }
-
-        return null;
+        return (new StepCatalog())->build(
+            $this->stepTypesModel->getAllStepTypes(),
+            (bool) apply_filters(HooksAbstract::FILTER_IS_PRO, false)
+        );
     }
 
     /**

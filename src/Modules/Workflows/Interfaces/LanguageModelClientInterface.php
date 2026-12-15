@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Contract for an OpenAI-compatible chat completion client.
+ * Contract for workflow generation through WordPress AI connections.
  *
  * @package     PublishPress\Future
  * @author      PublishPress
@@ -22,6 +22,9 @@ use RuntimeException;
  */
 interface LanguageModelClientInterface
 {
+    /** @since 4.13.0 */
+    public function isAvailable(): bool;
+
     /**
      * Returns the assistant message content.
      *
@@ -33,5 +36,5 @@ interface LanguageModelClientInterface
      *
      * @since 4.13.0
      */
-    public function complete(string $baseUrl, string $apiKey, string $model, array $messages): string;
+    public function complete(array $messages, string $model, string $provider = ''): string;
 }

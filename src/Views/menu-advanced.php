@@ -3,6 +3,9 @@
 use PublishPress\Future\Core\DI\Container as DIContainer;
 use PublishPress\Future\Core\DI\ServicesAbstract;
 use PublishPress\Future\Modules\Settings\HooksAbstract;
+use PublishPress\Future\Modules\Workflows\Infrastructure\Ai\WordPressAiSetup;
+use PublishPress\Future\Modules\Workflows\Rest\AiWorkflowModelsRest;
+use PublishPress\Future\Modules\Workflows\Rest\RestApiV1;
 
 defined('ABSPATH') || exit;
 
@@ -15,9 +18,8 @@ $hooks = $container->get(ServicesAbstract::HOOKS);
 $settingsFacade = $container->get(ServicesAbstract::SETTINGS);
 
 $preserveData = $settingsFacade->getSettingPreserveData();
-$aiWorkflowBaseUrl = $settingsFacade->getAiWorkflowBaseUrl();
 $aiWorkflowModel = $settingsFacade->getAiWorkflowModel();
-$aiWorkflowKeyConfigured = $settingsFacade->getAiWorkflowApiKeyConfigured();
+$aiWorkflowSetup = (new WordPressAiSetup())->getAction();
 
 ?>
 <div class="pp-columns-wrapper<?php echo $showSideBar ? ' pp-enable-sidebar' : ''; ?>">
@@ -66,49 +68,34 @@ $aiWorkflowKeyConfigured = $settingsFacade->getAiWorkflowApiKeyConfigured();
                     </th>
                     <td>
                         <div class="pp-settings-field-row">
-                            <label for="future-ai-workflow-base-url">
-                                <?php esc_html_e('Base URL', 'post-expirator'); ?>
-                            </label>
-                            <br />
-                            <input type="text" class="regular-text" name="future-ai-workflow-base-url"
-                                id="future-ai-workflow-base-url"
-                                value="<?php echo esc_attr($aiWorkflowBaseUrl); ?>" />
+                            <a class="button" href="<?php echo esc_url($aiWorkflowSetup['url']); ?>">
+                                <?php echo esc_html($aiWorkflowSetup['label']); ?>
+                            </a>
                         </div>
                         <div class="pp-settings-field-row">
                             <label for="future-ai-workflow-model">
                                 <?php esc_html_e('Model', 'post-expirator'); ?>
                             </label>
                             <br />
-                            <input type="text" class="regular-text" name="future-ai-workflow-model"
-                                id="future-ai-workflow-model"
-                                value="<?php echo esc_attr($aiWorkflowModel); ?>" />
-                        </div>
-                        <div class="pp-settings-field-row">
-                            <label for="future-ai-workflow-api-key">
-                                <?php esc_html_e('API key', 'post-expirator'); ?>
-                            </label>
-                            <br />
-                            <input type="password" class="regular-text" name="future-ai-workflow-api-key"
-                                id="future-ai-workflow-api-key"
-                                value=""
-                                autocomplete="new-password"
-                                placeholder="<?php echo esc_attr($aiWorkflowKeyConfigured
-                                    ? __('Leave blank to keep the saved key', 'post-expirator')
-                                    : __('API key', 'post-expirator')); ?>" />
-                        </div>
-                        <?php if ($aiWorkflowKeyConfigured) : ?>
-                            <div class="pp-settings-field-row">
-                                <input type="checkbox" name="future-ai-workflow-clear-key"
-                                    id="future-ai-workflow-clear-key"
-                                    value="1" />
-                                <label for="future-ai-workflow-clear-key">
-                                    <?php esc_html_e('Remove the saved API key', 'post-expirator'); ?>
-                                </label>
+                            <div id="future-ai-workflow-model-picker"
+                                data-model="<?php echo esc_attr($aiWorkflowModel); ?>"
+                                data-provider="<?php echo esc_attr($settingsFacade->getAiWorkflowProvider()); ?>"
+                                data-url="<?php echo esc_url(rest_url(RestApiV1::BASE_PATH . AiWorkflowModelsRest::ROUTE)); ?>"
+                                data-nonce="<?php echo esc_attr(wp_create_nonce('wp_rest')); ?>">
+                                <select id="future-ai-workflow-model" disabled>
+                                    <option><?php esc_html_e('Loading models…', 'post-expirator'); ?></option>
+                                </select>
                             </div>
-                        <?php endif; ?>
+                        </div>
                         <p class="description">
                             <?php esc_html_e(
-                                'PublishPress does not host this model. The site sends the description and the list of workflow step names to the URL above. The new workflow is saved as a draft and is not enabled.',
+                                'Choose a text-generation model from a connected WordPress provider. Future uses that exact provider and model.',
+                                'post-expirator'
+                            ); ?>
+                        </p>
+                        <p class="description">
+                            <?php esc_html_e(
+                                'Requests are limited to 2,048 output tokens. Provider charges still apply. New workflows are saved as inactive drafts.',
                                 'post-expirator'
                             ); ?>
                         </p>

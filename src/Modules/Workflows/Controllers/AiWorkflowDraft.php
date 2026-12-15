@@ -17,9 +17,11 @@ use PublishPress\Future\Framework\InitializableInterface;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftAssembler;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftPrompt;
-use PublishPress\Future\Modules\Workflows\Infrastructure\Ai\OpenAiCompatibleClient;
+use PublishPress\Future\Modules\Workflows\Infrastructure\Ai\WordPressAiClient;
+use PublishPress\Future\Modules\Workflows\Infrastructure\Ai\WordPressAiModelCatalog;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypesModelInterface;
 use PublishPress\Future\Modules\Workflows\Rest\AiWorkflowDraftRest;
+use PublishPress\Future\Modules\Workflows\Rest\AiWorkflowModelsRest;
 
 \defined('ABSPATH') || exit;
 
@@ -48,7 +50,7 @@ class AiWorkflowDraft implements InitializableInterface
         $rest = new AiWorkflowDraftRest(
             $this->stepTypesModel,
             $this->settings,
-            new OpenAiCompatibleClient(),
+            new WordPressAiClient(),
             new WorkflowDraftAssembler(),
             new WorkflowDraftPrompt()
         );
@@ -57,5 +59,7 @@ class AiWorkflowDraft implements InitializableInterface
             CoreHooksAbstract::ACTION_REST_API_INIT,
             [$rest, 'register']
         );
+        $modelsRest = new AiWorkflowModelsRest(new WordPressAiModelCatalog());
+        $this->hooks->addAction(CoreHooksAbstract::ACTION_REST_API_INIT, [$modelsRest, 'register']);
     }
 }

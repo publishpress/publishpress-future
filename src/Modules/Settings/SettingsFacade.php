@@ -35,7 +35,7 @@ class SettingsFacade
     public const OPTION_METABOX_CHECKBOX_LABEL = 'expirationdateMetaboxCheckboxLabel';
 
     /**
-     * Site-supplied API key for workflow drafts. Not autoloaded.
+     * Legacy workflow API key. No longer used for generation. Not autoloaded.
      * Never add this option to getAdvancedSettings(). MCP clients read that array.
      *
      * @since 4.13.0
@@ -46,6 +46,9 @@ class SettingsFacade
      * @since 4.13.0
      */
     public const OPTION_AI_WORKFLOW_MODEL = 'ppfuture_ai_workflow_model';
+
+    /** @since 4.13.0 */
+    public const OPTION_AI_WORKFLOW_PROVIDER = 'ppfuture_ai_workflow_provider';
 
     /**
      * @since 4.13.0
@@ -133,6 +136,7 @@ class SettingsFacade
                 self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION => self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION,
                 self::OPTION_AI_WORKFLOW_API_KEY => self::OPTION_AI_WORKFLOW_API_KEY,
                 self::OPTION_AI_WORKFLOW_MODEL => self::OPTION_AI_WORKFLOW_MODEL,
+                self::OPTION_AI_WORKFLOW_PROVIDER => self::OPTION_AI_WORKFLOW_PROVIDER,
                 self::OPTION_AI_WORKFLOW_BASE_URL => self::OPTION_AI_WORKFLOW_BASE_URL,
             ]
         );
@@ -482,6 +486,19 @@ class SettingsFacade
     public function setAiWorkflowModel(string $value): void
     {
         $this->options->updateOption(self::OPTION_AI_WORKFLOW_MODEL, $value);
+    }
+
+    /** @since 4.13.0 */
+    public function getAiWorkflowProvider(): string
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_PROVIDER, '');
+        return is_string($value) ? $value : '';
+    }
+
+    /** @since 4.13.0 */
+    public function setAiWorkflowProvider(string $value): void
+    {
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_PROVIDER, $value);
     }
 
     /**

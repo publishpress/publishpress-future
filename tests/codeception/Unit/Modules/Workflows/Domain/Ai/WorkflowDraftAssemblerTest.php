@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for assembling a workflow draft from a model proposal.
+ * Verify strict blueprint compilation and native branch graphs.
  *
  * @package     PublishPress\Future
  * @author      PublishPress
@@ -12,357 +12,317 @@
 namespace unit\Modules\Workflows\Domain\Ai;
 
 use Codeception\Test\Unit;
+use InvalidArgumentException;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftAssembler;
+use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftPrompt;
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ChangePostStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostUpdate;
+use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 
-/**
- * @since 4.13.0
- */
 class WorkflowDraftAssemblerTest extends Unit
 {
-    /**
-     * @var \UnitTester
-     */
-    protected $tester;
-
-    /**
-     * @return array<string, array<string, mixed>>
-     */
-    private function catalog(): array
+    private function catalog(bool $pro = true): array
     {
-        return [
-            'trigger/core.post-published' => [
-                'elementaryType' => 'trigger',
-                'reactFlowType' => 'trigger',
-                'baseSlug' => 'onPostPublish',
-                'version' => 1,
-                'fields' => [
-                    'postQuery' => [
-                        'type' => 'postFilter',
-                        'default' => [
-                            'postSource' => 'custom',
-                            'postType' => ['post'],
-                        ],
-                    ],
-                ],
-            ],
-            'advanced/core.schedule' => [
-                'elementaryType' => 'advanced',
-                'reactFlowType' => 'generic',
-                'baseSlug' => 'scheduleDelay',
-                'version' => 1,
-                'fields' => [
-                    'schedule' => [
-                        'type' => 'schedule',
-                        'default' => [],
-                    ],
-                ],
-            ],
-            'action/core.send-email' => [
-                'elementaryType' => 'action',
-                'reactFlowType' => 'generic',
-                'baseSlug' => 'sendEmail',
-                'version' => 2,
-                'fields' => [
-                    'recipient' => [
-                        'type' => 'expression',
-                        'default' => [
-                            'expression' => 'admin@example.com',
-                        ],
-                    ],
-                ],
-            ],
-        ];
+        return (new StepCatalog())->build([new OnPostPublish(), new OnPostUpdate(), new ScheduleDelay(),
+            new ChangePostStatus(), new SendEmail(), new Conditional()], $pro);
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_build_a_trigger_then_an_action_with_an_edge_and_draft_ready_flow(): void
+    private function email(string $subject = 'Review'): array
     {
-        $result = (new WorkflowDraftAssembler())->assemble(
-            [
-                'title' => '  <b>Publish</b>  later  ',
-                'description' => '<i>After</i> publish',
-                'nodes' => [
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [
-                            'postQuery' => [
-                                'postType' => ['post', 'page'],
-                            ],
-                        ],
-                    ],
-                    [
-                        'name' => 'action/core.send-email',
-                        'settings' => [
-                            'recipient' => 'editor@example.com',
-                        ],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
+        return ['type' => 'email.send', 'with' => ['to' => ['ref' => 'site.admin_email'],
+            'subject' => $subject, 'message' => 'Please review.']];
+    }
 
-        $this->assertTrue($result['ok']);
-        $this->assertSame('', $result['error']);
-        $this->assertSame('Publish later', $result['title']);
-        $this->assertSame('After publish', $result['description']);
-        $this->assertArrayNotHasKey('editorVersion', $result['flow']);
-        $this->assertSame(['x' => 360, 'y' => 80, 'zoom' => 1], $result['flow']['viewport']);
-        $this->assertCount(2, $result['flow']['nodes']);
-        $this->assertCount(1, $result['flow']['edges']);
+    private function blueprint(): array
+    {
+        return ['version' => 1, 'title' => 'Review posts',
+            'trigger' => ['type' => 'post.published', 'with' => ['post_types' => ['post', 'page']]],
+            'steps' => [ ['type' => 'wait', 'with' => ['for' => '7 days']],
+                ['type' => 'post.set_status', 'with' => ['post' => ['ref' => 'event.post'], 'status' => 'draft']]]];
+    }
 
-        $trigger = $result['flow']['nodes'][0];
-        $action = $result['flow']['nodes'][1];
-
-        $this->assertSame('onPostPublish_1', $trigger['id']);
-        $this->assertSame('trigger', $trigger['type']);
-        $this->assertSame(['x' => 0, 'y' => 0], $trigger['position']);
-        $this->assertSame(['x' => 0, 'y' => 0], $trigger['positionAbsolute']);
-        $this->assertSame(160, $trigger['width']);
-        $this->assertSame(68, $trigger['height']);
-        $this->assertSame('trigger/core.post-published', $trigger['data']['name']);
-        $this->assertSame('trigger', $trigger['data']['elementaryType']);
-        $this->assertSame(1, $trigger['data']['version']);
-        $this->assertSame('onPostPublish1', $trigger['data']['slug']);
-        $this->assertSame(['post', 'page'], $trigger['data']['settings']['postQuery']['postType']);
-        $this->assertSame('custom', $trigger['data']['settings']['postQuery']['postSource']);
-
-        $this->assertSame('sendEmail_2', $action['id']);
-        $this->assertSame('generic', $action['type']);
-        $this->assertSame(['x' => 0, 'y' => 140], $action['position']);
-        $this->assertSame('sendEmail2', $action['data']['slug']);
-        $this->assertSame(
-            ['expression' => 'editor@example.com'],
-            $action['data']['settings']['recipient']
-        );
-
-        $this->assertSame(
-            [
-                'source' => 'onPostPublish_1',
-                'target' => 'sendEmail_2',
-                'sourceHandle' => 'output',
-                'targetHandle' => 'input',
-                'type' => 'genericEdge',
-                'id' => 'onPostPublish_1-output-sendEmail_2-input',
-                'markerEnd' => ['type' => 'arrowclosed'],
-            ],
-            $result['flow']['edges'][0]
+    private function compile(array|string $blueprint, bool $pro = true): array
+    {
+        return (new WorkflowDraftAssembler())->assemble(
+            is_string($blueprint) ? $blueprint : json_encode($blueprint, JSON_THROW_ON_ERROR),
+            $this->catalog($pro), new CompilationContext(['post', 'page'], ['publish', 'draft', 'private'])
         );
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_reject_an_unknown_node_name(): void
+    private function condition(array $then = [], array $else = []): array
     {
-        $result = (new WorkflowDraftAssembler())->assemble(
-            [
-                'title' => 'Broken',
-                'description' => 'Has an unknown step',
-                'nodes' => [
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [],
-                    ],
-                    [
-                        'name' => 'action/missing.step',
-                        'settings' => [],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
-
-        $this->assertFalse($result['ok']);
-        $this->assertStringContainsString('action/missing.step', $result['error']);
-        $this->assertSame([], $result['flow']);
+        return ['if' => ['left' => ['ref' => 'event.post.type'], 'op' => 'eq', 'right' => 'post'],
+            'then' => $then, 'else' => $else];
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_reject_a_trigger_that_is_not_first(): void
+    public function test_should_compile_native_settings_and_concrete_references_deterministically(): void
     {
-        $result = (new WorkflowDraftAssembler())->assemble(
-            [
-                'title' => 'Backwards',
-                'description' => 'Action before trigger',
-                'nodes' => [
-                    [
-                        'name' => 'action/core.send-email',
-                        'settings' => [],
-                    ],
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame('The workflow must start with exactly one trigger.', $result['error']);
-        $this->assertSame([], $result['flow']);
+        $result = $this->compile($this->blueprint());
+        $this->assertTrue($result['ok'], $result['error']);
+        $this->assertSame($result, $this->compile($this->blueprint()));
+        $nodes = $result['flow']['nodes'];
+        $this->assertSame(['post', 'page'], $nodes[0]['data']['settings']['postQuery']['postType']);
+        $this->assertSame('+7 days', $nodes[1]['data']['settings']['schedule']['dateOffset']);
+        $this->assertSame('single', $nodes[1]['data']['settings']['schedule']['recurrence']);
+        $this->assertSame('step', $nodes[1]['data']['settings']['schedule']['dateSource']);
+        $this->assertSame(['variable' => 'onPostPublish1.postAfter'], $nodes[2]['data']['settings']['post']);
+        $this->assertSame(['status' => 'draft'], $nodes[2]['data']['settings']['newStatus']);
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_reject_more_than_8_nodes(): void
+    public function test_should_parse_yaml_and_compile_updated_trigger_and_email_references(): void
     {
-        $nodes = [];
+        $result = $this->compile(<<<'YAML'
+version: 1
+title: Review updates
+trigger:
+  type: post.updated
+  with: {post_types: [post]}
+steps:
+  - type: email.send
+    with:
+      to: {ref: site.admin_email}
+      subject: {ref: event.post.title}
+      message: |
+        Please review this update.
+        Thank you.
+YAML);
+        $this->assertTrue($result['ok'], $result['error']);
+        $settings = $result['flow']['nodes'][1]['data']['settings'];
+        $this->assertSame('{{global.site.admin_email}}', $settings['recipient']['expression']);
+        $this->assertSame('{{onPostUpdate1.postAfter.title}}', $settings['subject']['expression']);
+        $this->assertStringContainsString("\n", $settings['message']['expression']);
+    }
 
-        for ($index = 0; $index < 9; $index++) {
-            $nodes[] = [
-                'name' => 'trigger/core.post-published',
-                'settings' => [],
-            ];
+    public function test_should_reject_invalid_blueprints_with_paths_and_no_partial_flow(): void
+    {
+        $cases = [];
+        $base = $this->blueprint();
+        $case = $base; $case['version'] = 2; $cases[] = [$case, 'version'];
+        $case = $base; $case['nodes'] = []; $cases[] = [$case, 'nodes'];
+        $case = $base; unset($case['title']); $cases[] = [$case, 'title'];
+        $case = $base; $case['description'] = null; $cases[] = [$case, 'description'];
+        $case = $base; $case['trigger']['type'] = 'email.send'; $cases[] = [$case, 'trigger.type'];
+        $case = $base; $case['steps'][] = $case['trigger']; $cases[] = [$case, 'steps[2].type'];
+        $case = $base; $case['steps'][0]['type'] = 'cart.refund'; $cases[] = [$case, 'steps[0].type'];
+        $case = $base; $case['steps'][0]['with']['for'] = '-7 days'; $cases[] = [$case, 'steps[0].with.for'];
+        $case = $base; $case['steps'][0]['with']['extra'] = true; $cases[] = [$case, 'steps[0].with.extra'];
+        $case = $base; $case['steps'][0]['with'] = []; $cases[] = [$case, 'steps[0].with.for'];
+        $case = $base; $case['steps'][0]['with'] = null; $cases[] = [$case, 'steps[0].with'];
+        $case = $base; $case['steps'][1]['with']['status'] = 'invented'; $cases[] = [$case, 'steps[1].with.status'];
+        $case = $base; unset($case['steps'][1]['with']['post']); $cases[] = [$case, 'steps[1].with.post'];
+        $case = $base; $case['steps'][1]['with']['post'] = ['ref' => 'site.admin_email']; $cases[] = [$case, 'expected post'];
+        $case = $base; $case['steps'][1]['with']['post'] = ['ref' => 'missing']; $cases[] = [$case, 'out-of-scope'];
+        $case = $base; $case['trigger']['with']['post_types'] = ['unknown']; $cases[] = [$case, 'unknown post type'];
+        $case = $base; $case['steps'] = []; $cases[] = [$case, 'steps'];
+        $case = $base; $case['steps'] = array_fill(0, 32, $this->email()); $cases[] = [$case, '32 nodes'];
+        $case = $base; $case['steps'] = [$this->email('{{global.site.admin_email}}')]; $cases[] = [$case, 'typed {ref: name}'];
+        $case = $base; $case['steps'] = [$this->email()]; $case['steps'][0]['with']['to'] = 'bad-email'; $cases[] = [$case, 'invalid email'];
+        $case = $base; $case['steps'] = [$this->email()]; $case['steps'][0]['with']['to'] = ['ref' => 'event.post.title']; $cases[] = [$case, 'expected email'];
+        $case = $base; array_pop($case['steps']); $cases[] = [$case, 'hasOutgoingConnection'];
+        foreach ($cases as [$blueprint, $error]) {
+            $result = $this->compile($blueprint);
+            $this->assertFalse($result['ok'], json_encode($blueprint));
+            $this->assertStringContainsString($error, $result['error']);
+            $this->assertSame([], $result['flow']);
         }
-
-        $result = (new WorkflowDraftAssembler())->assemble(
-            [
-                'title' => 'Too long',
-                'description' => 'Nine steps',
-                'nodes' => $nodes,
-            ],
-            $this->catalog()
-        );
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame('A workflow must contain between 1 and 8 steps.', $result['error']);
-        $this->assertSame([], $result['flow']);
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_keep_schedule_date_offset_only_when_it_matches(): void
+    public function test_should_reject_unsafe_ambiguous_oversized_and_deep_yaml(): void
+    {
+        foreach (["title: One\ntitle: Two", 'a: !php/object test', "a: &value test\nb: *value",
+            "a: &value [1]\nb: *value", "---\ntitle: One\n---\ntitle: Two", 'title: !!str test',
+            str_repeat('a', 32769), 'a: ' . str_repeat('[', 40) . '1' . str_repeat(']', 40),
+            'Not a workflow', '```yaml\nversion: 1\n```'] as $yaml) {
+            $result = $this->compile($yaml);
+            $this->assertFalse($result['ok']);
+            $this->assertSame([], $result['flow']);
+        }
+    }
+
+    public function test_should_compile_nested_branches_shared_continuations_and_empty_paths(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [$this->condition(
+            [['type' => 'wait', 'with' => ['for' => '1 hour']], $this->condition([$this->email('Nested')])],
+            [$this->email('Else')]), $this->email('Continuation')];
+        $result = $this->compile($blueprint);
+        $this->assertTrue($result['ok'], $result['error']);
+        $nodes = $result['flow']['nodes'];
+        $this->assertSame(['==' => [['var' => 'onPostPublish1.postAfter.type'], 'post']],
+            $nodes[1]['data']['settings']['conditions']['json']);
+        $incoming = array_values(array_filter($result['flow']['edges'], static fn($edge) => $edge['target'] === $nodes[6]['id']));
+        $this->assertCount(3, $incoming);
+        $this->assertSame(['output', 'false', 'output'], array_column($incoming, 'sourceHandle'));
+        $this->assertNotSame($nodes[2]['position']['x'], $nodes[5]['position']['x']);
+    }
+
+    public function test_should_reject_pro_conditions_and_omit_them_from_the_catalog(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [$this->condition([$this->email()]), $this->email()];
+        $this->assertFalse($this->compile($blueprint, false)['ok']);
+        $this->assertArrayNotHasKey('if', $this->catalog(false));
+        $this->assertArrayHasKey('if', $this->catalog(true));
+        $blueprint['steps'][0]['then'] = null;
+        $invalid = $this->compile($blueprint);
+        $this->assertFalse($invalid['ok']);
+        $this->assertStringContainsString('steps[0].then', $invalid['error']);
+    }
+
+    public function test_should_type_check_conditions(): void
+    {
+        foreach ([
+            ['left' => ['ref' => 'event.post'], 'op' => 'eq', 'right' => 'post'],
+            ['left' => ['ref' => 'event.post.id'], 'op' => 'eq', 'right' => '1'],
+            ['left' => ['ref' => 'event.post.id'], 'op' => 'eq', 'right' => ['ref' => 'event.post.title']],
+            ['left' => ['ref' => 'event.post.type'], 'op' => 'invalid', 'right' => 'post'],
+            ['left' => ['ref' => 'event.post.type'], 'op' => 'eq'],
+        ] as $condition) {
+            $blueprint = $this->blueprint();
+            $blueprint['steps'] = [['if' => $condition, 'then' => [$this->email()]], $this->email()];
+            $this->assertFalse($this->compile($blueprint)['ok']);
+        }
+    }
+
+    public function test_should_scope_outputs_and_allow_earlier_outputs_in_the_same_branch(): void
+    {
+        $wait = ['id' => 'delay', 'type' => 'wait', 'with' => ['for' => '1 hour']];
+        $email = $this->email(); $email['with']['subject'] = ['ref' => 'steps.delay.repeat_count'];
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [$this->condition([$wait, $email]), $this->email()];
+        $valid = $this->compile($blueprint);
+        $this->assertTrue($valid['ok'], $valid['error']);
+        $blueprint['steps'][0]['else'] = [$email];
+        $this->assertFalse($this->compile($blueprint)['ok']);
+        $blueprint['steps'][0]['else'] = []; $blueprint['steps'][] = $email;
+        $this->assertFalse($this->compile($blueprint)['ok']);
+        $blueprint['steps'] = [$email, $wait, $this->email()];
+        $this->assertFalse($this->compile($blueprint)['ok']);
+    }
+
+    public function test_should_bound_nested_branches_and_reset_after_failed_compilation(): void
+    {
+        $nested = $this->email();
+        for ($depth = 0; $depth < 10; $depth++) { $nested = $this->condition([$nested]); }
+        $blueprint = $this->blueprint(); $blueprint['steps'] = [$nested, $this->email()];
+        $this->assertFalse($this->compile($blueprint)['ok']);
+        $assembler = new WorkflowDraftAssembler();
+        $context = new CompilationContext(['post', 'page'], ['draft', 'publish']);
+        $this->assertFalse($assembler->assemble('bad', $this->catalog(), $context)['ok']);
+        $this->assertTrue($assembler->assemble(json_encode($this->blueprint()), $this->catalog(), $context)['ok']);
+        $this->assertTrue($assembler->assemble(json_encode($this->blueprint()), $this->catalog(), $context)['ok']);
+    }
+
+    public function test_should_trace_compiled_nodes_and_keep_partial_results_when_validation_fails(): void
     {
         $assembler = new WorkflowDraftAssembler();
-        $valid = $assembler->assemble(
-            [
-                'title' => 'Wait',
-                'description' => 'Wait a week',
-                'nodes' => [
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [],
-                    ],
-                    [
-                        'name' => 'advanced/core.schedule',
-                        'settings' => [
-                            'schedule' => [
-                                'whenToRun' => 'date',
-                                'dateOffset' => '+7 days',
-                                'priority' => 1,
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
-        $schedule = $valid['flow']['nodes'][1]['data']['settings']['schedule'];
-
-        $this->assertTrue($valid['ok']);
-        $this->assertSame('+7 days', $schedule['dateOffset']);
-        $this->assertSame('offset', $schedule['whenToRun']);
-        $this->assertSame(10, $schedule['priority']);
-
-        $invalid = $assembler->assemble(
-            [
-                'title' => 'Wait',
-                'description' => 'Bad offset',
-                'nodes' => [
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [],
-                    ],
-                    [
-                        'name' => 'advanced/core.schedule',
-                        'settings' => [
-                            'schedule' => [
-                                'whenToRun' => 'date',
-                                'dateOffset' => 'tomorrow',
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
-        $fallback = $invalid['flow']['nodes'][1]['data']['settings']['schedule'];
-
-        $this->assertTrue($invalid['ok']);
-        $this->assertSame('+1 day', $fallback['dateOffset']);
-        $this->assertSame('offset', $fallback['whenToRun']);
+        $blueprint = $this->blueprint();
+        $context = new CompilationContext(['post', 'page'], ['publish', 'draft']);
+        $yaml = json_encode($blueprint, JSON_THROW_ON_ERROR);
+        $normal = $assembler->assemble($yaml, $this->catalog(), $context);
+        $this->assertArrayNotHasKey('debug', $normal);
+        $debug = $assembler->assemble($yaml, $this->catalog(), $context, true);
+        $this->assertTrue($debug['ok']);
+        $this->assertSame($yaml, $debug['debug']['blueprint']);
+        $this->assertSame($blueprint, $debug['debug']['parsed']);
+        $this->assertCount(3, $debug['debug']['nodes']);
+        $this->assertSame($normal['flow']['nodes'], array_column($debug['debug']['nodes'], 'node'));
+        $this->assertSame(['trigger', 'steps[0]', 'steps[1]'], array_column($debug['debug']['nodes'], 'path'));
+        $blueprint['steps'][1]['with']['status'] = 'unknown';
+        $failed = $assembler->assemble(json_encode($blueprint, JSON_THROW_ON_ERROR), $this->catalog(), $context, true);
+        $this->assertFalse($failed['ok']);
+        $this->assertSame('failed', $failed['debug']['nodes'][2]['status']);
+        $this->assertSame($failed['error'], $failed['debug']['nodes'][2]['error']);
+        $parseFailure = $assembler->assemble('invalid', $this->catalog(), $context, true);
+        $this->assertSame([], $parseFailure['debug']['nodes']);
+        $this->assertFalse($parseFailure['ok']);
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_drop_unknown_setting_keys(): void
+    public function test_should_build_prompt_from_the_compiler_contracts(): void
     {
-        $result = (new WorkflowDraftAssembler())->assemble(
-            [
-                'title' => 'Mail',
-                'description' => 'Drops extra keys',
-                'nodes' => [
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [
-                            'leaked' => 'secret',
-                        ],
-                    ],
-                    [
-                        'name' => 'action/core.send-email',
-                        'settings' => [
-                            'recipient' => 'editor@example.com',
-                            'leaked' => 'secret',
-                        ],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
-
-        $this->assertTrue($result['ok']);
-        $this->assertArrayNotHasKey('leaked', $result['flow']['nodes'][0]['data']['settings']);
-        $this->assertArrayNotHasKey('leaked', $result['flow']['nodes'][1]['data']['settings']);
-        $this->assertArrayHasKey('recipient', $result['flow']['nodes'][1]['data']['settings']);
+        $messages = (new WorkflowDraftPrompt())->messages('Review posts.', $this->catalog());
+        $this->assertStringContainsString('YAML workflow blueprint', $messages[0]['content']);
+        foreach ((new StepCatalog())->describe($this->catalog()) as $contract) {
+            $this->assertStringContainsString(json_encode($contract), $messages[0]['content']);
+        }
+        $this->assertSame('Review posts.', $messages[1]['content']);
+        $free = (new WorkflowDraftPrompt())->messages(str_repeat('é', 2000), $this->catalog(false));
+        $this->assertSame(str_repeat('é', 2000), $free[1]['content']);
+        $this->assertStringNotContainsString('Conditional example', $free[0]['content']);
     }
 
-    /**
-     * @since 4.13.0
-     */
-    public function test_should_store_expression_string_as_expression_object(): void
+    public function test_should_publish_a_conditional_example_that_compiles_without_internal_wrappers(): void
     {
-        $result = (new WorkflowDraftAssembler())->assemble(
-            [
-                'title' => 'Mail',
-                'description' => 'Expression string',
-                'nodes' => [
-                    [
-                        'name' => 'trigger/core.post-published',
-                        'settings' => [],
-                    ],
-                    [
-                        'name' => 'action/core.send-email',
-                        'settings' => [
-                            'recipient' => '<b>editor@example.com</b>',
-                        ],
-                    ],
-                ],
-            ],
-            $this->catalog()
-        );
+        $contracts = (new StepCatalog())->describe($this->catalog());
+        $contract = array_values(array_filter($contracts, static fn(array $item): bool => $item['name'] === 'if'))[0];
+        $this->assertArrayNotHasKey('parameters', $contract);
+        foreach ($contract['examples'] as $example) {
+            $blueprint = $this->blueprint();
+            $blueprint['steps'] = [$example, $this->email()];
+            $result = $this->compile($blueprint);
+            $this->assertTrue($result['ok'], $result['error']);
+            $this->assertSame(['==' => [['var' => 'onPostPublish1.postAfter.type'], 'post']],
+                $result['flow']['nodes'][1]['data']['settings']['conditions']['json']);
+        }
+    }
 
-        $this->assertTrue($result['ok']);
-        $this->assertSame(
-            ['expression' => 'editor@example.com'],
-            $result['flow']['nodes'][1]['data']['settings']['recipient']
-        );
+    public function test_should_report_the_blueprint_path_for_an_invalid_condition_wrapper(): void
+    {
+        $blueprint = $this->blueprint();
+        $condition = $this->condition();
+        $condition['if'] = ['condition' => $condition['if']];
+        $blueprint['steps'] = [$condition, $this->email()];
+        $result = $this->compile($blueprint);
+        $this->assertFalse($result['ok']);
+        $this->assertSame('steps[0].if.condition: unknown condition field; expected only left, op, right', $result['error']);
+    }
+
+    public function test_should_bound_the_existing_engines_routine_tree_expansion(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = array_fill(0, 12, $this->condition());
+        $blueprint['steps'][] = $this->email();
+        $result = $this->compile($blueprint);
+        $this->assertFalse($result['ok']);
+        $this->assertStringContainsString('2048 steps', $result['error']);
+    }
+
+    public function test_should_use_extension_metadata_and_omit_steps_without_language_support(): void
+    {
+        $email = new class extends SendEmail {
+            public static function getNodeTypeName(): string
+            {
+                return 'action/example.notify';
+            }
+
+            public function getHandleSchema(): array
+            {
+                return ['target' => [['id' => 'entry']], 'source' => [['id' => 'next']]];
+            }
+        };
+        $catalog = (new StepCatalog())->build([
+            new OnPostPublish(), $email, $this->createMock(StepTypeInterface::class),
+        ], false);
+        $this->assertCount(2, $catalog);
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [$this->email(), $this->email()];
+        $result = (new WorkflowDraftAssembler())->assemble(json_encode($blueprint), $catalog,
+            new CompilationContext(['post', 'page'], ['draft']));
+        $this->assertTrue($result['ok'], $result['error']);
+        $this->assertSame('action/example.notify', $result['flow']['nodes'][1]['data']['name']);
+        $this->assertSame('entry', $result['flow']['edges'][0]['targetHandle']);
+        $this->assertSame('next', $result['flow']['edges'][1]['sourceHandle']);
+    }
+
+    public function test_should_reject_duplicate_language_names(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new StepCatalog())->build([new SendEmail(), new SendEmail()], false);
     }
 }

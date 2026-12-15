@@ -18,6 +18,8 @@ use PublishPress\Future\Framework\Logger\LoggerInterface;
 use PublishPress\Future\Modules\Settings\SettingsFacade;
 use PublishPress\Future\Modules\Workflows\Rest\AiWorkflowDraftRest;
 use PublishPress\Future\Modules\Workflows\Rest\RestApiV1;
+use PublishPress\Future\Modules\Workflows\Infrastructure\Ai\WordPressAiClient;
+use PublishPress\Future\Modules\Workflows\Infrastructure\Ai\WordPressAiSetup;
 use Throwable;
 
 \defined('ABSPATH') || exit;
@@ -253,14 +255,16 @@ class WorkflowsList implements InitializableInterface
             true
         );
 
+        $aiSetup = (new WordPressAiSetup())->getAction();
+
         wp_localize_script(
             'pp-future-workflows-list-create-with-ai',
             'ppFutureWorkflowAiDraft',
             [
                 'restUrl' => rest_url(RestApiV1::BASE_PATH . AiWorkflowDraftRest::ROUTE),
                 'nonce' => wp_create_nonce('wp_rest'),
-                'configured' => $this->settingsFacade->getAiWorkflowApiKeyConfigured(),
-                'settingsUrl' => admin_url('admin.php?page=publishpress-future-settings&tab=advanced'),
+                'configured' => (new WordPressAiClient())->isAvailable(),
+                'settingsUrl' => $aiSetup['url'],
                 'i18n' => [
                     'button' => __('Create with AI', 'post-expirator'),
                     'title' => __('Create with AI', 'post-expirator'),
@@ -271,11 +275,13 @@ class WorkflowsList implements InitializableInterface
                     ),
                     'cancel' => __('Cancel', 'post-expirator'),
                     'create' => __('Create', 'post-expirator'),
+                    'creating' => __('Creating…', 'post-expirator'),
+                    'processing' => __('Creating your workflow. This may take a moment.', 'post-expirator'),
                     'notConfigured' => __(
-                        'Add an API key before creating a workflow with AI.',
+                        'Connect an AI provider in WordPress before creating a workflow with AI.',
                         'post-expirator'
                     ),
-                    'settingsLink' => __('Open AI settings', 'post-expirator'),
+                    'settingsLink' => $aiSetup['label'],
                     'failed' => __('The workflow draft could not be created.', 'post-expirator'),
                 ],
             ]

@@ -2,6 +2,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Changed: The minimum supported WordPress version is now 7.0.
+
+- Changed: AI workflow creation uses WordPress AI provider connections. Future settings list available models grouped by provider and link to Connections or offer installation of the official OpenAI adapter, without a separate API-key field.
+
+- Changed: AI workflow drafts now compile a versioned blueprint with validated parameters, scoped references, and Pro conditional branches before saving an inactive workflow. PublishPress Cart order creation and order-total comparisons are available to the blueprint generator.
+
+- Fixed: AI workflow creation now explains when the model provider's API credit is exhausted instead of asking users to retry a failed request.
+
+- Added: AI workflow creation shows processing progress, offers an optional Workflow Blueprint debug panel with each compiled node, and limits requests to 2,048 output tokens and a 16 KiB prompt.
+
+- Fixed: The workflow editor uses a relative REST path so workflows load correctly with WordPress 7.2.
+
 - Fixed: MCP settings updates only accept fields and choices available in Future's native settings. Updates preserve omitted values, honor site restrictions, and no longer expose the retired compression toggle.
 
 [4.13.0] - 10 Dec, 2026

@@ -1,13 +1,25 @@
 <?php
 
+/**
+ * SendEmail workflow step definition.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class SendEmail implements StepTypeInterface
+class SendEmail implements StepTypeInterface, WorkflowLanguageStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -197,5 +209,34 @@ class SendEmail implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+
+    /** @since 4.13.0 */
+    public function getLanguageDefinition(): array
+    {
+        return [
+            'name' => 'email.send',
+            'parameters' => [
+                'to' => ['type' => 'email', 'required' => true, 'description' => 'Email list or an email reference.'],
+                'subject' => ['type' => 'expression', 'required' => true, 'description' => 'Text or a scalar reference.'],
+                'message' => ['type' => 'expression', 'required' => true, 'description' => 'Text or a scalar reference.'],
+            ],
+            'examples' => [[
+                'to' => ['ref' => 'site.admin_email'],
+                'subject' => 'Review content',
+                'message' => 'Please review the published content.',
+            ]],
+        ];
+    }
+
+    /** @since 4.13.0 */
+    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        return [
+            'recipient' => FieldCompiler::expression($parameters['to'], $context, 'to', 'email'),
+            'subject' => FieldCompiler::expression($parameters['subject'], $context, 'subject'),
+            'message' => FieldCompiler::expression($parameters['message'], $context, 'message'),
+        ];
     }
 }

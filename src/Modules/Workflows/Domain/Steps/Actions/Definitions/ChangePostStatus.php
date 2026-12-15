@@ -1,13 +1,25 @@
 <?php
 
+/**
+ * ChangePostStatus workflow step definition.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class ChangePostStatus implements StepTypeInterface
+class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -170,5 +182,28 @@ class ChangePostStatus implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+
+    /** @since 4.13.0 */
+    public function getLanguageDefinition(): array
+    {
+        return [
+            'name' => 'post.set_status',
+            'parameters' => [
+                'post' => ['type' => 'post', 'required' => true, 'description' => 'A typed post reference.'],
+                'status' => ['type' => 'status', 'required' => true, 'description' => 'A registered post status slug.'],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'status' => 'draft']],
+        ];
+    }
+
+    /** @since 4.13.0 */
+    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        return [
+            'post' => ['variable' => $context->resolve($parameters['post'], 'post', 'post')],
+            'newStatus' => ['status' => $context->status($parameters['status'])],
+        ];
     }
 }

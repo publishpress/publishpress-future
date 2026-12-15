@@ -1,13 +1,25 @@
 <?php
 
+/**
+ * Conditional workflow step definition.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class Conditional implements StepTypeInterface
+class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -159,5 +171,29 @@ class Conditional implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+
+    /** @since 4.13.0 */
+    public function getLanguageDefinition(): array
+    {
+        return [
+            'name' => 'if',
+            'syntax' => '{if: {left: {ref: name}, op: eq, right: value}, then: [...], else: [...]}',
+            'parameters' => [
+                'condition' => ['type' => 'condition', 'required' => true,
+                    'description' => 'Typed scalar comparison: left reference, op (eq/neq/gt/gte/lt/lte), right value.'],
+            ],
+            'examples' => [[
+                'if' => ['left' => ['ref' => 'event.post.type'], 'op' => 'eq', 'right' => 'post'],
+                'then' => [], 'else' => [],
+            ]],
+        ];
+    }
+
+    /** @since 4.13.0 */
+    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        return ['conditions' => FieldCompiler::condition($parameters['condition'], $context)];
     }
 }

@@ -211,7 +211,7 @@ class PostResolver implements VariableResolverInterface
                 'id',
                 'ID',
                 'post_title',
-                'title  ',
+                'title',
                 'post_name',
                 'slug',
                 'post_content',

@@ -1,0 +1,134 @@
+<?php
+
+/**
+ * Shared workflow language field validation and native representations.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
+namespace PublishPress\Future\Modules\Workflows\Domain\Language;
+
+\defined('ABSPATH') || exit;
+
+class FieldCompiler
+{
+    /**
+     * Reject unknown, missing, and incorrectly typed parameters using the node contract.
+     *
+     * @param array<string, mixed> $parameters
+     * @param array<string, array<string, mixed>> $schema
+     *
+     * @since 4.13.0
+     */
+    public static function validate(array $parameters, array $schema, CompilationContext $context): void
+    {
+        foreach ($parameters as $name => $value) {
+            if (! isset($schema[$name])) {
+                $context->fail((string) $name, 'unknown parameter');
+            }
+            $valid = match ($schema[$name]['type']) {
+                'string', 'duration', 'status' => is_string($value),
+                'post_types' => is_array($value),
+                'post' => is_array($value),
+                'expression', 'email' => is_array($value) || is_string($value),
+                'condition' => is_array($value),
+                default => false,
+            };
+            if (! $valid) {
+                $context->fail((string) $name, 'invalid parameter type');
+            }
+        }
+        foreach ($schema as $name => $definition) {
+            if (($definition['required'] ?? false) && ! array_key_exists($name, $parameters)) {
+                $context->fail($name, 'required parameter');
+            }
+        }
+    }
+
+    /**
+     * @return array{expression: string}
+     * @since 4.13.0
+     */
+    public static function expression(mixed $value, CompilationContext $context, string $field, string $type = 'scalar'): array
+    {
+        if (is_array($value)) {
+            return ['expression' => '{{' . $context->resolve($value, $type, $field) . '}}'];
+        }
+        if (! is_string($value) || trim($value) === '' || strlen($value) > 4000) {
+            $context->fail($field, 'expected nonempty text, at most 4000 bytes');
+        }
+        // Raw editor expressions are intentionally outside the language.
+        if (str_contains($value, '{{') || str_contains($value, '}}')) {
+            $context->fail($field, 'use typed {ref: name} references instead of editor expressions');
+        }
+        if ($type === 'email') {
+            foreach (explode(',', $value) as $email) {
+                if (filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false) {
+                    $context->fail($field, 'invalid email address');
+                }
+            }
+        }
+        return ['expression' => $value];
+    }
+
+    /**
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public static function duration(string $value, CompilationContext $context): array
+    {
+        if (preg_match('/^([1-9][0-9]{0,3}) (minute|hour|day|week|month)s?$/D', $value, $matches) !== 1) {
+            $context->fail('for', 'expected a positive duration, such as "7 days"');
+        }
+        return [
+            'whenToRun' => 'offset', 'dateSource' => 'step', 'recurrence' => 'single',
+            'repeatUntil' => 'forever', 'repeatInterval' => 3600, 'repeatIntervalUnit' => 'seconds',
+            'repeatTimes' => 1, 'unique' => true, 'priority' => 10,
+            'dateOffset' => '+' . $matches[1] . ' ' . $matches[2] . ($matches[1] === '1' ? '' : 's'),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $condition
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public static function condition(array $condition, CompilationContext $context): array
+    {
+        $unknown = array_diff(array_keys($condition), ['left', 'op', 'right']);
+        if ($unknown !== []) {
+            $context->fail((string) reset($unknown), 'unknown condition field; expected only left, op, right');
+        }
+        foreach (['left', 'op', 'right'] as $key) {
+            if (! array_key_exists($key, $condition)) {
+                $context->fail($key, 'required condition field');
+            }
+        }
+        $operators = ['eq' => '==', 'neq' => '!=', 'gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<='];
+        $operator = is_string($condition['op']) ? ($operators[$condition['op']] ?? null) : null;
+        if ($operator === null) {
+            $context->fail('op', 'unknown comparison operator');
+        }
+        $type = $context->referenceType($condition['left'], 'left');
+        $left = ['var' => $context->resolve($condition['left'], 'scalar', 'left')];
+        $right = $condition['right'];
+        if (is_array($right)) {
+            $right = ['var' => $context->resolve($right, $type, 'right')];
+        } else {
+            $valid = match ($type) {
+                'integer' => is_int($right),
+                'boolean' => is_bool($right),
+                default => is_string($right) && strlen($right) <= 4000,
+            };
+            if (! $valid || (is_string($right) && str_contains($right, '{{'))) {
+                $context->fail('right', 'value must match the left reference type');
+            }
+        }
+        return ['json' => [$operator => [$left, $right]],
+            'natural' => $condition['left']['ref'] . ' ' . $operator . ' '
+                . (is_array($condition['right']) ? $condition['right']['ref'] : (string) $condition['right'])];
+    }
+}
