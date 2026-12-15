@@ -4,6 +4,8 @@ import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { useReactFlow } from 'reactflow';
 import { store as workflowStore } from '../workflow-store';
+import { useAutoLayout } from '../flow-editor/auto-layout/hooks';
+import { AUTO_LAYOUT_DIRECTION_DOWN } from '../flow-editor/auto-layout/constants';
 
 // Ignore viewport and selection changes when checking whether a proposal is stale.
 export const content = ({ title, description, flow }) => JSON.stringify({
@@ -34,6 +36,7 @@ export function AiChatProvider({ children }) {
     const nextId = useRef(1);
     const { applyAiWorkflow } = useDispatch(workflowStore);
     const { fitView } = useReactFlow();
+    const applyAutoLayout = useAutoLayout();
     const workflow = useSelect((selectStore) => selectStore(workflowStore).getWorkflow(), []);
     const current = () => select(workflowStore).getWorkflow();
 
@@ -79,6 +82,7 @@ export function AiChatProvider({ children }) {
                     /* translators: 1: workflow title, 2: workflow description. */
                     __('Proposed workflow "%1$s": %2$s', 'post-expirator'), response.title, response.description || ''
                 )),
+                summary: typeof response.summary === 'string' ? response.summary : '',
                 proposal: { workflow: response, base: content(base), status: 'pending' },
             });
         } catch (failure) {
@@ -103,7 +107,8 @@ export function AiChatProvider({ children }) {
         update(id, { proposal: { ...message.proposal, status: 'applied' } });
         add({ role: 'assistant', local: true,
             content: __('Applied to the editor. Save the workflow when you are ready.', 'post-expirator') });
-        requestAnimationFrame(() => fitView({ padding: 0.2 }));
+        // Layout needs the new nodes rendered and measured first.
+        setTimeout(() => applyAutoLayout({ direction: AUTO_LAYOUT_DIRECTION_DOWN }), 300);
     };
 
     const discard = (id) => {

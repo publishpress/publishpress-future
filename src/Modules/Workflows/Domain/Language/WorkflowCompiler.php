@@ -136,10 +136,36 @@ class WorkflowCompiler
             $context = $scope->at($nodePath);
             $value = $this->mapping($value, $context);
             if (array_key_exists('keep', $value)) {
-                $this->keys($value, ['keep'], $context);
+                $this->keys($value, ['keep', 'branches'], $context);
                 $id = $this->keep($value['keep'], $context, $lane);
                 $this->connect($incoming, $id);
-                $incoming = [[$id, $this->handles[$id]['source'][0]['id']]];
+                $sources = array_column($this->handles[$id]['source'], 'id');
+                if (count($sources) === 1) {
+                    if (array_key_exists('branches', $value)) {
+                        $context->fail('branches', 'this existing step has no branches');
+                    }
+                    $incoming = [[$id, $sources[0]]];
+                    continue;
+                }
+                $branches = ! array_key_exists('branches', $value) || $value['branches'] === [] ? [] : $this->mapping($value['branches'], $context->at($nodePath . '.branches'));
+                $this->keys($branches, $sources, $context->at($nodePath . '.branches'));
+                $tails = [];
+                foreach ($sources as $position => $handle) {
+                    $branchSteps = $branches[$handle] ?? [];
+                    if (! is_array($branchSteps)) {
+                        $context->fail('branches.' . $handle, 'expected a sequence');
+                    }
+                    $tails = array_merge($tails, $this->sequence(
+                        $branchSteps,
+                        [[$id, $handle]],
+                        $catalog,
+                        $scope->at($nodePath . '.branches.' . $handle),
+                        $nodePath . '.branches.' . $handle,
+                        $depth + 1,
+                        $lane + $position
+                    ));
+                }
+                $incoming = $tails;
                 continue;
             }
             if (array_key_exists('if', $value)) {
@@ -211,7 +237,10 @@ class WorkflowCompiler
         $native['position'] = $native['positionAbsolute'] = $position;
         $this->nodes[] = $native;
         $this->kept[$label] = $id;
-        $this->handles[$id] = ['source' => [['id' => $this->preserved[$label]['source']]],
+        $this->handles[$id] = ['source' => array_map(
+            static fn(string $handle): array => ['id' => $handle],
+            $this->preserved[$label]['sources']
+        ),
             'target' => [['id' => $this->preserved[$label]['target']]]];
         return $id;
     }

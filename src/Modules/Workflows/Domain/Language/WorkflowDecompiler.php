@@ -81,7 +81,7 @@ class WorkflowDecompiler
             if ($entry === null || ! $entry['step'] instanceof WorkflowLanguageExportInterface) {
                 // Steps without blueprint support are carried through unchanged.
                 if (($node['data']['elementaryType'] ?? '') === 'trigger') {
-                    throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported trigger');
+                    throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported trigger ' . ($node['data']['name'] ?? '?'));
                 }
                 $entry = null;
             }
@@ -137,11 +137,11 @@ class WorkflowDecompiler
             }
             $sources = array_keys($this->edgeHandles[$id]['source'] ?? []);
             $targets = array_keys($this->edgeHandles[$id]['target'] ?? []);
-            if (count($sources) > 1 || count($targets) > 1) {
-                throw new InvalidArgumentException('workflow: unsupported steps with several connection points cannot be kept');
+            if (count($targets) > 1) {
+                throw new InvalidArgumentException('workflow: unsupported step ' . ($this->nodes[$id]['data']['name'] ?? '?') . ' has several inputs and cannot be kept');
             }
             $this->preserved[$this->ids[$id]] = ['node' => $this->nodes[$id],
-                'source' => $sources[0] ?? 'output', 'target' => $targets[0] ?? 'input'];
+                'sources' => $sources === [] ? ['output'] : $sources, 'target' => $targets[0] ?? 'input'];
         }
         $export = new DecompilationContext($references);
         $trigger = $triggers[0];
@@ -219,6 +219,23 @@ class WorkflowDecompiler
             }
             $this->visited[] = $id;
             $node = $this->node($id, $context);
+            if (isset($node['keep']) && count($this->preserved[$node['keep']]['sources']) > 1) {
+                // A kept step with several outputs lists the steps of each one, then rejoins like a condition.
+                $handles = $this->preserved[$node['keep']]['sources'];
+                $common = null;
+                foreach ($handles as $handle) {
+                    $reach = $this->reachable($this->next[$id][$handle] ?? null);
+                    $common = $common === null ? $reach : array_intersect($common, $reach);
+                }
+                $join = $common === [] || $common === null ? $stop : reset($common);
+                $branches = [];
+                foreach ($handles as $handle) {
+                    $branches[$handle] = $this->sequence($this->next[$id][$handle] ?? null, $join, $context, $depth + 1);
+                }
+                $steps[] = $node + ['branches' => $branches];
+                $id = $join;
+                continue;
+            }
             if (($node['type'] ?? '') !== 'if') {
                 $steps[] = $node;
                 $id = $this->successor($id);

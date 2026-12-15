@@ -127,9 +127,9 @@ export function AiAssistantSidebar() {
             </div>}
             {chat.messages.map((message) => <div key={message.id} className={`future-ai-message is-${message.role}`}>
                 <div className="future-ai-message__bubble">{message.proposal
-                    ? __('Here is a proposal. Review it, then apply it to the editor.', 'post-expirator')
+                    ? (message.summary || __('Here is a proposal. Review it, then apply it to the editor.', 'post-expirator'))
                     : message.content}</div>
-                <CopyButton text={message.content} />
+                <CopyButton text={message.summary || message.content} />
                 {message.proposal && <Proposal message={message} chat={chat} />}
             </div>)}
             {chat.busy && <div className="future-ai-message is-assistant">

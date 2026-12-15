@@ -35,6 +35,7 @@ At most 32 nodes including the trigger; at most 8 nested branches. No YAML tags,
 References are exact mappings {ref: name}, never {{expressions}}. Use references only in fields that accept them.
 The trigger contract declares event references. site.admin_email is an email reference.
 Use only explicitly declared reference names; never invent properties such as event.post.price or replace an unavailable integration trigger with a post trigger.
+A text field (such as an email subject or message) takes either plain text or exactly one {ref: name}. Text cannot embed references: never combine text and references, use lists, {{expressions}} or placeholders in one field.
 Optional step id (lowercase letters, digits, underscores, starts with a letter) exposes typed outputs as steps.id.output.
 References must exist earlier in the same sequence or an enclosing scope. Branch outputs cannot be used in siblings or after the if.
 Use a conditional only when an "if" contract is available. Syntax: {if: {left: {ref: scalar}, op: eq, right: value}, then: [...], else: [...]}.
