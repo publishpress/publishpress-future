@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { Button, Notice, Spinner } from '@wordpress/components';
-import { close, trash } from '@wordpress/icons';
+import { check, close, copy, trash } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as editorStore } from '../editor-store';
@@ -19,6 +19,34 @@ const EDIT_SUGGESTIONS = [
     () => __('Explain what this workflow does', 'post-expirator'),
     () => __('Find and fix problems in this workflow', 'post-expirator'),
 ];
+
+function CopyButton({ text }) {
+    const [copied, setCopied] = useState(false);
+    const timer = useRef(null);
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const onCopy = async () => {
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const area = document.createElement('textarea');
+                area.value = text;
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                area.remove();
+            }
+            setCopied(true);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setCopied(false), 2000);
+        } catch (failure) {
+            setCopied(false);
+        }
+    };
+    return <Button className="future-ai-message__copy" size="small" icon={copied ? check : copy}
+        label={copied ? __('Copied', 'post-expirator') : __('Copy message', 'post-expirator')}
+        showTooltip onClick={onCopy} />;
+}
 
 function Proposal({ message, chat }) {
     const { proposal } = message;
@@ -101,6 +129,7 @@ export function AiAssistantSidebar() {
                 <div className="future-ai-message__bubble">{message.proposal
                     ? __('Here is a proposal. Review it, then apply it to the editor.', 'post-expirator')
                     : message.content}</div>
+                <CopyButton text={message.content} />
                 {message.proposal && <Proposal message={message} chat={chat} />}
             </div>)}
             {chat.busy && <div className="future-ai-message is-assistant">

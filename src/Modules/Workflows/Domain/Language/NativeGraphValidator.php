@@ -22,10 +22,11 @@ class NativeGraphValidator
      *
      * @param array<string, mixed> $flow
      * @param array<string, array<string, mixed>> $catalog
+     * @param list<string> $preserved IDs of unchanged native steps without blueprint support.
      *
      * @since 4.13.0
      */
-    public function validate(array $flow, array $catalog): void
+    public function validate(array $flow, array $catalog, array $preserved = []): void
     {
         $definitions = [];
         foreach ($catalog as $entry) {
@@ -43,6 +44,9 @@ class NativeGraphValidator
                 if ($node === null) {
                     throw new InvalidArgumentException('flow: dangling connection');
                 }
+                if (in_array($node['id'], $preserved, true)) {
+                    continue;
+                }
                 $definition = $definitions[$node['data']['name']];
                 $handles = array_column($definition->getHandleSchema()[$end] ?? [], 'id');
                 if (! in_array($edge[$handle], $handles, true)) {
@@ -54,6 +58,9 @@ class NativeGraphValidator
             $successors[$edge['source']][] = $edge['target'];
         }
         foreach ($nodes as $id => $node) {
+            if (in_array($id, $preserved, true)) {
+                continue;
+            }
             $definition = $definitions[$node['data']['name']];
             $settings = $node['data']['settings'];
             foreach ($definition->getSettingsSchema() as $group) {

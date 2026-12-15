@@ -29,6 +29,21 @@ class WorkflowDecompiler
     private array $visited = [];
     /** @var array<string, string> */
     private array $ids = [];
+    /** @var array<string, array<string, array<string, true>>> */
+    private array $edgeHandles = [];
+    /** @var array<string, array<string, mixed>> */
+    private array $preserved = [];
+
+    /**
+     * Native steps without blueprint support, by the label used in `keep` entries.
+     *
+     * @return array<string, array<string, mixed>>
+     * @since 4.13.0
+     */
+    public function getPreserved(): array
+    {
+        return $this->preserved;
+    }
 
     /**
      * Reject unsupported nodes, settings and topology instead of silently changing behavior.
@@ -41,6 +56,7 @@ class WorkflowDecompiler
     public function decompile(array $workflow, array $catalog, CompilationContext $context): string
     {
         $this->nodes = $this->next = $this->entries = $this->visited = $this->ids = [];
+        $this->edgeHandles = $this->preserved = [];
         $flow = $workflow['flow'] ?? [];
         if (! is_array($flow['nodes'] ?? null) || ! array_is_list($flow['nodes'])
             || count($flow['nodes']) < 2 || count($flow['nodes']) > 32
@@ -58,15 +74,24 @@ class WorkflowDecompiler
             $slug = $node['data']['slug'] ?? null;
             $entry = $definitions[$node['data']['name'] ?? ''] ?? null;
             if (! is_string($id) || $id === '' || isset($this->nodes[$id]) || ! is_string($slug)
-                || $slug === '' || isset($slugs[$slug]) || $entry === null
-                || ! $entry['step'] instanceof WorkflowLanguageExportInterface
+                || $slug === '' || isset($slugs[$slug])
                 || ! is_array($node['data']['settings'] ?? null)) {
                 throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported node or duplicate identity');
+            }
+            if ($entry === null || ! $entry['step'] instanceof WorkflowLanguageExportInterface) {
+                // Steps without blueprint support are carried through unchanged.
+                if (($node['data']['elementaryType'] ?? '') === 'trigger') {
+                    throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported trigger');
+                }
+                $entry = null;
             }
             $slugs[$slug] = true;
             $this->nodes[$id] = $node;
             $this->entries[$id] = $entry;
             $this->ids[$id] = 'node_' . ($index + 1);
+            if ($entry === null) {
+                continue;
+            }
             if ($entry['step']->getElementaryType() === 'trigger') {
                 $triggers[] = $id;
                 foreach ($entry['contract']['references'] ?? [] as $name => $reference) {
@@ -88,13 +113,35 @@ class WorkflowDecompiler
                 || isset($this->next[$source][$handle])) {
                 throw new InvalidArgumentException('workflow: dangling or multiple connections from one handle');
             }
-            $step = $this->entries[$source]['step'];
-            $targetStep = $this->entries[$target]['step'];
-            if (! in_array($handle, array_column($step->getHandleSchema()['source'] ?? [], 'id'), true)
-                || ! in_array($edge['targetHandle'] ?? '', array_column($targetStep->getHandleSchema()['target'] ?? [], 'id'), true)) {
+            $targetHandle = $edge['targetHandle'] ?? '';
+            $step = $this->entries[$source]['step'] ?? null;
+            $targetStep = $this->entries[$target]['step'] ?? null;
+            if (
+                ($step !== null && ! in_array($handle, array_column($step->getHandleSchema()['source'] ?? [], 'id'), true))
+                || ($targetStep !== null && ! in_array($targetHandle, array_column($targetStep->getHandleSchema()['target'] ?? [], 'id'), true))
+                || ! is_string($targetHandle)
+            ) {
                 throw new InvalidArgumentException('workflow: undeclared connection handle');
             }
+            if ($step === null) {
+                $this->edgeHandles[$source]['source'][$handle] = true;
+            }
+            if ($targetStep === null) {
+                $this->edgeHandles[$target]['target'][$targetHandle] = true;
+            }
             $this->next[$source][$handle] = $target;
+        }
+        foreach ($this->entries as $id => $entry) {
+            if ($entry !== null) {
+                continue;
+            }
+            $sources = array_keys($this->edgeHandles[$id]['source'] ?? []);
+            $targets = array_keys($this->edgeHandles[$id]['target'] ?? []);
+            if (count($sources) > 1 || count($targets) > 1) {
+                throw new InvalidArgumentException('workflow: unsupported steps with several connection points cannot be kept');
+            }
+            $this->preserved[$this->ids[$id]] = ['node' => $this->nodes[$id],
+                'source' => $sources[0] ?? 'output', 'target' => $targets[0] ?? 'input'];
         }
         $export = new DecompilationContext($references);
         $trigger = $triggers[0];
@@ -108,7 +155,7 @@ class WorkflowDecompiler
         if (count($this->visited) !== count($this->nodes)) {
             throw new InvalidArgumentException('workflow: disconnected nodes cannot be represented in a blueprint');
         }
-        $compiled = (new WorkflowCompiler())->compile($blueprint, $catalog, $context);
+        $compiled = (new WorkflowCompiler())->compile($blueprint, $catalog, $context, false, $this->preserved);
         // Native IDs and layout may differ. Compare behavior using traversal order and remapped slugs.
         $variables = [];
         foreach ($this->visited as $index => $id) {
@@ -142,6 +189,9 @@ class WorkflowDecompiler
     /** @return array<string, mixed> @since 4.13.0 */
     private function node(string $id, DecompilationContext $context): array
     {
+        if ($this->entries[$id] === null) {
+            return ['keep' => $this->ids[$id]];
+        }
         return ['id' => $this->ids[$id], 'type' => $this->entries[$id]['name'],
             'with' => $this->entries[$id]['step']->decompileLanguageSettings($this->nodes[$id]['data']['settings'], $context)];
     }
@@ -169,7 +219,7 @@ class WorkflowDecompiler
             }
             $this->visited[] = $id;
             $node = $this->node($id, $context);
-            if ($node['type'] !== 'if') {
+            if (($node['type'] ?? '') !== 'if') {
                 $steps[] = $node;
                 $id = $this->successor($id);
                 continue;

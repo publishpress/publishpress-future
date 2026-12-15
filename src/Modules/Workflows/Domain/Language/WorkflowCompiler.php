@@ -34,6 +34,12 @@ class WorkflowCompiler
 
     private bool $debug = false;
 
+    /** @var array<string, array<string, mixed>> */
+    private array $preserved = [];
+
+    /** @var array<string, string> */
+    private array $kept = [];
+
     /**
      * @return list<array<string, mixed>>
      * @since 4.13.0
@@ -53,16 +59,24 @@ class WorkflowCompiler
      *
      * @param array<string, mixed> $blueprint
      * @param array<string, array<string, mixed>> $catalog
+     * @param array<string, array<string, mixed>> $preserved Existing native steps a `keep` entry may reuse.
      * @return array{title: string, description: string, flow: array<string, mixed>}
      *
      * @since 4.13.0
      */
-    public function compile(array $blueprint, array $catalog, CompilationContext $context, bool $debug = false): array
+    public function compile(
+        array $blueprint,
+        array $catalog,
+        CompilationContext $context,
+        bool $debug = false,
+        array $preserved = []
+    ): array
     {
         $this->trace = [];
         $this->debug = $debug;
         $this->nodes = $this->edges = $this->ids = [];
-        $this->handles = [];
+        $this->handles = $this->kept = [];
+        $this->preserved = $preserved;
         $context = $context->at($context->path);
         $this->keys($blueprint, ['version', 'title', 'description', 'trigger', 'steps'], $context);
         if (($blueprint['version'] ?? null) !== 1) {
@@ -94,7 +108,7 @@ class WorkflowCompiler
         );
         $flow = ['nodes' => $this->nodes, 'edges' => $this->edges,
             'viewport' => ['x' => 360, 'y' => 80, 'zoom' => 1]];
-        $this->validator->validate($flow, $catalog);
+        $this->validator->validate($flow, $catalog, array_values($this->kept));
         return ['title' => $title, 'description' => $description, 'flow' => $flow];
     }
 
@@ -121,6 +135,13 @@ class WorkflowCompiler
             $nodePath = $path . '[' . $index . ']';
             $context = $scope->at($nodePath);
             $value = $this->mapping($value, $context);
+            if (array_key_exists('keep', $value)) {
+                $this->keys($value, ['keep'], $context);
+                $id = $this->keep($value['keep'], $context, $lane);
+                $this->connect($incoming, $id);
+                $incoming = [[$id, $this->handles[$id]['source'][0]['id']]];
+                continue;
+            }
             if (array_key_exists('if', $value)) {
                 $this->keys($value, ['if', 'then', 'else'], $context);
                 $condition = $this->mapping($value['if'], $context->at($nodePath . '.if'));
@@ -163,6 +184,36 @@ class WorkflowCompiler
             $incoming = [[$id, $this->handle($id, 'source', 'output')]];
         }
         return $incoming;
+    }
+
+    /**
+     * Reuse an existing native step that blueprints cannot describe, unchanged.
+     *
+     * @since 4.13.0
+     */
+    private function keep(mixed $label, CompilationContext $context, int $lane): string
+    {
+        if (! is_string($label) || ! isset($this->preserved[$label])) {
+            $context->fail('keep', 'unknown existing step');
+        }
+        if (isset($this->kept[$label])) {
+            $context->fail('keep', 'an existing step can be used only once');
+        }
+        if (count($this->nodes) >= 32) {
+            $context->fail('', 'maximum workflow size is 32 nodes');
+        }
+        $native = $this->preserved[$label]['node'];
+        $id = $native['id'];
+        if (in_array($id, array_column($this->nodes, 'id'), true)) {
+            $context->fail('keep', 'existing step identity conflicts with a new step');
+        }
+        $position = ['x' => $lane * 240, 'y' => count($this->nodes) * 140];
+        $native['position'] = $native['positionAbsolute'] = $position;
+        $this->nodes[] = $native;
+        $this->kept[$label] = $id;
+        $this->handles[$id] = ['source' => [['id' => $this->preserved[$label]['source']]],
+            'target' => [['id' => $this->preserved[$label]['target']]]];
+        return $id;
     }
 
     /**

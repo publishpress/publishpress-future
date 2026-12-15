@@ -64,6 +64,28 @@
     background: #1e1e1e;
     color: #fff;
 }
+.future-ai-message__copy.components-button {
+    align-self: flex-start;
+    margin-top: -6px;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    padding: 0;
+    color: #757575;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.future-ai-message__copy.components-button svg {
+    width: 16px;
+    height: 16px;
+}
+.future-ai-message:hover .future-ai-message__copy.components-button,
+.future-ai-message__copy.components-button:focus-visible {
+    opacity: 1;
+}
+.future-ai-message.is-user .future-ai-message__copy.components-button {
+    align-self: flex-end;
+}
 .future-ai-proposal {
     padding: 12px;
     border: 1px solid #ddd;
