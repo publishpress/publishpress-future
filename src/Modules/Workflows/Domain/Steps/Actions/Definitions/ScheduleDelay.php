@@ -15,11 +15,13 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface
+class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -273,5 +275,14 @@ class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface
     {
         FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
         return ['schedule' => FieldCompiler::duration($parameters['for'], $context)];
+    }
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    {
+        return ['for' => ltrim($settings['schedule']['dateOffset'] ?? '', '+')];
     }
 }

@@ -16,6 +16,7 @@ import {
     INSERTER_TAB_TRIGGERS,
     SLOT_SCOPE_WORKFLOW_EDITOR,
     FEATURE_INSERTER,
+    FEATURE_AI_ASSISTANT,
 } from "../../constants";
 import { STORE_NAME } from "./constants";
 
@@ -107,9 +108,15 @@ export const store = createReduxStore(STORE_NAME, {
                     setPersistedFeatureValue(featureToEnable, true);
                 }
 
-                const newActiveFeatures = [...state.activeFeatures, featureToEnable];
+                // The inserter and the AI assistant share the left sidebar.
+                const exclusive = featureToEnable === FEATURE_INSERTER ? FEATURE_AI_ASSISTANT
+                    : (featureToEnable === FEATURE_AI_ASSISTANT ? FEATURE_INSERTER : null);
+                const newActiveFeatures = [
+                    ...state.activeFeatures.filter((f) => f !== exclusive && f !== featureToEnable),
+                    featureToEnable,
+                ];
 
-                // Close the sidebar when the inserter is enabled
+                // Close the right sidebar when the inserter is enabled
                 newActiveSidebarName = newActiveFeatures.includes(FEATURE_INSERTER) ? null : state.activeSidebarName;
                 if (newActiveSidebarName === null) {
                     dispatch("core/interface").disableComplementaryArea(
@@ -190,7 +197,7 @@ export const store = createReduxStore(STORE_NAME, {
                 return {
                     ...state,
                     activeSidebarName: action.payload,
-                    // Close the inserter when opening a sidebar
+                    // Close the inserter when opening a sidebar; the AI assistant stays open.
                     activeFeatures: state.activeFeatures.filter(
                         (f) => f !== FEATURE_INSERTER
                     ),

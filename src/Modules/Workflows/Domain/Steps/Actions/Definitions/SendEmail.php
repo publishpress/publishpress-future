@@ -15,11 +15,13 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class SendEmail implements StepTypeInterface, WorkflowLanguageStepInterface
+class SendEmail implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -238,5 +240,16 @@ class SendEmail implements StepTypeInterface, WorkflowLanguageStepInterface
             'subject' => FieldCompiler::expression($parameters['subject'], $context, 'subject'),
             'message' => FieldCompiler::expression($parameters['message'], $context, 'message'),
         ];
+    }
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    {
+        return ['to' => $context->expression($settings['recipient']['expression'] ?? null),
+            'subject' => $context->expression($settings['subject']['expression'] ?? null),
+            'message' => $context->expression($settings['message']['expression'] ?? null)];
     }
 }

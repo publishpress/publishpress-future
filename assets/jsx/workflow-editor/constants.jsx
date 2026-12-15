@@ -5,6 +5,7 @@ export const FEATURE_FULLSCREEN_MODE = 'fullscreenMode';
 export const FEATURE_REDUCED_UI = 'reducedUI';
 export const FEATURE_SHOW_ICON_LABELS = 'showIconLabels';
 export const FEATURE_INSERTER = 'inserter';
+export const FEATURE_AI_ASSISTANT = 'aiAssistant';
 export const FEATURE_MOST_USED_NODES = 'mostUsedNodes';
 export const FEATURE_DEVELOPER_MODE = 'developerMode';
 export const FEATURE_WELCOME_GUIDE = 'welcomeGuide';

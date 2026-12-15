@@ -13,13 +13,15 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definition
 
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnCartOrderCreated implements StepTypeInterface, WorkflowLanguageStepInterface
+class OnCartOrderCreated implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -166,6 +168,15 @@ class OnCartOrderCreated implements StepTypeInterface, WorkflowLanguageStepInter
     public function compileLanguageSettings(array $parameters, CompilationContext $context): array
     {
         FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        return [];
+    }
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    {
         return [];
     }
 }

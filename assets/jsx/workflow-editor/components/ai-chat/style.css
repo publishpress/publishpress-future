@@ -1,0 +1,110 @@
+.future-ai-sidebar {
+    box-sizing: border-box;
+    width: 400px;
+    max-width: 100vw;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+}
+.future-ai-sidebar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px 8px 16px;
+    border-bottom: 1px solid #ddd;
+}
+.future-ai-sidebar__header h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 14px;
+}
+.future-ai-sidebar__log {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.future-ai-sidebar__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+    color: #50575e;
+}
+.future-ai-sidebar__intro .components-button {
+    height: auto;
+    min-height: 32px;
+    padding: 6px 12px;
+    text-align: left;
+    white-space: normal;
+}
+.future-ai-message {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.future-ai-message.is-user {
+    align-items: flex-end;
+}
+.future-ai-message__bubble {
+    max-width: 90%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f0f0f1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.future-ai-message.is-user .future-ai-message__bubble {
+    background: #1e1e1e;
+    color: #fff;
+}
+.future-ai-proposal {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+.future-ai-proposal ol {
+    margin: 8px 0 4px 20px;
+}
+.future-ai-proposal.is-discarded,
+.future-ai-proposal.is-superseded,
+.future-ai-proposal.is-reverted {
+    opacity: 0.6;
+}
+.future-ai-proposal.is-applied {
+    border-color: #00a32a;
+}
+.future-ai-proposal__meta,
+.future-ai-proposal__status {
+    margin: 4px 0 0;
+    color: #757575;
+    font-size: 12px;
+}
+.future-ai-proposal__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+.future-ai-sidebar__composer {
+    padding: 12px 16px;
+    border-top: 1px solid #ddd;
+}
+.future-ai-sidebar__composer textarea {
+    width: 100%;
+    resize: vertical;
+}
+.future-ai-sidebar__composer-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    color: #757575;
+}

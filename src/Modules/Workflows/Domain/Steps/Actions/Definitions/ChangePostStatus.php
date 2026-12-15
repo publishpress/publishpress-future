@@ -15,11 +15,13 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterface
+class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -205,5 +207,15 @@ class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterfa
             'post' => ['variable' => $context->resolve($parameters['post'], 'post', 'post')],
             'newStatus' => ['status' => $context->status($parameters['status'])],
         ];
+    }
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    {
+        return ['post' => $context->reference($settings['post']['variable'] ?? null),
+            'status' => $settings['newStatus']['status'] ?? null];
     }
 }

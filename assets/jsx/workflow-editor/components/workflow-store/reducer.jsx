@@ -875,6 +875,23 @@ export const reducer = (state = DEFAULT_STATE, action) => {
             return publishWorkflowSuccess(state, action);
         case 'PUBLISH_WORKFLOW_FAILURE':
             return publishWorkflowFailure(state, action);
+        case 'APPLY_AI_WORKFLOW': {
+            const changes = action.payload;
+            let updated = { ...state, baseSlugCounts: {} };
+            changes.flow.nodes.forEach((node) => {
+                updated = updateBaseSlugCounts(updated, { payload: node.data.slug });
+            });
+            return {
+                ...updated,
+                workflow: { ...state.workflow, ...changes },
+                editedWorkflowAttributes: { ...state.editedWorkflowAttributes, ...changes },
+                selectedNodes: [],
+                selectedEdges: [],
+                nodeErrors: {},
+                initialViewport: changes.flow.viewport,
+                isEditedWorkflowEmpty: false,
+            };
+        }
         case 'SET_EDITED_WORKFLOW_ATTRIBUTE':
             return setEditedWorkflowAttribute(state, action);
         case 'SET_POST_TYPE':

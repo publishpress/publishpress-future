@@ -12,6 +12,7 @@ import {
     FEATURE_SHOW_ICON_LABELS,
     FEATURE_REDUCED_UI,
     FEATURE_INSERTER,
+    FEATURE_AI_ASSISTANT,
     SLOT_SCOPE_WORKFLOW_EDITOR
 } from '../../constants';
 import {
@@ -29,6 +30,7 @@ import { useAutoLayout } from '../flow-editor/auto-layout/hooks';
 import ShopIcon from '../icons/shop';
 import { useIsPro } from '../../contexts/pro-context';
 import { WorkflowDebugLogButton } from '../workflow-debug-log';
+import AiIcon from '../ai-chat/icon';
 const { isWP65OrLater } = window.futureWorkflowEditor;
 
 const preventDefault = (event) => {
@@ -39,12 +41,14 @@ export const LayoutHeader = () => {
     const {
         isFullscreenActive,
         isInserterOpened,
+        isAiAssistantOpened,
         hasReducedUI,
         showIconLabels,
         isLoadingWorkflow,
     } = useSelect((select) => {
         return {
             isFullscreenActive: select(editorStore).isFeatureActive(FEATURE_FULLSCREEN_MODE),
+            isAiAssistantOpened: select(editorStore).isFeatureActive(FEATURE_AI_ASSISTANT),
             hasReducedUI: select(editorStore).isFeatureActive(FEATURE_REDUCED_UI),
             isInserterOpened: select(editorStore).isFeatureActive(FEATURE_INSERTER),
             showIconLabels: select(editorStore).isFeatureActive(FEATURE_SHOW_ICON_LABELS),
@@ -94,6 +98,14 @@ export const LayoutHeader = () => {
 
     const toolbarLeftClassName = isWP65OrLater ? 'editor-document-tools__left' : 'edit-post-header-toolbar__left';
 
+    const toggleAiAssistant = useCallback(() => {
+        if (isAiAssistantOpened) {
+            disableFeature(FEATURE_AI_ASSISTANT);
+        } else {
+            enableFeature(FEATURE_AI_ASSISTANT);
+        }
+    }, [isAiAssistantOpened, enableFeature, disableFeature]);
+
     const isPro = useIsPro();
 
     return (
@@ -128,6 +140,20 @@ export const LayoutHeader = () => {
                         >
                             {showIconLabels &&
                                 (!isInserterOpened ? __('Add', 'post-expirator') : __('Close', 'post-expirator'))}
+                        </ToolbarItem>
+
+                        <ToolbarItem
+                            as={Button}
+                            className="edit-post-header-toolbar__ai-assistant"
+                            onMouseDown={preventDefault}
+                            onClick={toggleAiAssistant}
+                            isPressed={isAiAssistantOpened}
+                            icon={<AiIcon />}
+                            label={__('AI assistant', 'post-expirator')}
+                            showTooltip={!showIconLabels}
+                            disabled={isLoadingWorkflow}
+                        >
+                            {showIconLabels && __('AI assistant', 'post-expirator')}
                         </ToolbarItem>
 
                         <ToolbarItem

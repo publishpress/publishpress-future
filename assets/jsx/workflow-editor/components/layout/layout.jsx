@@ -11,9 +11,11 @@ import { KeyboardShortcuts } from "../keyboard-shortcuts";
 import {
     FEATURE_FULLSCREEN_MODE,
     FEATURE_INSERTER,
+    FEATURE_AI_ASSISTANT,
     FEATURE_WELCOME_GUIDE
 } from "../../constants";
 import { InserterSidebar } from "../secondary-sidebar/inserter-sidebar";
+import { AiAssistantSidebar, AiChatProvider } from "../ai-chat";
 import classnames from 'classnames';
 import { SlotFillProvider } from "@wordpress/components";
 import { SettingsSidebar } from "../settings-sidebar/settings-sidebar";
@@ -25,6 +27,7 @@ export function WorkflowEditorLayout() {
     const {
         isFullscreenActive,
         isInserterOpened,
+        isAiAssistantOpened,
         isWelcomeGuideActive,
         isLoadingWorkflow,
         isCreatingWorkflow,
@@ -32,6 +35,7 @@ export function WorkflowEditorLayout() {
         return {
             isFullscreenActive: select(editorStore).isFeatureActive(FEATURE_FULLSCREEN_MODE),
             isInserterOpened: select(editorStore).isFeatureActive(FEATURE_INSERTER),
+            isAiAssistantOpened: select(editorStore).isFeatureActive(FEATURE_AI_ASSISTANT),
             isWelcomeGuideActive: select(editorStore).isFeatureActive(FEATURE_WELCOME_GUIDE),
             isLoadingWorkflow: select(workflowStore).isLoadingWorkflow(),
             isCreatingWorkflow: select(workflowStore).isCreatingWorkflow(),
@@ -39,7 +43,7 @@ export function WorkflowEditorLayout() {
     });
 
     const className = classnames('edit-post-layout editor-editor-interface', {
-        'is-inserter-opened': isInserterOpened,
+        'is-inserter-opened': isInserterOpened || isAiAssistantOpened,
     });
 
     const isPro = useIsPro();
@@ -59,6 +63,10 @@ export function WorkflowEditorLayout() {
     }, []);
 
     const secondarySidebar = () => {
+        if (isAiAssistantOpened) {
+            return <AiAssistantSidebar />;
+        }
+
         if (isInserterOpened) {
             return <InserterSidebar />;
         }
@@ -70,6 +78,7 @@ export function WorkflowEditorLayout() {
         <SlotFillProvider>
             <ReactFlowProvider>
                 <ProFeaturesProvider>
+                  <AiChatProvider>
                     <FullscreenMode isActive={isFullscreenActive} />
                     <KeyboardShortcuts />
                     <SettingsSidebar />
@@ -82,6 +91,7 @@ export function WorkflowEditorLayout() {
                     {isWelcomeGuideActive && (
                         <WelcomeGuide />
                     )}
+                  </AiChatProvider>
                 </ProFeaturesProvider>
             </ReactFlowProvider>
 

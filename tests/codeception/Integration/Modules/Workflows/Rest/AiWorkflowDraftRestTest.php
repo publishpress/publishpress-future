@@ -120,6 +120,66 @@ YAML;
         $this->assertSame(['variable' => 'onPostPublish1.postAfter'], $flow['nodes'][1]['data']['settings']['post']);
     }
 
+    private function chatRest(?string $response, ?array &$sent = null): AiWorkflowDraftRest
+    {
+        $settings = $this->createMock(SettingsFacade::class);
+        $settings->method('getAiWorkflowModel')->willReturn('mock-model');
+        $client = $this->createMock(LanguageModelClientInterface::class);
+        $client->method('isAvailable')->willReturn(true);
+        $client->expects($response === null ? $this->never() : $this->once())->method('complete')->willReturnCallback(
+            function (array $messages) use ($response, &$sent): string {
+                $sent = $messages;
+                return (string) $response;
+            }
+        );
+        return new AiWorkflowDraftRest(
+            Container::getInstance()->get(ServicesAbstract::STEP_TYPES_MODEL), $settings, $client,
+            new WorkflowDraftAssembler(), new WorkflowDraftPrompt()
+        );
+    }
+
+    public function testShouldReturnChatProposalsWithCurrentWorkflowYamlWithoutSaving(): void
+    {
+        $id = $this->draft($this->yaml())->get_data()['id'];
+        $model = new WorkflowModel();
+        $model->load($id);
+        $before = $model->getFlow();
+        $workflow = ['id' => $id, 'title' => 'Review published posts', 'description' => '',
+            'flow' => $before];
+
+        $revised = str_replace('Content reviewed', 'Reviewed again', $this->yaml());
+        $sent = null;
+        $rest = $this->chatRest($revised, $sent);
+        $request = new WP_REST_Request('POST');
+        $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+        $request->set_param('description', 'Change the email subject.');
+        $request->set_param('workflow', $workflow);
+        $request->set_param('messages', [['role' => 'user', 'content' => 'Hi'],
+            ['role' => 'assistant', 'content' => 'Hello']]);
+        $this->assertTrue($rest->chatPermission($request));
+        $response = $rest->chat($request);
+
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $this->assertSame('Review published posts', $response->get_data()['title']);
+        $this->assertStringContainsString('Content reviewed', $sent[0]['content']);
+        $this->assertStringContainsString('Current workflow YAML', $sent[0]['content']);
+        $this->assertSame('Change the email subject.', end($sent)['content']);
+        $reloaded = new WorkflowModel();
+        $reloaded->load($id);
+        $this->assertSame($before, $reloaded->getFlow(true));
+    }
+
+    public function testShouldRejectChatForUsersWhoCannotEditTheWorkflow(): void
+    {
+        $id = $this->draft($this->yaml())->get_data()['id'];
+        wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
+        $rest = $this->chatRest(null);
+        $request = new WP_REST_Request('POST');
+        $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+        $request->set_param('workflow', ['id' => $id]);
+        $this->assertFalse($rest->chatPermission($request));
+    }
+
     public function testShouldRequireAWordPressConnectionBeforeCallingTheModel(): void
     {
         $result = $this->draft('unused', false);

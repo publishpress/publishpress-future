@@ -471,3 +471,9 @@ export function setIsConnectingNodes(isConnecting) {
         payload: isConnecting,
     };
 }
+
+// One state transition keeps the proposal's graph and metadata together.
+export const applyAiWorkflow = ({ title, description, flow }) => ({
+    type: 'APPLY_AI_WORKFLOW',
+    payload: { title, description, flow },
+});

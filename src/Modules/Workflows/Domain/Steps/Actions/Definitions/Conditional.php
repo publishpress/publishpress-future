@@ -15,11 +15,13 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface
+class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -195,5 +197,14 @@ class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface
     {
         FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
         return ['conditions' => FieldCompiler::condition($parameters['condition'], $context)];
+    }
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     * @since 4.13.0
+     */
+    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    {
+        return ['condition' => $context->condition($settings['conditions']['json'] ?? [])];
     }
 }

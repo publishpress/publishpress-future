@@ -57,7 +57,10 @@ class AiWorkflowDraft implements InitializableInterface
 
         $this->hooks->addAction(
             CoreHooksAbstract::ACTION_REST_API_INIT,
-            [$rest, 'register']
+            static function () use ($rest): void {
+                $rest->register();
+                $rest->registerChat();
+            }
         );
         $modelsRest = new AiWorkflowModelsRest(new WordPressAiModelCatalog());
         $this->hooks->addAction(CoreHooksAbstract::ACTION_REST_API_INIT, [$modelsRest, 'register']);
