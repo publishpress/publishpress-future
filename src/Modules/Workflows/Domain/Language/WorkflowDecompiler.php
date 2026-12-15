@@ -35,6 +35,21 @@ class WorkflowDecompiler
     private array $preserved = [];
 
     /**
+     * The visible editor name (slug) of each blueprint id.
+     *
+     * @return array<string, string>
+     * @since 4.13.0
+     */
+    public function getLabels(): array
+    {
+        $labels = [];
+        foreach ($this->ids as $id => $label) {
+            $labels[$label] = (string) ($this->nodes[$id]['data']['slug'] ?? $label);
+        }
+        return $labels;
+    }
+
+    /**
      * Native steps without blueprint support, by the label used in `keep` entries.
      *
      * @return array<string, array<string, mixed>>
@@ -245,7 +260,7 @@ class WorkflowDecompiler
             $else = $this->next[$id]['false'] ?? null;
             $common = array_intersect($this->reachable($then), $this->reachable($else));
             $join = $common === [] ? $stop : reset($common);
-            $steps[] = ['if' => $node['with']['condition'],
+            $steps[] = ['id' => $node['id'], 'if' => $node['with']['condition'],
                 'then' => $this->sequence($then, $join, $context, $depth + 1),
                 'else' => $this->sequence($else, $join, $context, $depth + 1)];
             $id = $join;

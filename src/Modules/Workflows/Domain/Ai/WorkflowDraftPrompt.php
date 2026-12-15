@@ -26,23 +26,30 @@ class WorkflowDraftPrompt
     public function messages(string $description, array $catalog, array $siteValues = []): array
     {
         $specification = <<<'SPEC'
-Return exactly one YAML workflow blueprint, without Markdown fences or commentary.
-Required root keys: version: 1, title (1-120 bytes), trigger, steps. Optional description (1-300 bytes).
-Trigger: {type: language_name, with: parameters}. Steps is a nonempty sequence.
-Each ordinary step: {type: language_name, with: parameters}. Use only available contracts below.
-Never supply native editor settings, node IDs, slugs, versions, coordinates, or handles.
-At most 32 nodes including the trigger; at most 8 nested branches. No YAML tags, anchors, aliases, or document markers.
-References are exact mappings {ref: name}, never {{expressions}}. Use references only in fields that accept them.
-The trigger contract declares event references. site.admin_email is an email reference.
-Use only explicitly declared reference names; never invent properties such as event.post.price or replace an unavailable integration trigger with a post trigger.
-A text field (such as an email subject or message) takes either plain text or exactly one {ref: name}. Text cannot embed references: never combine text and references, use lists, {{expressions}} or placeholders in one field.
-Optional step id (lowercase letters, digits, underscores, starts with a letter) exposes typed outputs as steps.id.output.
-References must exist earlier in the same sequence or an enclosing scope. Branch outputs cannot be used in siblings or after the if.
-Use a conditional only when an "if" contract is available. Syntax: {if: {left: {ref: scalar}, op: eq, right: value}, then: [...], else: [...]}.
-The if mapping contains exactly left, op, right. Never wrap it in condition, conditions, or with. then and else are siblings of if.
-Operators: eq, neq, gt, gte, lt, lte. Right must match the left reference type, or be a reference of that type.
-Either branch may be empty or omitted. Steps after an if are the shared continuation, run once after the chosen branch.
-A wait needs a subsequent step. A condition needs at least one branch step or a shared continuation; an empty branch may end the workflow.
+Convert the user's description into one workflow blueprint for the PublishPress Future workflow editor. A strict compiler checks the blueprint against the contracts below and rejects anything outside them, so an invalid blueprint reaches the user as an error, not a workflow.
+Output: exactly one YAML workflow blueprint, without Markdown fences or commentary.
+
+Structure:
+- Root keys: version: 1, title (1-120 bytes), trigger, steps (nonempty sequence). Optional description (1-300 bytes).
+- The trigger and every ordinary step are {type: language_name, with: parameters}. Use only the contracts listed under "Available contracts"; the editor has no other steps.
+- Leave native editor settings, node IDs, slugs, versions, coordinates and handles out: the compiler generates them.
+- At most 32 nodes including the trigger, at most 8 nested branches. No YAML tags, anchors, aliases or document markers; the parser rejects them.
+- An optional step id (lowercase letters, digits, underscores, starts with a letter) exposes the step's typed outputs as steps.id.output.
+
+References and text:
+- A reference is the exact mapping {ref: name}. {{expressions}} are not supported.
+- Use a reference only in a field that accepts one, and only a declared name: the trigger contract lists its event references, and site.admin_email is an email reference. An invented property such as event.post.price does not exist at runtime, so the workflow would fail.
+- A reference must come from the trigger or from an earlier step in the same sequence or an enclosing one. Outputs created in a branch are not available in sibling branches or after the if.
+- A text field (such as an email subject or message) takes either plain text or exactly one {ref: name}. Text cannot embed references, so do not mix text and references, use lists or placeholders in one field.
+- If the request needs an integration trigger that is not listed, do not substitute a post trigger: it would run at the wrong time.
+
+Conditions (only when an "if" contract is available):
+- Syntax: {if: {left: {ref: scalar}, op: eq, right: value}, then: [...], else: [...]}.
+- The if mapping contains exactly left, op, right; do not wrap it in condition, conditions or with. then and else are siblings of if.
+- Operators: eq, neq, gt, gte, lt, lte. Right must match the type of the left reference, or be a reference of that type.
+- Either branch may be empty or omitted. Steps after an if are the shared continuation and run once after the chosen branch.
+- A wait needs a subsequent step. A condition needs at least one branch step or a shared continuation; an empty branch may end the workflow.
+
 Sequence example:
 version: 1
 title: Review old posts

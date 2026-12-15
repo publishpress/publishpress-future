@@ -48,9 +48,38 @@ function CopyButton({ text }) {
         showTooltip onClick={onCopy} />;
 }
 
+const kindName = (kind) => ({
+    condition: __('condition', 'post-expirator'), trigger: __('trigger', 'post-expirator'),
+    existing: __('existing step', 'post-expirator'),
+}[kind] || kind);
+const targetName = ({ kind, label }) => `${kindName(kind)} "${label}"`;
+
+function describeChange(change) {
+    const target = targetName(change.target);
+    switch (change.op) {
+        case 'add':
+            return change.where === 'after'
+                /* translators: 1: step type, 2: existing step. */
+                ? sprintf(__('Add %1$s after %2$s', 'post-expirator'), kindName(change.step), target)
+                /* translators: 1: step type, 2: branch name, 3: existing step. */
+                : sprintf(__('Add %1$s to the "%2$s" branch of %3$s', 'post-expirator'),
+                    kindName(change.step), change.branch, target);
+        case 'update':
+            /* translators: 1: existing step, 2: list of parameter names. */
+            return sprintf(__('Update %1$s: %2$s', 'post-expirator'), target, change.params.join(', '));
+        case 'replace':
+            /* translators: 1: existing step, 2: new step type. */
+            return sprintf(__('Replace %1$s with %2$s', 'post-expirator'), target, kindName(change.step));
+        default:
+            /* translators: %s: existing step. */
+            return sprintf(__('Remove %s', 'post-expirator'), target);
+    }
+}
+
 function Proposal({ message, chat }) {
     const { proposal } = message;
     const nodes = proposal.workflow.flow.nodes;
+    const changes = Array.isArray(proposal.workflow.changes) ? proposal.workflow.changes : [];
     const stale = proposal.status === 'pending' && content(chat.workflow) !== proposal.base;
     const labels = {
         applied: __('Applied', 'post-expirator'), discarded: __('Discarded', 'post-expirator'),
@@ -58,10 +87,12 @@ function Proposal({ message, chat }) {
     };
     return <div className={`future-ai-proposal is-${proposal.status}`}>
         <strong>{proposal.workflow.title}</strong>
-        <ol>{nodes.map((node) => <li key={node.id}>{node.data.label || node.data.name}</li>)}</ol>
+        {changes.length
+            ? <ul>{changes.map((change, index) => <li key={index}>{describeChange(change)}</li>)}</ul>
+            : <ol>{nodes.map((node) => <li key={node.id}>{node.data.label || node.data.name}</li>)}</ol>}
         <p className="future-ai-proposal__meta">{sprintf(
             /* translators: %d: number of workflow nodes. */
-            __('%d steps', 'post-expirator'), nodes.length)}</p>
+            __('%d steps after applying', 'post-expirator'), nodes.length)}</p>
         {proposal.status === 'pending' ? <>
             {stale && <Notice status="warning" isDismissible={false}>
                 {__('The workflow changed since this request. Ask again to get an up-to-date proposal.', 'post-expirator')}

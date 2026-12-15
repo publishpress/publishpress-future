@@ -169,7 +169,7 @@ class WorkflowCompiler
                 continue;
             }
             if (array_key_exists('if', $value)) {
-                $this->keys($value, ['if', 'then', 'else'], $context);
+                $this->keys($value, ['id', 'if', 'then', 'else'], $context);
                 $condition = $this->mapping($value['if'], $context->at($nodePath . '.if'));
                 $id = $this->node(
                     ['type' => 'if', 'with' => ['condition' => $condition]],
