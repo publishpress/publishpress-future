@@ -32,6 +32,13 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCar
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartRefundOrder;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartPauseResumeSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddOrderNote;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooSetProductStock;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooSetProductSalePrice;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
@@ -71,6 +78,8 @@ class WorkflowDecompilerTest extends Unit
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
+            new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
+            new WooExpireCoupon(), new WooAddOrderNote(), new WooSetProductStock(), new WooSetProductSalePrice(),
             new class extends AddUserRole {
                 public function getSettingsSchema(): array
                 {
@@ -740,6 +749,22 @@ class WorkflowDecompilerTest extends Unit
         $workflow = $this->compile($blueprint);
         $this->assertArrayNotHasKey('refundAmount', $workflow['flow']['nodes'][3]['data']['settings']);
         $this->assertArrayNotHasKey('restock', $workflow['flow']['nodes'][3]['data']['settings']);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_cart_and_woocommerce_actions(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'cart.expire_coupon', 'with' => ['coupon' => 'SAVE10']],
+            ['type' => 'cart.duplicate_product', 'with' => ['product_id' => '12']],
+            ['type' => 'cart.change_subscription_pause', 'with' => ['subscription_id' => '18', 'action' => 'pause']],
+            ['type' => 'woo.expire_coupon', 'with' => ['coupon' => 'SAVE10']],
+            ['type' => 'woo.add_order_note', 'with' => ['order_id' => '18', 'note' => 'Review']],
+            ['type' => 'woo.set_product_stock', 'with' => ['product' => '12', 'quantity' => '5']],
+            ['type' => 'woo.set_product_price', 'with' => ['product' => '12', 'sale_price' => '9.99']],
+        ];
+        $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 }

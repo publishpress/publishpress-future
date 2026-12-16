@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartPauseResumeSubscription implements StepTypeInterface
+class PpCartPauseResumeSubscription implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-subscription-pause-resume";
@@ -138,5 +142,18 @@ class PpCartPauseResumeSubscription implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.change_subscription_pause',
+            'risk' => __('This step pauses or resumes a Cart subscription.', 'post-expirator'),
+            'parameters' => [
+                'subscription_id' => ['type' => 'expression', 'setting' => 'subscriptionId', 'required' => true],
+                'action' => ['type' => 'choice', 'setting' => 'action', 'choices' => ['pause', 'resume']],
+            ],
+            'examples' => [['subscription_id' => '123', 'action' => 'pause']],
+        ];
     }
 }

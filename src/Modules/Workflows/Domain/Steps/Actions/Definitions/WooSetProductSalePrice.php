@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooSetProductSalePrice implements StepTypeInterface
+class WooSetProductSalePrice implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-product-sale-price";
@@ -168,5 +172,18 @@ class WooSetProductSalePrice implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.set_product_price',
+            'parameters' => [
+                'product' => ['type' => 'expression', 'setting' => 'product', 'required' => true],
+                'regular_price' => ['type' => 'expression', 'setting' => 'regularPrice', 'allow_empty' => true],
+                'sale_price' => ['type' => 'expression', 'setting' => 'salePrice', 'allow_empty' => true],
+            ],
+            'examples' => [['product' => '123', 'sale_price' => '10.00']],
+        ];
     }
 }

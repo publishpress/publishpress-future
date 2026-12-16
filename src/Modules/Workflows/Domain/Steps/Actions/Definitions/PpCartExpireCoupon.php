@@ -11,13 +11,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartExpireCoupon implements StepTypeInterface
+class PpCartExpireCoupon implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-coupon-expire";
@@ -147,5 +151,17 @@ class PpCartExpireCoupon implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.expire_coupon',
+            'parameters' => [
+                'coupon' => ['type' => 'expression', 'setting' => 'coupon', 'required' => true],
+                'date' => ['type' => 'expression', 'setting' => 'expiryDate', 'allow_empty' => true],
+            ],
+            'examples' => [['coupon' => 'SAVE10']],
+        ];
     }
 }

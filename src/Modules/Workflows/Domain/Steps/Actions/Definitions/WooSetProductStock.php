@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooSetProductStock implements StepTypeInterface
+class WooSetProductStock implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-product-stock";
@@ -191,5 +195,18 @@ class WooSetProductStock implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.set_product_stock',
+            'parameters' => [
+                'product' => ['type' => 'expression', 'setting' => 'product', 'required' => true],
+                'quantity' => ['type' => 'expression', 'setting' => 'stockQuantity', 'allow_empty' => true],
+                'status' => ['type' => 'choice', 'setting' => 'stockStatus', 'choices' => ['', 'instock', 'outofstock', 'onbackorder']],
+            ],
+            'examples' => [['product' => '123', 'quantity' => '5']],
+        ];
     }
 }
