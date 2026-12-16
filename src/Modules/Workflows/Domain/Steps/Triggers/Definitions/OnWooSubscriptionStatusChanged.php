@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnWooSubscriptionStatusChanged implements StepTypeInterface
+class OnWooSubscriptionStatusChanged implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.woo-subscription-status-changed";
@@ -127,4 +131,18 @@ class OnWooSubscriptionStatusChanged implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.subscription_status_changed',
+            'parameters' => [],
+            'references' => [
+                'event.subscription_id' => ['type' => 'integer', 'path' => 'subscriptionId'],
+                'event.old_status' => ['type' => 'string', 'path' => 'oldStatus'],
+                'event.new_status' => ['type' => 'string', 'path' => 'newStatus'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }

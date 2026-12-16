@@ -2,13 +2,18 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnPostAuthorsChanged implements StepTypeInterface
+class OnPostAuthorsChanged implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.post-authors-changed";
@@ -138,4 +143,16 @@ class OnPostAuthorsChanged implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.authors_changed',
+            'parameters' => [],
+            'references' => ReferenceSets::post('post', 'event.post', 'postId') + [
+                'event.author_emails' => ['type' => 'email', 'path' => 'authorEmails'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }

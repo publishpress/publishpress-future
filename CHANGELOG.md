@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows support WooCommerce events and post author change events.
+
 - Added: AI workflows support WooCommerce membership and subscription actions, with subscription warnings.
 
 - Added: AI workflows can add, remove, and replace post authors.

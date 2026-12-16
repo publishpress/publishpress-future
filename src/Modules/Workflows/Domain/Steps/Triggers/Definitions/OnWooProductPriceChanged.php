@@ -2,13 +2,18 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnWooProductPriceChanged implements StepTypeInterface
+class OnWooProductPriceChanged implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.woo-product-price-changed";
@@ -138,4 +143,19 @@ class OnWooProductPriceChanged implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.product_price_changed',
+            'parameters' => [],
+            'references' => ReferenceSets::post('post', 'event.post', 'productId') + [
+                'event.product_id' => ['type' => 'integer', 'path' => 'productId'],
+                'event.price' => ['type' => 'string', 'path' => 'price'],
+                'event.regular_price' => ['type' => 'string', 'path' => 'regularPrice'],
+                'event.sale_price' => ['type' => 'string', 'path' => 'salePrice'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }

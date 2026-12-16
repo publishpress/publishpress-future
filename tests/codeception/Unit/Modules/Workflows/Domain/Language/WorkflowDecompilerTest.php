@@ -57,6 +57,13 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Stick
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserInteraction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UnstickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooCouponApplied;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooMembershipStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooOrderStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooProductPriceChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooProductStockChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooSubscriptionStatusChanged;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostAuthorsChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserCreate;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserDelete;
@@ -78,7 +85,9 @@ class WorkflowDecompilerTest extends Unit
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
             new UserInteraction(), new SendConfirmationEmail(), new SendInSiteNotification(),
             new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
-            new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
+            new OnWooCouponApplied(), new OnWooMembershipStatusChanged(), new OnWooOrderStatusChanged(),
+            new OnWooProductPriceChanged(), new OnWooProductStockChanged(), new OnWooSubscriptionStatusChanged(),
+            new OnPostAuthorsChanged(), new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
             new OnInit(), new OnAdminInit(), new OnLegacyActionTrigger(
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
@@ -800,6 +809,19 @@ class WorkflowDecompilerTest extends Unit
         ];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_woocommerce_and_author_events(): void
+    {
+        foreach (['woo.coupon_applied', 'woo.membership_status_changed', 'woo.order_status_changed',
+            'woo.product_price_changed', 'woo.product_stock_changed', 'woo.subscription_status_changed',
+            'post.authors_changed'] as $type) {
+            $blueprint = $this->blueprint();
+            $blueprint['trigger'] = ['type' => $type, 'with' => []];
+            $blueprint['steps'] = [$this->email()];
+            $workflow = $this->compile($blueprint);
+            $this->assertSame($workflow, $this->roundTrip($workflow));
+        }
     }
 
 }

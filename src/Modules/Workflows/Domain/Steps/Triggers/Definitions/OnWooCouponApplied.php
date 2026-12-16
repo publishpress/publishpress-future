@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnWooCouponApplied implements StepTypeInterface
+class OnWooCouponApplied implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.woo-coupon-applied";
@@ -120,4 +124,17 @@ class OnWooCouponApplied implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.coupon_applied',
+            'parameters' => [],
+            'references' => [
+                'event.coupon_code' => ['type' => 'string', 'path' => 'couponCode'],
+                'event.coupon_id' => ['type' => 'integer', 'path' => 'couponId'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }

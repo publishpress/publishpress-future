@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnWooOrderStatusChanged implements StepTypeInterface
+class OnWooOrderStatusChanged implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.woo-order-status-changed";
@@ -123,4 +127,18 @@ class OnWooOrderStatusChanged implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.order_status_changed',
+            'parameters' => [],
+            'references' => [
+                'event.order_id' => ['type' => 'integer', 'path' => 'orderId'],
+                'event.old_status' => ['type' => 'string', 'path' => 'oldStatus'],
+                'event.new_status' => ['type' => 'string', 'path' => 'newStatus'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }
