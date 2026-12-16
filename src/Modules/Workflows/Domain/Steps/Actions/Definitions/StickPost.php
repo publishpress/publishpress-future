@@ -2,9 +2,7 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
-use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
-use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
-use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
 use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
@@ -13,6 +11,8 @@ use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 class StickPost implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.stick-post";
@@ -166,21 +166,8 @@ class StickPost implements StepTypeInterface, BlueprintStepInterface
     {
         return [
             'name' => 'post.stick',
-            'parameters' => ['post' => ['type' => 'post', 'required' => true]],
+            'parameters' => ['post' => ['type' => 'post', 'required' => true, 'setting' => 'post']],
             'examples' => [['post' => ['ref' => 'event.post']]],
         ];
-    }
-
-    /** @since 4.14.0 */
-    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
-    {
-        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
-        return ['post' => ['variable' => $context->resolve($parameters['post'], 'post', 'post')]];
-    }
-
-    /** @since 4.14.0 */
-    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
-    {
-        return ['post' => $context->reference($settings['post']['variable'] ?? null)];
     }
 }

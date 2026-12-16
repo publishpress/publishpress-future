@@ -60,6 +60,9 @@ class StepCatalog
         $contracts = [];
         foreach ($catalog as $entry) {
             $contract = $entry['contract'];
+            foreach (array_keys($contract['parameters'] ?? []) as $name) {
+                unset($contract['parameters'][$name]['setting']);
+            }
             // Structured steps describe their blueprint syntax, not the compiler's internal parameter wrapper.
             if (isset($contract['syntax'])) {
                 unset($contract['parameters']);

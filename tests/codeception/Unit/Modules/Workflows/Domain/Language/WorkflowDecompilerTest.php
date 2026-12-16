@@ -25,6 +25,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Sched
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\StickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserInteraction;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UnstickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
 
@@ -33,7 +34,8 @@ class WorkflowDecompilerTest extends Unit
     private function catalog(bool $pro = true): array
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
-            new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UserInteraction()], $pro);
+            new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
+            new UserInteraction()], $pro);
     }
 
     private function context(): CompilationContext
@@ -477,5 +479,19 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame(['output', 'yes', 'no'], array_column($workflow['flow']['edges'], 'sourceHandle'));
         [, $result] = $this->editRoundTrip($workflow);
         $this->assertSameBehavior($workflow['flow'], $result['flow']);
+    }
+
+    public function test_should_compile_and_round_trip_stick_and_unstick_actions(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'post.stick', 'with' => ['post' => ['ref' => 'event.post']]],
+            ['type' => 'post.unstick', 'with' => ['post' => ['ref' => 'event.post']]],
+        ];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+        $contracts = (new StepCatalog())->describe($this->catalog());
+        $contracts = array_column($contracts, null, 'name');
+        $this->assertArrayNotHasKey('setting', $contracts['post.unstick']['parameters']['post']);
     }
 }

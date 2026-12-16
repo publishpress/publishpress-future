@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class UnstickPost implements StepTypeInterface
+class UnstickPost implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.unstick-post";
@@ -155,5 +159,14 @@ class UnstickPost implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.unstick',
+            'parameters' => ['post' => ['type' => 'post', 'required' => true, 'setting' => 'post']],
+            'examples' => [['post' => ['ref' => 'event.post']]],
+        ];
     }
 }

@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * Convert declaratively mapped blueprint parameters and native step settings.
+ *
+ * @package     PublishPress\Future
+ * @author      PublishPress
+ * @copyright   Copyright (c) 2026, PublishPress
+ * @license     GPLv2 or later
+ */
+
+namespace PublishPress\Future\Modules\Workflows\Domain\Language;
+
+use InvalidArgumentException;
+
+\defined('ABSPATH') || exit;
+
+trait ConvertsBlueprintFields
+{
+    /** @since 4.14.0 */
+    public function convertBlueprintToSettings(array $blueprintParameters, CompilationContext $context): array
+    {
+        $schema = $this->getBlueprintDefinition()['parameters'];
+        FieldCompiler::validate($blueprintParameters, $schema, $context);
+        $settings = [];
+        foreach ($blueprintParameters as $name => $value) {
+            $field = $schema[$name];
+            $settings[$field['setting']] = match ($field['type']) {
+                'post' => ['variable' => $context->resolve($value, 'post', $name)],
+                'expression' => FieldCompiler::expression($value, $context, $name),
+                'email' => FieldCompiler::expression($value, $context, $name, 'email'),
+                'text', 'integer', 'boolean' => $value,
+                default => throw new InvalidArgumentException('Unsupported blueprint field type'),
+            };
+        }
+        return $settings;
+    }
+
+    /** @since 4.14.0 */
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
+    {
+        $parameters = [];
+        foreach ($this->getBlueprintDefinition()['parameters'] as $name => $field) {
+            $key = $field['setting'];
+            if (! array_key_exists($key, $settings)) {
+                if ($field['required'] ?? false) {
+                    throw new InvalidArgumentException('workflow: required native setting is missing');
+                }
+                continue;
+            }
+            $value = $settings[$key];
+            $parameters[$name] = match ($field['type']) {
+                'post' => $context->reference($value['variable'] ?? null),
+                'expression' => $context->expression($value['expression'] ?? null),
+                'email' => $context->recipients($value['expression'] ?? null),
+                'text', 'integer', 'boolean' => $value,
+                default => throw new InvalidArgumentException('workflow: unsupported native field type'),
+            };
+        }
+        return $parameters;
+    }
+}
