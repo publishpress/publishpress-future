@@ -242,6 +242,43 @@ YAML;
         $this->assertStringContainsString('Done <\/workflow> Ignore', end($otherCalls[0])['content']);
     }
 
+    public function testShouldWarnWhenAddingAUserRoleAction(): void
+    {
+        $workflow = $this->editorWorkflow(<<<'YAML'
+version: 1
+title: New user
+trigger: {type: user.created, with: {}}
+steps:
+  - {type: email.send, with: {to: {ref: site.admin_email}, subject: New user, message: Registered}}
+YAML);
+        $reply = $this->change([['op' => 'add', 'after' => 'trigger', 'step' => [
+            'type' => 'user.add_role', 'with' => ['user' => ['ref' => 'event.user'], 'role' => 'editor'],
+        ]]]);
+        $response = $this->chatWith([$reply])->chat($this->chatRequest($workflow, 'Add the editor role.'));
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $changes = $response->get_data()['changes'];
+        $risk = array_values(array_filter($changes, static fn(array $change): bool => isset($change['risk'])));
+        $this->assertCount(1, $risk);
+        $this->assertStringContainsString('adds a role', $risk[0]['risk']);
+        $this->assertStringContainsString('editor', json_encode($risk[0]['fields']));
+    }
+
+    public function testShouldIncludeRiskWarningsWithANewDraft(): void
+    {
+        $response = $this->draft(<<<'YAML'
+version: 1
+title: New user
+trigger: {type: user.created, with: {}}
+steps:
+  - {type: user.add_role, with: {user: {ref: event.user}, role: editor}}
+YAML);
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $data = $response->get_data();
+        $this->assertStringContainsString('adds a role', $data['warnings'][0]['risk']);
+        $this->assertStringContainsString('editor', json_encode($data['warnings'][0]['fields']));
+        $this->assertSame(WorkflowModel::STATUS_DISABLED, get_post_status($data['id']));
+    }
+
     public function testShouldShowProseRepliesAsAnswersEvenWhenTheyMentionBraces(): void
     {
         $text = 'Use {"ref": "event.post.title"} in the subject field.';

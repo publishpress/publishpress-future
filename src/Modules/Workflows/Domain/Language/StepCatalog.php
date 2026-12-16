@@ -135,7 +135,8 @@ class StepCatalog
             'post: post reference; post_types: registered post type slugs; status: registered status slug.',
             'expression: text, {ref: name}, or text containing {{name}}; email: comma-separated addresses or email references.',
             'duration: positive number and unit (minutes, hours, days, weeks, months); condition: comparison or all/any group.',
-            'roles: registered role slugs; choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
+            'user: user reference; role: registered role slug; roles: list of role slugs.',
+            'choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
         ];
         foreach ($sets as $references => $label) {
             $legend[] = $label . ' = ' . $references;

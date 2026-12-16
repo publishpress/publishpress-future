@@ -27,6 +27,9 @@ trait ConvertsBlueprintFields
             $field = $schema[$name];
             $settings[$field['setting']] = match ($field['type']) {
                 'post' => ['variable' => $context->resolve($value, 'post', $name)],
+                'user' => ['userSource' => 'input', 'userRole' => [], 'userId' => [],
+                    'variable' => $context->resolve($value, 'user', $name)],
+                'role' => $context->role($value, $name),
                 'expression' => FieldCompiler::expression($value, $context, $name),
                 'email' => FieldCompiler::expression($value, $context, $name, 'email'),
                 'text', 'integer', 'boolean' => $value,
@@ -51,6 +54,8 @@ trait ConvertsBlueprintFields
             $value = $settings[$key];
             $parameters[$name] = match ($field['type']) {
                 'post' => $context->reference($value['variable'] ?? null),
+                'user' => $context->userQuery($value),
+                'role' => $value,
                 'expression' => $context->expression($value['expression'] ?? null),
                 'email' => $context->recipients($value['expression'] ?? null),
                 'text', 'integer', 'boolean' => $value,

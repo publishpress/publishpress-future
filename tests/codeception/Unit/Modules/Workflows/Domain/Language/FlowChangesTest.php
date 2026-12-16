@@ -108,6 +108,19 @@ class FlowChangesTest extends Unit
             'target' => $target, 'targetHandle' => $input, 'type' => 'genericEdge'];
     }
 
+    public function test_should_warn_for_added_or_changed_risky_steps_but_not_unchanged_steps(): void
+    {
+        $node = $this->node('a', 'sendEmail1', ['subject' => ['expression' => 'Hi']]);
+        $risks = ['action/core.send-email' => 'Review the recipients.'];
+        $added = (new FlowChanges())->describe([], ['nodes' => [$node]], [], [], $risks);
+        $this->assertSame('Review the recipients.', $added[0]['risk']);
+        $updated = $node;
+        $updated['data']['settings']['subject']['expression'] = 'Changed';
+        $changes = (new FlowChanges())->describe(['nodes' => [$node]], ['nodes' => [$updated]], [], [], $risks);
+        $this->assertSame('Review the recipients.', $changes[0]['risk']);
+        $this->assertSame([], (new FlowChanges())->describe(['nodes' => [$node]], ['nodes' => [$node]], [], [], $risks));
+    }
+
     public function test_should_report_connection_only_changes(): void
     {
         $nodes = [$this->node('a', 'one'), $this->node('b', 'two')];

@@ -29,7 +29,7 @@ class FlowChanges
      * @return list<array<string, mixed>>
      * @since 4.13.0
      */
-    public function describe(array $before, array $after, array $labels = [], array $siteDomains = []): array
+    public function describe(array $before, array $after, array $labels = [], array $siteDomains = [], array $risks = []): array
     {
         $old = array_column((array) ($before['nodes'] ?? []), null, 'id');
         $new = array_column((array) ($after['nodes'] ?? []), null, 'id');
@@ -50,7 +50,8 @@ class FlowChanges
                     $fields[] = ['name' => 'follows', 'after' => $this->sources($placement[$id], $new, $labels)];
                 }
                 $changes[] = $this->entry('add', $node, $labels) + ['fields' => $fields]
-                    + $this->recipientNotes(null, $settings, $known, $siteDomains);
+                    + $this->recipientNotes(null, $settings, $known, $siteDomains)
+                    + $this->riskNote($node, $risks);
                 continue;
             }
             $previous = (array) ($old[$id]['data']['settings'] ?? []);
@@ -60,7 +61,8 @@ class FlowChanges
                     'before' => $this->display($previous[$key] ?? null),
                     'after' => $this->display($settings[$key] ?? null)], $params);
                 $changes[] = $this->entry('update', $node, $labels) + ['params' => $params, 'fields' => $fields]
-                    + $this->recipientNotes($previous, $settings, $known, $siteDomains);
+                    + $this->recipientNotes($previous, $settings, $known, $siteDomains)
+                    + $this->riskNote($node, $risks);
             }
         }
         foreach ($old as $id => $node) {
@@ -74,6 +76,13 @@ class FlowChanges
             $changes[] = ['op' => 'connections'];
         }
         return $changes;
+    }
+
+    /** @since 4.14.0 */
+    private function riskNote(array $node, array $risks): array
+    {
+        $risk = $risks[$node['data']['name'] ?? ''] ?? null;
+        return is_string($risk) && $risk !== '' ? ['risk' => $risk] : [];
     }
 
     /**

@@ -239,7 +239,8 @@ DATA;
         return rest_ensure_response([
             'id' => $id,
             'editUrl' => admin_url('admin.php?page=future_workflow_editor&workflow=' . $id),
-        ] + (isset($assembled['debug']) ? ['debug' => $assembled['debug']] : []));
+        ] + (isset($assembled['debug']) ? ['debug' => $assembled['debug']] : [])
+            + (isset($assembled['warnings']) ? ['warnings' => $assembled['warnings']] : []));
     }
 
     /**
@@ -749,10 +750,31 @@ DATA;
             $assembled['changes'] = array_merge(
                 $changes->describeDetails($original, ['title' => $assembled['title'],
                     'description' => $assembled['description']]),
-                $changes->describe($edit['beforeFlow'], $assembled['flow'], $this->stepLabels(), $this->siteDomains())
+                $changes->describe($edit['beforeFlow'], $assembled['flow'], $this->stepLabels(), $this->siteDomains(),
+                    $this->riskTexts($catalog))
             );
         }
+        if ($assembled['ok'] === true && ! $editing) {
+            $changes = (new FlowChanges())->describe([], $assembled['flow'], $this->stepLabels(), $this->siteDomains(),
+                $this->riskTexts($catalog));
+            $warnings = array_values(array_filter($changes, static fn(array $change): bool => isset($change['risk'])));
+            if ($warnings !== []) {
+                $assembled['warnings'] = $warnings;
+            }
+        }
         return [$assembled, $summary];
+    }
+
+    /** @since 4.14.0 */
+    private function riskTexts(array $catalog): array
+    {
+        $risks = [];
+        foreach ($catalog as $entry) {
+            if (is_string($entry['contract']['risk'] ?? null) && $entry['contract']['risk'] !== '') {
+                $risks[$entry['step']::getNodeTypeName()] = $entry['contract']['risk'];
+            }
+        }
+        return $risks;
     }
 
     /**

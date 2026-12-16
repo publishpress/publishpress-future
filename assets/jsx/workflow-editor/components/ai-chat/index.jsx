@@ -129,6 +129,7 @@ function transcript(messages) {
         if (Array.isArray(changes)) {
             changes.forEach((change) => {
                 lines.push(`- ${describeChange(change)}`);
+                if (change.risk) lines.push(`  ! ${change.risk}`);
                 fieldsOf(change).forEach((field) => lines.push(`  ${describeField(field)}`));
                 newRecipients(change).forEach((recipient) => lines.push(`  ! ${describeRecipient(recipient)}`));
             });
@@ -155,6 +156,7 @@ function Proposal({ message, chat }) {
             ? (changes.length
                 ? <ul>{changes.map((change, index) => <li key={index}>
                     {describeChange(change)}
+                    {change.risk && <Notice status="warning" isDismissible={false}>{change.risk}</Notice>}
                     {fieldsOf(change).length > 0 && <ul className="future-ai-proposal__fields">
                         {fieldsOf(change).map((field) => <li key={field.name}>{describeField(field)}</li>)}
                     </ul>}

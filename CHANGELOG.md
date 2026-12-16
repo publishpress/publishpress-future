@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can add a user role, with a warning in the change review.
+
 - Changed: AI workflow prompts use compact step descriptions to leave more room for workflows and chat history.
 
 - Added: AI workflow editing can preserve and edit supported rule-based post filters on publish and update triggers.

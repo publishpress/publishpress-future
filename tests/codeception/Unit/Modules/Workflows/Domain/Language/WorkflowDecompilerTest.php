@@ -20,6 +20,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowCompiler;
 use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowDecompiler;
 use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowOperations;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ChangePostStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddUserRole;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
@@ -36,7 +37,13 @@ class WorkflowDecompilerTest extends Unit
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
-            new UserInteraction(), new OnUserCreate()], $pro);
+            new UserInteraction(), new OnUserCreate(), new class extends AddUserRole {
+                public function getSettingsSchema(): array
+                {
+                    return [['fields' => [['name' => 'userQuery', 'type' => 'userQuery'],
+                        ['name' => 'role', 'type' => 'select']]]];
+                }
+            }], $pro);
     }
 
     private function context(): CompilationContext
@@ -538,11 +545,14 @@ class WorkflowDecompilerTest extends Unit
     {
         $blueprint = $this->blueprint();
         $blueprint['trigger'] = ['type' => 'user.created', 'with' => ['roles' => ['editor']]];
-        $blueprint['steps'] = [['type' => 'email.send', 'with' => [
+        $blueprint['steps'] = [['type' => 'user.add_role', 'with' => [
+            'user' => ['ref' => 'event.user'], 'role' => 'editor',
+        ]], ['type' => 'email.send', 'with' => [
             'to' => ['ref' => 'event.user.email'], 'subject' => 'Welcome', 'message' => 'Hello',
         ]]];
         $workflow = $this->compile($blueprint);
         $this->assertSame(['editor'], $workflow['flow']['nodes'][0]['data']['settings']['userQuery']['userRole']);
+        $this->assertSame('onUserCreate1.user', $workflow['flow']['nodes'][1]['data']['settings']['userQuery']['variable']);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 }

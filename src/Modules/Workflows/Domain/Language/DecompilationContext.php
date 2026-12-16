@@ -35,6 +35,15 @@ class DecompilationContext
         return ['ref' => $this->references[$variable]];
     }
 
+    /** @return array{ref: string} @since 4.14.0 */
+    public function userQuery(mixed $value): array
+    {
+        if (! is_array($value) || ($value['userSource'] ?? 'input') !== 'input') {
+            throw new InvalidArgumentException('workflow: user selection cannot be represented as a reference');
+        }
+        return $this->reference($value['variable'] ?? null);
+    }
+
     /** @return string|array{ref: string} @since 4.13.0 */
     public function expression(mixed $value): string|array
     {
