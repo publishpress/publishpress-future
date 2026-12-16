@@ -187,5 +187,4 @@ class WooCreateProduct implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['name' => 'Product', 'regular_price' => '10.00', 'status' => 'draft']],
         ];
     }
-
 }

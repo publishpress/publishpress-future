@@ -566,8 +566,10 @@ class SettingsFacade
         $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_ALLOWED_MODELS, []);
         $models = [];
         foreach (is_array($value) ? $value : [] as $item) {
-            if (is_array($item) && is_string($item['provider'] ?? null) && is_string($item['model'] ?? null)
-                && $item['model'] !== '') {
+            if (
+                is_array($item) && is_string($item['provider'] ?? null) && is_string($item['model'] ?? null)
+                && $item['model'] !== ''
+            ) {
                 $models[] = ['provider' => $item['provider'], 'model' => $item['model'],
                     'label' => is_string($item['label'] ?? null) ? $item['label'] : $item['model'],
                     'providerLabel' => is_string($item['providerLabel'] ?? null) ? $item['providerLabel'] : ''];

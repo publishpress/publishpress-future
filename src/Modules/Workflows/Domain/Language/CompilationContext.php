@@ -99,8 +99,10 @@ class CompilationContext
         if ($reference === null) {
             $this->fail($field, 'unknown or out-of-scope reference ' . $value['ref']);
         }
-        if ($type !== 'scalar' && $reference['type'] !== $type
-            && ! ($type === 'post' && $reference['type'] === 'posts')) {
+        if (
+            $type !== 'scalar' && $reference['type'] !== $type
+            && ! ($type === 'post' && $reference['type'] === 'posts')
+        ) {
             $this->fail($field, 'expected ' . $type . ' reference');
         }
         if (

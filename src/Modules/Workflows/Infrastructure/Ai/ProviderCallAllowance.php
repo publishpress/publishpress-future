@@ -51,6 +51,8 @@ class ProviderCallAllowance
         }
         $name = $this->name($key, $this->window());
         if ($this->objectCache ?? wp_using_ext_object_cache()) {
+            // The window is ten minutes; PHPCS cannot infer the constant value.
+            // phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime.CacheTimeUndetermined
             wp_cache_add($name, 0, self::GROUP, self::WINDOW);
             $count = wp_cache_incr($name, 1, self::GROUP);
             return is_int($count) && $count > 0 && $count <= $limit;

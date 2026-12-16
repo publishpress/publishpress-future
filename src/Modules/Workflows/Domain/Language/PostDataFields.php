@@ -31,9 +31,11 @@ class PostDataFields
                 }
                 $result[$key] = ['update' => true, 'authors' => $value];
             } elseif ($key === 'discussion') {
-                if (! is_array($value) || array_diff(array_keys($value), ['commentStatus', 'pingStatus']) ||
+                if (
+                    ! is_array($value) || array_diff(array_keys($value), ['commentStatus', 'pingStatus']) ||
                     ! in_array($value['commentStatus'] ?? null, ['open', 'closed'], true) ||
-                    ! in_array($value['pingStatus'] ?? null, ['open', 'closed'], true)) {
+                    ! in_array($value['pingStatus'] ?? null, ['open', 'closed'], true)
+                ) {
                     $context->fail('data.discussion', 'expected commentStatus and pingStatus');
                 }
                 $result[$key] = ['update' => true] + $value;

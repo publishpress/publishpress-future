@@ -185,5 +185,4 @@ class WooCreateOrder implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['product_id' => '123', 'status' => 'pending']],
         ];
     }
-
 }

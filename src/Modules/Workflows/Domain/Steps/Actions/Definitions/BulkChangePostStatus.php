@@ -224,5 +224,4 @@ class BulkChangePostStatus implements StepTypeInterface, BlueprintStepInterface
         $parameters['status'] = $settings['newStatus']['status'] ?? null;
         return $parameters;
     }
-
 }

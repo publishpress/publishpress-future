@@ -190,5 +190,4 @@ class WooGenerateCoupon implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['discount_type' => 'percent', 'amount' => '10']],
         ];
     }
-
 }

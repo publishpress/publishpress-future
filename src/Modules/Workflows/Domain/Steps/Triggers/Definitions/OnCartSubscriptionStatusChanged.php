@@ -167,5 +167,4 @@ class OnCartSubscriptionStatusChanged implements StepTypeInterface, BlueprintSte
             'examples' => [[]],
         ];
     }
-
 }

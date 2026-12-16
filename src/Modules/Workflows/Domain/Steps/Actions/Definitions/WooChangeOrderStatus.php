@@ -231,5 +231,4 @@ class WooChangeOrderStatus implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['order_id' => '123', 'status' => 'completed']],
         ];
     }
-
 }

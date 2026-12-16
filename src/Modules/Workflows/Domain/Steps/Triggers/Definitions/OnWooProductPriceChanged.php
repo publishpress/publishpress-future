@@ -157,5 +157,4 @@ class OnWooProductPriceChanged implements StepTypeInterface, BlueprintStepInterf
             'examples' => [[]],
         ];
     }
-
 }

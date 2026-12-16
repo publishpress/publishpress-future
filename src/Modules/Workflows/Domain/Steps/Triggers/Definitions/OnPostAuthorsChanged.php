@@ -154,5 +154,4 @@ class OnPostAuthorsChanged implements StepTypeInterface, BlueprintStepInterface
             'examples' => [[]],
         ];
     }
-
 }

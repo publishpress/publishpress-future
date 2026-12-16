@@ -159,5 +159,4 @@ class OnCartOrderRefunded implements StepTypeInterface, BlueprintStepInterface
             'examples' => [[]],
         ];
     }
-
 }

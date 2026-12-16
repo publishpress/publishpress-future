@@ -192,5 +192,4 @@ class OnCartCouponApplied implements StepTypeInterface, BlueprintStepInterface
             'examples' => [[]],
         ];
     }
-
 }

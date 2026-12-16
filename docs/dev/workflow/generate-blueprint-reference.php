@@ -13,7 +13,7 @@ use PublishPress\Future\Core\DI\Container;
 use PublishPress\Future\Core\DI\ServicesAbstract;
 use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
 
-\defined('ABSPATH') || exit;
+defined('ABSPATH') || exit;
 
 $stepCatalog = new StepCatalog();
 $steps = $blueprintReferenceSteps ?? Container::getInstance()->get(ServicesAbstract::STEP_TYPES_MODEL)->getAllStepTypes();
@@ -49,8 +49,11 @@ MARKDOWN;
 
 foreach ($contracts as $contract) {
     $reference .= "\n### `" . $contract['name'] . "`\n\n```json\n"
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Developer reference generator.
         . json_encode($contract, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
         . "\n```\n";
 }
 
+// This developer command deliberately updates the checked-in reference.
+// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_file_put_contents
 file_put_contents(__DIR__ . '/workflow-blueprint-language.md', $reference);

@@ -184,5 +184,4 @@ class DoAction implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['hook' => 'my_custom_hook']],
         ];
     }
-
 }

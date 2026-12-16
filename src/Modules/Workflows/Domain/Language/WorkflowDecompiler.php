@@ -150,9 +150,11 @@ class WorkflowDecompiler
         $this->degraded = $degraded;
         $this->baselineSettings = [];
         $flow = $workflow['flow'] ?? [];
-        if (! is_array($flow['nodes'] ?? null) || ! array_is_list($flow['nodes'])
+        if (
+            ! is_array($flow['nodes'] ?? null) || ! array_is_list($flow['nodes'])
             || count($flow['nodes']) < 1 || count($flow['nodes']) > 32
-            || ! is_array($flow['edges'] ?? null) || ! array_is_list($flow['edges'])) {
+            || ! is_array($flow['edges'] ?? null) || ! array_is_list($flow['edges'])
+        ) {
             throw new InvalidArgumentException('workflow: expected 1–32 nodes and a list of connections');
         }
         $definitions = [];
@@ -166,9 +168,11 @@ class WorkflowDecompiler
             $id = $node['id'] ?? null;
             $slug = $node['data']['slug'] ?? null;
             $entry = $definitions[$node['data']['name'] ?? ''] ?? null;
-            if (! is_string($id) || $id === '' || isset($this->nodes[$id]) || ! is_string($slug)
+            if (
+                ! is_string($id) || $id === '' || isset($this->nodes[$id]) || ! is_string($slug)
                 || $slug === '' || isset($slugs[$slug])
-                || ! is_array($node['data']['settings'] ?? null)) {
+                || ! is_array($node['data']['settings'] ?? null)
+            ) {
                 throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported node or duplicate identity');
             }
             $slugs[$slug] = true;
@@ -220,8 +224,10 @@ class WorkflowDecompiler
             $source = $edge['source'] ?? '';
             $target = $edge['target'] ?? '';
             $handle = $edge['sourceHandle'] ?? '';
-            if (! isset($this->nodes[$source], $this->nodes[$target]) || ! is_string($handle)
-                || isset($this->next[$source][$handle])) {
+            if (
+                ! isset($this->nodes[$source], $this->nodes[$target]) || ! is_string($handle)
+                || isset($this->next[$source][$handle])
+            ) {
                 throw new InvalidArgumentException('workflow: dangling or multiple connections from one handle');
             }
             $targetHandle = $edge['targetHandle'] ?? '';
@@ -494,8 +500,10 @@ class WorkflowDecompiler
             $this->positions[$this->ids[$id]] = [$parent, count($steps)];
             $node = $this->node($id, $context);
             $handles = array_keys($this->next[$id] ?? []);
-            if (($node['type'] ?? '') !== 'if'
-                && (count($handles) > 1 || (count($handles) === 1 && $handles[0] !== 'output'))) {
+            if (
+                ($node['type'] ?? '') !== 'if'
+                && (count($handles) > 1 || (count($handles) === 1 && $handles[0] !== 'output'))
+            ) {
                 // Only connected outputs become branches; unlisted outputs remain unconnected.
                 $common = null;
                 foreach ($handles as $handle) {

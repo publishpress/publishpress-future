@@ -140,5 +140,4 @@ class OnWooOrderStatusChanged implements StepTypeInterface, BlueprintStepInterfa
             'examples' => [[]],
         ];
     }
-
 }

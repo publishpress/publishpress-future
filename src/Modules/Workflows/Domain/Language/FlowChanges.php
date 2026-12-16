@@ -80,12 +80,16 @@ class FlowChanges
             foreach ($new as $id => $node) {
                 $name = $node['data']['name'] ?? '';
                 $slug = $node['data']['slug'] ?? $name;
-                if (isset($old[$id]) && in_array($name, ['advanced/core.schedule', 'advanced/user-interaction',
-                    'advanced/core.send-choice-email', 'action/core.send-in-site-notification'], true)) {
+                if (
+                    isset($old[$id]) && in_array($name, ['advanced/core.schedule', 'advanced/user-interaction',
+                    'advanced/core.send-choice-email', 'action/core.send-in-site-notification'], true)
+                ) {
                     $oldOptions = $old[$id]['data']['settings']['options'] ?? null;
                     $newOptions = $node['data']['settings']['options'] ?? null;
-                    if ($this->normalize($oldOptions) !== $this->normalize($newOptions)
-                        || $this->downstream($before, (string) $id) !== $this->downstream($after, (string) $id)) {
+                    if (
+                        $this->normalize($oldOptions) !== $this->normalize($newOptions)
+                        || $this->downstream($before, (string) $id) !== $this->downstream($after, (string) $id)
+                    ) {
                         $warnings[] = sprintf(
                             /* translators: %s: workflow step name. */
                             __('Pending runs or old links for %s may continue with the new behavior.', 'post-expirator'),
@@ -324,8 +328,10 @@ class FlowChanges
     {
         $changed = [];
         foreach (['recipient', 'responders', 'emailTo'] as $field) {
-            if (array_key_exists($field, $settings)
-                && ($previous === null || $this->normalize($previous[$field] ?? null) !== $this->normalize($settings[$field]))) {
+            if (
+                array_key_exists($field, $settings)
+                && ($previous === null || $this->normalize($previous[$field] ?? null) !== $this->normalize($settings[$field]))
+            ) {
                 $changed[] = $settings[$field];
             }
         }

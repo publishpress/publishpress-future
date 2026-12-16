@@ -226,5 +226,4 @@ class UpdatePost implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['post' => ['ref' => 'event.post'], 'data' => ['title' => 'Updated title']]],
         ];
     }
-
 }

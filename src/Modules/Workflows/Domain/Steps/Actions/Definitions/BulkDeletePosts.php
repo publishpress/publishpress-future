@@ -230,5 +230,4 @@ class BulkDeletePosts implements StepTypeInterface, BlueprintStepInterface
         $parameters['mode'] = $settings['mode'] ?? 'trash';
         return $parameters;
     }
-
 }

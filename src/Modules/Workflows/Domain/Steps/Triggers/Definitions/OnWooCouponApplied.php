@@ -136,5 +136,4 @@ class OnWooCouponApplied implements StepTypeInterface, BlueprintStepInterface
             'examples' => [[]],
         ];
     }
-
 }

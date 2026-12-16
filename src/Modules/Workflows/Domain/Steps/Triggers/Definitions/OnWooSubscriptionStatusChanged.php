@@ -144,5 +144,4 @@ class OnWooSubscriptionStatusChanged implements StepTypeInterface, BlueprintStep
             'examples' => [[]],
         ];
     }
-
 }

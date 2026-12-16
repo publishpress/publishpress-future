@@ -235,5 +235,4 @@ class OnTermsAdded implements StepTypeInterface, BlueprintStepInterface
         }
         return $parameters;
     }
-
 }

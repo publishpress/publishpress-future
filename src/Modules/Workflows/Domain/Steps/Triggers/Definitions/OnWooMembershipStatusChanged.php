@@ -151,5 +151,4 @@ class OnWooMembershipStatusChanged implements StepTypeInterface, BlueprintStepIn
             'examples' => [[]],
         ];
     }
-
 }

@@ -157,5 +157,4 @@ class OnCartSubscriptionCreated implements StepTypeInterface, BlueprintStepInter
             'examples' => [[]],
         ];
     }
-
 }

@@ -190,5 +190,4 @@ class OnCustomAction implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['hook' => 'my_custom_hook']],
         ];
     }
-
 }

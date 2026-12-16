@@ -140,9 +140,11 @@ class DecompilationContext
             'startsWith' => 'starts_with', 'endsWith' => 'ends_with'];
         $operator = array_key_first($value);
         $operands = $value[$operator] ?? null;
-        if (count($value) !== 1 || ! isset($operators[$operator]) || ! is_array($operands)
+        if (
+            count($value) !== 1 || ! isset($operators[$operator]) || ! is_array($operands)
             || ! array_is_list($operands) || count($operands) !== 2
-            || ! is_array($operands[0]) || array_keys($operands[0]) !== ['var']) {
+            || ! is_array($operands[0]) || array_keys($operands[0]) !== ['var']
+        ) {
             throw new InvalidArgumentException('workflow: condition cannot be represented in a blueprint');
         }
         $right = $operands[1];

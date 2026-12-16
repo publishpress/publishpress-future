@@ -43,8 +43,7 @@ class WorkflowDraftAssembler
         array $preserved = [],
         array $identities = [],
         string $format = BlueprintParser::FORMAT_AUTO
-    ): array
-    {
+    ): array {
         $parsed = null;
         try {
             $parsed = $this->parser->parse($yaml, $format);

@@ -174,5 +174,4 @@ class SetPostAuthors implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['post' => ['ref' => 'event.post'], 'authors' => 'editor']],
         ];
     }
-
 }

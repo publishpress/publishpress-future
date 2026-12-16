@@ -146,5 +146,4 @@ class OnCartCheckoutComplete implements StepTypeInterface, BlueprintStepInterfac
             'examples' => [[]],
         ];
     }
-
 }

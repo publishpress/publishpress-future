@@ -230,5 +230,4 @@ class DuplicatePost implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['post' => ['ref' => 'event.post'], 'title_prefix' => 'Copy of ', 'copy_featured_image' => false]],
         ];
     }
-
 }

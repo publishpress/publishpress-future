@@ -194,5 +194,4 @@ class OnPostPublish implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['post_types' => ['post', 'page']]],
         ];
     }
-
 }

@@ -124,3 +124,10 @@ if (! class_exists('PublishPress\Future\Core\Autoloader')) {
     require_once __DIR__ . '/../../../src/Core/Autoloader.php';
 }
 Autoloader::register();
+
+if (! function_exists('wp_strip_all_tags')) {
+    function wp_strip_all_tags($text)
+    {
+        return strip_tags($text);
+    }
+}

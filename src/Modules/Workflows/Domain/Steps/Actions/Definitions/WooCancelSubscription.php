@@ -142,5 +142,4 @@ class WooCancelSubscription implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['subscription_id' => '123']],
         ];
     }
-
 }

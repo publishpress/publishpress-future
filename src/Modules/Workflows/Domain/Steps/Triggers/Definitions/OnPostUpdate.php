@@ -194,5 +194,4 @@ class OnPostUpdate implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['post_types' => ['post']]],
         ];
     }
-
 }

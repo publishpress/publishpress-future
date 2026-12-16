@@ -195,5 +195,4 @@ class DeactivatePostWorkflow implements StepTypeInterface, BlueprintStepInterfac
             'examples' => [['post' => ['ref' => 'event.post'], 'workflow' => ['ref' => 'workflow.current']]],
         ];
     }
-
 }

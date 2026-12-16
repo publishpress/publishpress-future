@@ -252,5 +252,4 @@ class OnPostMetaChange implements StepTypeInterface, BlueprintStepInterface
         }
         return $parameters;
     }
-
 }

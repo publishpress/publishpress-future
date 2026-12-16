@@ -55,10 +55,12 @@ class FieldCompiler
                 }
                 $names = [];
                 foreach ($value as $arg) {
-                    if (! is_array($arg) || array_diff(array_keys($arg), ['name', 'type', 'expression']) ||
+                    if (
+                        ! is_array($arg) || array_diff(array_keys($arg), ['name', 'type', 'expression']) ||
                         ! is_string($arg['name'] ?? null) || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $arg['name']) !== 1 ||
                         in_array($arg['name'], $names, true) ||
-                        ! in_array($arg['type'] ?? null, ['integer', 'string', 'boolean', 'object', 'array', 'post', 'user'], true)) {
+                        ! in_array($arg['type'] ?? null, ['integer', 'string', 'boolean', 'object', 'array', 'post', 'user'], true)
+                    ) {
                         $context->fail((string) $name, 'invalid or duplicate argument');
                     }
                     $names[] = $arg['name'];
@@ -82,24 +84,30 @@ class FieldCompiler
                     $context->fail((string) $name, 'unknown choices');
                 }
             }
-            if ($field['type'] === 'confirmation' && (
+            if (
+                $field['type'] === 'confirmation' && (
                 array_diff(array_keys($value), ['enabled', 'message']) ||
                 ! is_bool($value['enabled'] ?? null) || ! is_string($value['message'] ?? null)
-            )) {
+                )
+            ) {
                 $context->fail((string) $name, 'expected enabled and message');
             }
             if ($field['type'] === 'date_range') {
-                if (array_diff(array_keys($value), ['start', 'end']) ||
+                if (
+                    array_diff(array_keys($value), ['start', 'end']) ||
                     (isset($value['start']) && ! is_string($value['start'])) ||
-                    (isset($value['end']) && ! is_string($value['end']))) {
+                    (isset($value['end']) && ! is_string($value['end']))
+                ) {
                     $context->fail((string) $name, 'expected start and end dates');
                 }
             }
             if ($field['type'] === 'customer_filter') {
-                if (array_diff(array_keys($value), ['mode', 'userIds', 'roles']) ||
+                if (
+                    array_diff(array_keys($value), ['mode', 'userIds', 'roles']) ||
                     ! in_array($value['mode'] ?? null, ['any', 'guest', 'user', 'role'], true) ||
                     (isset($value['userIds']) && ! is_array($value['userIds'])) ||
-                    (isset($value['roles']) && ! is_array($value['roles']))) {
+                    (isset($value['roles']) && ! is_array($value['roles']))
+                ) {
                     $context->fail((string) $name, 'invalid customer filter');
                 }
                 foreach ($value['userIds'] ?? [] as $id) {
@@ -179,8 +187,7 @@ class FieldCompiler
         string $field,
         string $type = 'scalar',
         bool $allowEmpty = false
-    ): array
-    {
+    ): array {
         if (is_array($value)) {
             return ['expression' => '{{' . $context->resolve($value, $type, $field) . '}}'];
         }

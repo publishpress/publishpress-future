@@ -173,5 +173,4 @@ class RemovePostAuthor implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['post' => ['ref' => 'event.post'], 'authors' => 'editor']],
         ];
     }
-
 }

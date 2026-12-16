@@ -239,5 +239,4 @@ class OnPostRowAction implements StepTypeInterface, BlueprintStepInterface
         }
         return $parameters;
     }
-
 }

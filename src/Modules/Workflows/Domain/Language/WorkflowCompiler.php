@@ -98,8 +98,7 @@ class WorkflowCompiler
         bool $debug = false,
         array $preserved = [],
         array $identities = []
-    ): array
-    {
+    ): array {
         $this->trace = [];
         $this->debug = $debug;
         $this->nodes = $this->edges = $this->ids = [];
@@ -304,11 +303,16 @@ class WorkflowCompiler
                         $context->fail('branches.' . $handle, 'expected a sequence');
                     }
                     $branchScope = $scope->at($nodePath . '.branches.' . $handle);
-                    if ($handle === 'read' && $node['data']['name'] === 'action/core.send-in-site-notification'
-                        && is_string($value['id'] ?? null)) {
+                    if (
+                        $handle === 'read' && $node['data']['name'] === 'action/core.send-in-site-notification'
+                        && is_string($value['id'] ?? null)
+                    ) {
                         foreach (['readBy' => 'user', 'readingTime' => 'datetime'] as $output => $outputType) {
-                            $branchScope->register('steps.' . $value['id'] . '.' . $output, $outputType,
-                                $node['data']['slug'] . '.' . $output);
+                            $branchScope->register(
+                                'steps.' . $value['id'] . '.' . $output,
+                                $outputType,
+                                $node['data']['slug'] . '.' . $output
+                            );
                         }
                     }
                     $incoming = array_merge($incoming, $this->sequence(
@@ -340,8 +344,7 @@ class WorkflowCompiler
         int $lane,
         bool $trigger = false,
         array $catalog = []
-    ): string
-    {
+    ): string {
         if (! is_string($label) || ! isset($this->preserved[$label])) {
             $context->fail('keep', 'unknown existing step');
         }
@@ -679,9 +682,11 @@ class WorkflowCompiler
             }
         }
         $settings = $step->convertBlueprintToSettings($parameters, $fieldContext);
-        if ($native !== null && $native['name'] === $step::getNodeTypeName()
+        if (
+            $native !== null && $native['name'] === $step::getNodeTypeName()
             && isset($native['settings'], $native['baseline'])
-            && is_array($native['settings']) && is_array($native['baseline'])) {
+            && is_array($native['settings']) && is_array($native['baseline'])
+        ) {
             $settings = $this->mergeSettings($native['settings'], $native['baseline'], $settings);
         }
         $this->handles[$id] = StepHandles::resolve($step, $settings);
@@ -716,10 +721,12 @@ class WorkflowCompiler
             }
             if (! $has) {
                 unset($original[$key]);
-            } elseif ($had && isset($original[$key]) && is_array($original[$key])
+            } elseif (
+                $had && isset($original[$key]) && is_array($original[$key])
                 && is_array($baseline[$key]) && is_array($updated[$key])
                 && ($key === 'postData' || (! array_is_list($original[$key]) && ! array_is_list($baseline[$key])
-                && ! array_is_list($updated[$key])))) {
+                && ! array_is_list($updated[$key])))
+            ) {
                 $original[$key] = $this->mergeSettings($original[$key], $baseline[$key], $updated[$key]);
             } else {
                 $original[$key] = $updated[$key];
@@ -757,13 +764,17 @@ class WorkflowCompiler
             }
         }
         foreach ($entry['step']->getOutputSchema() as $output) {
-            if ($node['data']['name'] === 'action/core.send-in-site-notification'
-                && in_array($output['name'], ['readBy', 'readingTime'], true)) {
+            if (
+                $node['data']['name'] === 'action/core.send-in-site-notification'
+                && in_array($output['name'], ['readBy', 'readingTime'], true)
+            ) {
                 continue;
             }
             $type = $output['type'];
-            if ($type === 'array' && ($output['itemsType'] ?? '') === 'integer'
-                && in_array($entry['step']::getNodeTypeName(), ['advanced/core.query-post', 'action/core.duplicate-post'], true)) {
+            if (
+                $type === 'array' && ($output['itemsType'] ?? '') === 'integer'
+                && in_array($entry['step']::getNodeTypeName(), ['advanced/core.query-post', 'action/core.duplicate-post'], true)
+            ) {
                 $type = 'posts';
             }
             if (in_array($type, ['string', 'integer', 'boolean', 'email', 'datetime', 'post', 'user', 'posts'], true)) {
@@ -834,7 +845,7 @@ class WorkflowCompiler
             $context->fail($field, 'expected nonempty text, at most ' . $limit . ' bytes');
         }
         // phpcs:ignore WordPressVIPMinimum.Functions.StripTags.StripTagsOneParameter -- Pure compiler.
-        $text = trim(strip_tags($value));
+        $text = trim(wp_strip_all_tags($value));
         if ($text === '') {
             $context->fail($field, 'expected plain text');
         }

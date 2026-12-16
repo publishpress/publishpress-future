@@ -149,5 +149,4 @@ class WooAddMembership implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['user_id' => '123', 'plan_id' => '123']],
         ];
     }
-
 }

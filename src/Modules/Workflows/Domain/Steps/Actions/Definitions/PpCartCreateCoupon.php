@@ -181,5 +181,4 @@ class PpCartCreateCoupon implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['code' => 'SAVE10', 'discount_type' => 'percent', 'amount' => '10']],
         ];
     }
-
 }

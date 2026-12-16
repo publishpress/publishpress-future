@@ -110,8 +110,8 @@ CART;
         if (isset($catalog['cart.order_created'], $catalog['if'])) {
             $specification .= self::CART_EXAMPLE;
         }
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
         $contracts = (new StepCatalog())->signatures($catalog) . "\nregistered_values: "
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
             . json_encode($siteValues, JSON_THROW_ON_ERROR);
         if (! isset($catalog['if'])) {
             $specification = explode('Conditional example', $specification, 2)[0];
@@ -147,7 +147,7 @@ CART;
     public function clean(string $description): string
     {
         // phpcs:ignore WordPressVIPMinimum.Functions.StripTags.StripTagsOneParameter -- Pure prompt builder.
-        $description = strip_tags(str_replace("\0", '', $description));
+        $description = wp_strip_all_tags(str_replace("\0", '', $description));
         return preg_replace('/\A(.{0,2000}).*\z/us', '$1', $description) ?? '';
     }
 }

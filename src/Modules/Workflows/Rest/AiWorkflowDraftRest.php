@@ -297,8 +297,12 @@ DATA;
         $edit = [];
 
         if ($editing) {
-            $edit = $this->editState($request, $catalog,
-                new CompilationContext($postTypes, $postStatuses, 'blueprint', $roles, $taxonomies, $termResolver), $siteValues);
+            $edit = $this->editState(
+                $request,
+                $catalog,
+                new CompilationContext($postTypes, $postStatuses, 'blueprint', $roles, $taxonomies, $termResolver),
+                $siteValues
+            );
             if ($edit instanceof WP_Error) {
                 return $edit;
             }
@@ -425,8 +429,11 @@ DATA;
     ): array|WP_Error {
         $workflow = $request->get_param('workflow');
         if (! is_array($workflow) || strlen((string) wp_json_encode($workflow)) > 65536) {
-            return new WP_Error('publishpressfuture_ai_context_invalid',
-                __('The workflow is too large for AI editing.', 'post-expirator'), ['status' => 422]);
+            return new WP_Error(
+                'publishpressfuture_ai_context_invalid',
+                __('The workflow is too large for AI editing.', 'post-expirator'),
+                ['status' => 422]
+            );
         }
         $nodes = $workflow['flow']['nodes'] ?? null;
         // A new editor contains only a trigger placeholder, which is not workflow content.
@@ -685,7 +692,7 @@ DATA;
                         ? 'reply: invalid JSON (' . ($reply['message'] ?? '') . ')'
                         : 'reply: expected a change, not ' . $reply['type']);
                 }
-                $summary = is_string($reply['summary'] ?? null) ? trim(strip_tags($reply['summary'])) : '';
+                $summary = is_string($reply['summary'] ?? null) ? trim(wp_strip_all_tags($reply['summary'])) : '';
                 $summary = function_exists('mb_substr') ? mb_substr($summary, 0, 600) : substr($summary, 0, 600);
                 if (is_array($reply['operations'] ?? null)) {
                     if ($base === null) {
@@ -750,13 +757,23 @@ DATA;
             $assembled['changes'] = array_merge(
                 $changes->describeDetails($original, ['title' => $assembled['title'],
                     'description' => $assembled['description']]),
-                $changes->describe($edit['beforeFlow'], $assembled['flow'], $this->stepLabels(), $this->siteDomains(),
-                    $this->riskTexts($catalog))
+                $changes->describe(
+                    $edit['beforeFlow'],
+                    $assembled['flow'],
+                    $this->stepLabels(),
+                    $this->siteDomains(),
+                    $this->riskTexts($catalog)
+                )
             );
         }
         if ($assembled['ok'] === true && ! $editing) {
-            $changes = (new FlowChanges())->describe([], $assembled['flow'], $this->stepLabels(), $this->siteDomains(),
-                $this->riskTexts($catalog));
+            $changes = (new FlowChanges())->describe(
+                [],
+                $assembled['flow'],
+                $this->stepLabels(),
+                $this->siteDomains(),
+                $this->riskTexts($catalog)
+            );
             $warnings = array_values(array_filter($changes, static fn(array $change): bool => isset($change['risk'])));
             if ($warnings !== []) {
                 $assembled['warnings'] = $warnings;

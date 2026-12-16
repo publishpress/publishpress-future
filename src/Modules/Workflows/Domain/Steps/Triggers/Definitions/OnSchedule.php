@@ -203,5 +203,4 @@ class OnSchedule implements StepTypeInterface, BlueprintStepInterface
             'examples' => [['schedule' => ['whenToRun' => 'now', 'dateSource' => 'calendar', 'recurrence' => 'single']]],
         ];
     }
-
 }

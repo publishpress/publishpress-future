@@ -162,5 +162,4 @@ class WooChangeSubscriptionStatus implements StepTypeInterface, BlueprintStepInt
             'examples' => [['subscription_id' => '123', 'status' => 'on-hold']],
         ];
     }
-
 }

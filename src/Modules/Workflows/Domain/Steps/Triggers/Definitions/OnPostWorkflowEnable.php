@@ -213,5 +213,4 @@ class OnPostWorkflowEnable implements StepTypeInterface, BlueprintStepInterface
         }
         return $parameters;
     }
-
 }
