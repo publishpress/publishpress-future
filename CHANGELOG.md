@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflow editing can preserve and edit supported rule-based post filters on publish and update triggers.
+
 - Added: AI workflow conditions support nested groups and text comparisons.
 
 - Added: AI workflows can use the new-user trigger and refer to the registered user and email.

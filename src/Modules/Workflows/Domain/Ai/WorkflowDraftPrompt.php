@@ -37,6 +37,7 @@ Structure:
 - An optional step id (lowercase letters, digits, underscores, starts with a letter) exposes the step's typed outputs as steps.id.output.
 - A step with named outputs uses branches: {output_name: [steps]}. Include only connected outputs. An empty list connects that output to the following step. An output omitted from branches stays unconnected. Option-based steps must list their branches.
 - Some outputs can both fire, such as a notification's output and read outputs; a shared continuation runs once for each firing.
+- Post triggers that offer post_types and where require exactly one of them. Use where for nested filter rules.
 
 References and text:
 - A reference is the exact mapping {ref: name}. Raw editor variables such as {{global.workflow.title}} are not allowed; only declared reference names are.

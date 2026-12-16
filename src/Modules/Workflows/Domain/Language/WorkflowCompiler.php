@@ -644,16 +644,10 @@ class WorkflowCompiler
         if ($this->debug) {
             $this->trace[] = ['path' => $context->path, 'type' => $type, 'parameters' => $parameters, 'status' => 'compiling'];
         }
-        $settings = $step->convertBlueprintToSettings($parameters, $settingsContext ?? $context->at($context->path . '.with'));
         $number = count($this->nodes) + 1;
         $position = ['x' => $lane * 240, 'y' => ($number - 1) * 140];
         $label = is_string($value['id'] ?? null) ? $value['id'] : null;
         $native = $label !== null ? ($this->identities[$label] ?? null) : null;
-        if ($native !== null && $native['name'] === $step::getNodeTypeName()
-            && isset($native['settings'], $native['baseline'])
-            && is_array($native['settings']) && is_array($native['baseline'])) {
-            $settings = $this->mergeSettings($native['settings'], $native['baseline'], $settings);
-        }
         if (
             $native !== null && ! isset($this->reused[$label]) && $native['name'] === $step::getNodeTypeName()
             && ! isset($this->moved[$label])
@@ -662,6 +656,18 @@ class WorkflowCompiler
             [$id, $slug] = [$native['id'], $native['slug']];
         } else {
             [$id, $slug] = $this->freshIdentity($step->getBaseSlug());
+        }
+        $fieldContext = $settingsContext ?? $context->at($context->path . '.with');
+        if ($trigger) {
+            foreach ($catalog[$type]['contract']['references'] ?? [] as $name => $reference) {
+                $fieldContext->register($name, $reference['type'], $slug . '.' . $reference['path']);
+            }
+        }
+        $settings = $step->convertBlueprintToSettings($parameters, $fieldContext);
+        if ($native !== null && $native['name'] === $step::getNodeTypeName()
+            && isset($native['settings'], $native['baseline'])
+            && is_array($native['settings']) && is_array($native['baseline'])) {
+            $settings = $this->mergeSettings($native['settings'], $native['baseline'], $settings);
         }
         $this->handles[$id] = StepHandles::resolve($step, $settings);
         $this->nodes[] = ['id' => $id, 'type' => $step->getReactFlowNodeType(),

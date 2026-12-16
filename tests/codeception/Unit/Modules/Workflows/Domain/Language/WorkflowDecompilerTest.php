@@ -100,6 +100,31 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 
+    public function test_should_keep_editor_post_filter_rules_during_an_unrelated_edit(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['trigger']['with'] = ['where' => ['all' => [
+            ['left' => ['ref' => 'event.post.type'], 'op' => 'eq', 'right' => 'post'],
+            ['left' => ['ref' => 'event.post.title'], 'op' => 'contains', 'right' => 'News'],
+            ['left' => ['ref' => 'event.post.id'], 'op' => 'eq', 'right' => 4],
+        ]]];
+        $workflow = $this->compile($blueprint);
+        $filter = &$workflow['flow']['nodes'][0]['data']['settings']['postQuery'];
+        $filter['json']['and'][0]['=='][0]['var'] = '{{onPostPublish1.postAfter.type}}';
+        $filter['json']['and'][2]['=='][0]['var'] = '{{onPostPublish1.postAfter.id}}';
+        $filter['postType'] = ['page']; // Runtime ignores this leftover list while JSON is present.
+        $filter['natural'] = 'Editor formatting';
+        $original = $filter;
+        unset($filter);
+        $decompiler = null;
+        [$base] = $this->editRoundTrip($workflow, $decompiler);
+        $base['steps'][2]['with']['subject'] = 'Changed';
+        $result = (new WorkflowCompiler())->compile($base, $this->catalog(), $this->context(), false,
+            $decompiler->getPreserved(), $decompiler->getIdentities());
+        $this->assertSame($original, $result['flow']['nodes'][0]['data']['settings']['postQuery']);
+        $this->assertSame('Changed', $result['flow']['nodes'][3]['data']['settings']['subject']['expression']);
+    }
+
     public function test_should_accept_arbitrary_native_ids_slugs_and_node_order(): void
     {
         $workflow = $this->compile($this->blueprint());

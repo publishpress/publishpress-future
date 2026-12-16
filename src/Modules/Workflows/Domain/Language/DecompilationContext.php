@@ -113,8 +113,16 @@ class DecompilationContext
             if (array_keys($right) !== ['var']) {
                 throw new InvalidArgumentException('workflow: unsupported condition operand');
             }
-            $right = $this->reference($right['var']);
+            $right = $this->reference($this->conditionVariable($right['var']));
         }
-        return ['left' => $this->reference($operands[0]['var']), 'op' => $operators[$operator], 'right' => $right];
+        return ['left' => $this->reference($this->conditionVariable($operands[0]['var'])),
+            'op' => $operators[$operator], 'right' => $right];
+    }
+
+    /** @since 4.14.0 */
+    private function conditionVariable(mixed $value): mixed
+    {
+        return is_string($value) && preg_match('/^\{\{\s*([^{}\s]+)\s*\}\}$/D', $value, $match) === 1
+            ? $match[1] : $value;
     }
 }

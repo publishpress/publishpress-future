@@ -194,6 +194,9 @@ class WorkflowDecompiler
                         $emailReferences[] = $name;
                     }
                 }
+                if (isset($entry['contract']['references']['event.post'], $entry['contract']['references']['event.post.id'])) {
+                    $references[$slug . '.' . $entry['contract']['references']['event.post']['path'] . '.id'] = 'event.post.id';
+                }
             }
             foreach ($entry['step']->getOutputSchema() as $output) {
                 $references[$slug . '.' . $output['name']] ??= 'steps.' . $this->ids[$id] . '.' . $output['name'];
@@ -284,9 +287,13 @@ class WorkflowDecompiler
         if (count($this->nodes) === 1) {
             if ($this->entries[$trigger] !== null) {
                 try {
+                    $fieldContext = $context->at('trigger.with');
+                    foreach ($this->entries[$trigger]['contract']['references'] ?? [] as $name => $reference) {
+                        $fieldContext->register($name, $reference['type'], $this->nodes[$trigger]['data']['slug'] . '.' . $reference['path']);
+                    }
                     $this->baselineSettings[$trigger] = $this->entries[$trigger]['step']->convertBlueprintToSettings(
                         $blueprint['trigger']['with'],
-                        $context->at('trigger.with')
+                        $fieldContext
                     );
                 } catch (InvalidArgumentException $exception) {
                     $this->culprit = $trigger;
@@ -314,8 +321,26 @@ class WorkflowDecompiler
                 continue;
             }
             $settings = $this->remap($this->nodes[$id]['data']['settings'], $variables);
+            $convertedSettings = $compiled['flow']['nodes'][$index]['data']['settings'];
+            foreach ($this->entries[$id]['step']->getSettingsSchema() as $group) {
+                foreach ($group['fields'] ?? [] as $field) {
+                    $name = $field['name'] ?? '';
+                    if (($field['type'] ?? '') !== 'postFilter' || ! isset($settings[$name]['json'])) {
+                        continue;
+                    }
+                    // The runtime ignores legacy lists whenever a JSON filter exists. Natural text is presentation.
+                    $aliases = [];
+                    $refs = $this->entries[$id]['contract']['references'] ?? [];
+                    if (isset($refs['event.post'], $refs['event.post.id'])) {
+                        $slug = $compiled['flow']['nodes'][$index]['data']['slug'];
+                        $aliases[$slug . '.' . $refs['event.post']['path'] . '.id'] = $slug . '.' . $refs['event.post.id']['path'];
+                    }
+                    $settings[$name] = ['json' => $this->normalizeRuleVariables($settings[$name]['json'], $aliases)];
+                    $convertedSettings[$name] = ['json' => $this->normalizeRuleVariables($convertedSettings[$name]['json'] ?? [], $aliases)];
+                }
+            }
             $this->culprit = $id;
-            $this->assertSettings($settings, $compiled['flow']['nodes'][$index]['data']['settings'], 'workflow.' . $id);
+            $this->assertSettings($settings, $convertedSettings, 'workflow.' . $id);
         }
         $this->culprit = null;
         $oldEdges = [];
@@ -391,6 +416,23 @@ class WorkflowDecompiler
             return $fallback;
         }
         return strlen($text) > $bytes ? rtrim(function_exists('mb_strcut') ? mb_strcut($text, 0, $bytes, 'UTF-8') : substr($text, 0, $bytes)) : $text;
+    }
+
+    /** @since 4.14.0 */
+    private function normalizeRuleVariables(mixed $value, array $aliases = []): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (array_keys($value) === ['var'] && is_string($value['var'])) {
+            $name = preg_match('/^\{\{\s*([^{}\s]+)\s*\}\}$/D', $value['var'], $match) === 1
+                ? $match[1] : $value['var'];
+            return ['var' => $aliases[$name] ?? $name];
+        }
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->normalizeRuleVariables($item, $aliases);
+        }
+        return $value;
     }
 
     /** @return array<string, mixed> @since 4.13.0 */

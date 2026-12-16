@@ -184,7 +184,8 @@ class OnPostUpdate implements StepTypeInterface, BlueprintStepInterface
             ],
             'name' => 'post.updated',
             'parameters' => [
-                'post_types' => ['type' => 'post_types', 'required' => true, 'description' => 'Registered post type slugs.'],
+                'post_types' => ['type' => 'post_types', 'description' => 'Registered post type slugs.'],
+                'where' => ['type' => 'condition', 'description' => 'Post filter rules.'],
             ],
             'examples' => [['post_types' => ['post']]],
         ];
@@ -194,6 +195,15 @@ class OnPostUpdate implements StepTypeInterface, BlueprintStepInterface
     public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
         FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
+        if (isset($parameters['where'])) {
+            if (isset($parameters['post_types'])) {
+                $context->fail('where', 'use either post_types or where');
+            }
+            return ['postQuery' => FieldCompiler::condition($parameters['where'], $context)];
+        }
+        if (! isset($parameters['post_types'])) {
+            $context->fail('post_types', 'required when where is omitted');
+        }
         return ['postQuery' => [
             'postSource' => 'custom',
             'postType' => $context->postTypes($parameters['post_types']),
@@ -208,6 +218,9 @@ class OnPostUpdate implements StepTypeInterface, BlueprintStepInterface
      */
     public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
     {
+        if (isset($settings['postQuery']['json'])) {
+            return ['where' => $context->condition($settings['postQuery']['json'])];
+        }
         return ['post_types' => $settings['postQuery']['postType'] ?? []];
     }
 }

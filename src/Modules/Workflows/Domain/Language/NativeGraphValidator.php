@@ -75,7 +75,9 @@ class NativeGraphValidator
                         'expression' => is_string($value['expression'] ?? null),
                         'conditional' => is_array($value['json'] ?? null)
                             && is_string($value['natural'] ?? null),
-                        'postFilter' => is_array($value['postType'] ?? null),
+                        'postFilter' => isset($value['json'])
+                            ? is_array($value['json']) && $value['json'] !== []
+                            : is_array($value['postType'] ?? null),
                         'schedule' => isset($value['whenToRun'], $value['dateSource'], $value['recurrence']),
                         default => true,
                     };
