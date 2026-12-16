@@ -133,6 +133,13 @@ class WorkflowCompiler
         foreach ($entry['contract']['references'] ?? [] as $name => $reference) {
             $context->register($name, $reference['type'], $triggerNode['data']['slug'] . '.' . $reference['path']);
         }
+        if (($triggerNode['data']['name'] ?? '') === 'trigger/core.custom-action') {
+            foreach ($triggerNode['data']['settings']['args'] ?? [] as $arg) {
+                if (in_array($arg['type'] ?? '', ['string', 'integer', 'boolean', 'post', 'user'], true)) {
+                    $context->register('event.' . $arg['name'], $arg['type'], $triggerNode['data']['slug'] . '.' . $arg['name']);
+                }
+            }
+        }
         if ($entry !== null) {
             $exported = array_key_exists('keep', $trigger) ? ['id' => $trigger['keep']] : $trigger;
             $this->exports($exported, $entry, $triggerNode, $context, $context->at('trigger'));
@@ -742,6 +749,13 @@ class WorkflowCompiler
             $context->fail('id', 'expected a unique identifier (lowercase letters, digits, underscores)');
         }
         $this->ids[$id] = true;
+        if ($node['data']['name'] === 'advanced/do.action') {
+            foreach ($node['data']['settings']['args'] ?? [] as $arg) {
+                if (in_array($arg['type'] ?? '', ['string', 'integer', 'boolean', 'post', 'user'], true)) {
+                    $scope->register('steps.' . $id . '.' . $arg['name'], $arg['type'], $node['data']['slug'] . '.' . $arg['name']);
+                }
+            }
+        }
         foreach ($entry['step']->getOutputSchema() as $output) {
             if ($node['data']['name'] === 'action/core.send-in-site-notification'
                 && in_array($output['name'], ['readBy', 'readingTime'], true)) {

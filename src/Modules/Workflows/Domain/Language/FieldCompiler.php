@@ -36,7 +36,7 @@ class FieldCompiler
                 'post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'roles', 'user_ids' => is_array($value),
                 'post', 'user' => is_array($value),
                 'expression', 'email', 'debug_data' => is_array($value) || is_string($value),
-                'condition', 'options', 'terms', 'date_range', 'customer_filter', 'confirmation', 'choice_list', 'schedule' => is_array($value),
+                'condition', 'options', 'terms', 'date_range', 'customer_filter', 'confirmation', 'choice_list', 'schedule', 'args' => is_array($value),
                 default => false,
             };
             if (! $valid) {
@@ -48,6 +48,21 @@ class FieldCompiler
             }
             if ($field['type'] === 'integer' && (($value < ($field['min'] ?? PHP_INT_MIN)) || ($value > ($field['max'] ?? PHP_INT_MAX)))) {
                 $context->fail((string) $name, 'value is outside the allowed range');
+            }
+            if ($field['type'] === 'args') {
+                if (! array_is_list($value) || count($value) > 20) {
+                    $context->fail((string) $name, 'expected at most 20 arguments');
+                }
+                $names = [];
+                foreach ($value as $arg) {
+                    if (! is_array($arg) || array_diff(array_keys($arg), ['name', 'type', 'expression']) ||
+                        ! is_string($arg['name'] ?? null) || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $arg['name']) !== 1 ||
+                        in_array($arg['name'], $names, true) ||
+                        ! in_array($arg['type'] ?? null, ['integer', 'string', 'boolean', 'object', 'array', 'post', 'user'], true)) {
+                        $context->fail((string) $name, 'invalid or duplicate argument');
+                    }
+                    $names[] = $arg['name'];
+                }
             }
             if ($field['type'] === 'schedule') {
                 $allowed = ['whenToRun', 'dateSource', 'recurrence', 'repeatUntil', 'repeatInterval',

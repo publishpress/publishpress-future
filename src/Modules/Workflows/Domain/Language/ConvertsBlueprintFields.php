@@ -26,6 +26,13 @@ trait ConvertsBlueprintFields
         foreach ($blueprintParameters as $name => $value) {
             $field = $schema[$name];
             $settings[$field['setting']] = match ($field['type']) {
+                'args' => array_map(static function ($arg) use ($context, $name) {
+                    $result = ['name' => $arg['name'], 'value' => $arg['type'], 'type' => $arg['type']];
+                    if (array_key_exists('expression', $arg)) {
+                        $result['expression'] = FieldCompiler::expression($arg['expression'], $context, $name, 'scalar', true);
+                    }
+                    return $result;
+                }, $value),
                 'post' => ['variable' => $context->resolve($value, 'post', $name)],
                 'user' => ['userSource' => 'input', 'userRole' => [], 'userId' => [],
                     'variable' => $context->resolve($value, 'user', $name)],
@@ -57,6 +64,16 @@ trait ConvertsBlueprintFields
             }
             $value = $settings[$key];
             $parameters[$name] = match ($field['type']) {
+                'args' => array_map(static function ($arg) use ($context) {
+                    if (! is_array($arg) || ($arg['value'] ?? $arg['type'] ?? null) !== ($arg['type'] ?? null)) {
+                        throw new InvalidArgumentException('workflow: unsupported argument');
+                    }
+                    $result = ['name' => $arg['name'] ?? null, 'type' => $arg['type']];
+                    if (isset($arg['expression'])) {
+                        $result['expression'] = $context->expression($arg['expression']['expression'] ?? null);
+                    }
+                    return $result;
+                }, $value),
                 'post' => $context->reference($value['variable'] ?? null),
                 'user' => $context->userQuery($value),
                 'role' => $value,

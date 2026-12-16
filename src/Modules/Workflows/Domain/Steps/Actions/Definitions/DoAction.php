@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class DoAction implements StepTypeInterface
+class DoAction implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "advanced/do.action";
@@ -168,4 +172,17 @@ class DoAction implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'hook.execute',
+            'risk' => __('This step uses a custom WordPress hook; review the hook name and its arguments.', 'post-expirator'),
+            'parameters' => [
+                'hook' => ['type' => 'text', 'setting' => 'hook', 'required' => true],
+                'args' => ['type' => 'args', 'setting' => 'args'],
+            ],
+            'examples' => [['hook' => 'my_custom_hook']],
+        ];
+    }
+
 }

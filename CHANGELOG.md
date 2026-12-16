@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows support custom action hooks and their typed arguments, with review warnings.
+
 - Added: AI workflows support scheduled triggers and their finished branch.
 
 - Added: AI workflows support Cart checkout, coupon, refund, and subscription events and filters.

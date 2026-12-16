@@ -198,6 +198,14 @@ class WorkflowDecompiler
                     $references[$slug . '.' . $entry['contract']['references']['event.post']['path'] . '.id'] = 'event.post.id';
                 }
             }
+            if (in_array($node['data']['name'] ?? '', ['trigger/core.custom-action', 'advanced/do.action'], true)) {
+                foreach ($node['data']['settings']['args'] ?? [] as $arg) {
+                    if (! empty($arg['name']) && is_string($arg['name'])) {
+                        $referenceName = $isTrigger ? 'event.' . $arg['name'] : 'steps.' . $this->ids[$id] . '.' . $arg['name'];
+                        $references[$slug . '.' . $arg['name']] = $referenceName;
+                    }
+                }
+            }
             foreach ($entry['step']->getOutputSchema() as $output) {
                 $references[$slug . '.' . $output['name']] ??= 'steps.' . $this->ids[$id] . '.' . $output['name'];
                 if (($output['type'] ?? '') === 'email') {
