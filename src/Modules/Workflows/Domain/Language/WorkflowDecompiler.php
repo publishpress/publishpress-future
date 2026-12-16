@@ -264,7 +264,7 @@ class WorkflowDecompiler
                 $reach = $this->reachable($this->next[$trigger][$handle]);
                 $common = $common === null ? $reach : array_intersect($common, $reach);
             }
-            $next = empty($common) ? null : reset($common);
+            $next = count($triggerHandles) === 1 || empty($common) ? null : reset($common);
             foreach ($triggerHandles as $handle) {
                 $triggerBlueprint['branches'][$handle] = $this->sequence(
                     $this->next[$trigger][$handle],
@@ -487,7 +487,7 @@ class WorkflowDecompiler
                     $reach = $this->reachable($this->next[$id][$handle] ?? null);
                     $common = $common === null ? $reach : array_intersect($common, $reach);
                 }
-                $join = $common === [] || $common === null ? $stop : reset($common);
+                $join = count($handles) === 1 || $common === [] || $common === null ? $stop : reset($common);
                 $branches = [];
                 foreach ($handles as $handle) {
                     $branches[$handle] = $this->sequence(

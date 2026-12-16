@@ -28,6 +28,8 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Delet
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendConfirmationEmail;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendInSiteNotification;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\StickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserInteraction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UnstickPost;
@@ -48,7 +50,8 @@ class WorkflowDecompilerTest extends Unit
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
-            new UserInteraction(), new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
+            new UserInteraction(), new SendConfirmationEmail(), new SendInSiteNotification(),
+            new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
             new class extends AddUserRole {
@@ -451,7 +454,8 @@ class WorkflowDecompilerTest extends Unit
         $free = (new BlueprintParser())->parse(
             $decompiler->decompile($workflow, $this->catalog(false), $this->context())
         );
-        $this->assertSame(['keep' => 'node_2', 'branches' => ['true' => []]], $free['steps'][0]);
+        $this->assertSame('node_2', $free['steps'][0]['keep']);
+        $this->assertSame('email.send', $free['steps'][0]['branches']['true'][0]['type']);
         $this->assertSame(['node_2'], array_keys($decompiler->getPreserved()));
     }
 
@@ -626,5 +630,37 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame('', $workflow['flow']['nodes'][3]['data']['settings']['metaValue']['expression']);
         $this->assertArrayNotHasKey('isSingle', $workflow['flow']['nodes'][1]['data']['settings']);
         $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_choice_email_options_and_expiry(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['type' => 'email.ask', 'with' => [
+            'to' => ['ref' => 'site.admin_email'], 'subject' => 'Approve', 'message' => 'Please choose',
+            'expires_minutes' => 90, 'options' => [['name' => 'yes', 'label' => 'Yes'], ['name' => 'no', 'label' => 'No']],
+        ], 'branches' => ['yes' => [$this->email()]]]];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame(90, $workflow['flow']['nodes'][1]['data']['settings']['expiresInMinutes']);
+        [, $result] = $this->editRoundTrip($workflow);
+        $this->assertSameBehavior($workflow['flow'], $result['flow']);
+        $blueprint['steps'][0]['with']['options'][1]['name'] = 'yes';
+        $this->expectException(InvalidArgumentException::class);
+        $this->compile($blueprint);
+    }
+
+    public function test_should_scope_notification_reader_to_its_read_branch(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['id' => 'notice', 'type' => 'notification.send', 'with' => [
+            'to' => 'administrator', 'subject' => 'Review', 'message' => 'Please read', 'notification_type' => 'info',
+        ], 'branches' => ['read' => [['type' => 'user.add_role', 'with' => [
+            'user' => ['ref' => 'steps.notice.readBy'], 'role' => 'editor',
+        ]]]]]];
+        $workflow = $this->compile($blueprint);
+        [, $result] = $this->editRoundTrip($workflow);
+        $this->assertSameBehavior($workflow['flow'], $result['flow']);
+        $blueprint['steps'][0]['branches']['output'] = $blueprint['steps'][0]['branches']['read'];
+        $this->expectException(InvalidArgumentException::class);
+        $this->compile($blueprint);
     }
 }

@@ -121,6 +121,31 @@ class FlowChangesTest extends Unit
         $this->assertSame([], (new FlowChanges())->describe(['nodes' => [$node]], ['nodes' => [$node]], [], [], $risks));
     }
 
+    public function test_should_warn_when_pending_interaction_behavior_changes(): void
+    {
+        $pause = ['id' => 'p', 'data' => ['name' => 'advanced/user-interaction', 'slug' => 'interaction1',
+            'settings' => ['options' => [['name' => 'yes', 'label' => 'Yes']]]]];
+        $email = $this->node('e', 'email1', ['subject' => ['expression' => 'Old']]);
+        $before = ['nodes' => [$pause, $email], 'edges' => [$this->edge('p', 'e', 'yes')]];
+        $after = $before;
+        $after['nodes'][1]['data']['settings']['subject']['expression'] = 'New';
+        $changes = (new FlowChanges())->describe($before, $after);
+        $this->assertStringContainsString('Pending runs or old links', $changes[0]['risk']);
+        $this->assertSame([], (new FlowChanges())->describe($before, $before));
+    }
+
+    public function test_should_warn_when_a_notification_branch_introduces_a_shared_step(): void
+    {
+        $notification = ['id' => 'n', 'data' => ['name' => 'action/core.send-in-site-notification',
+            'slug' => 'notification1', 'settings' => []]];
+        $email = $this->node('e', 'email1');
+        $before = ['nodes' => [$notification, $email], 'edges' => [$this->edge('n', 'e')]];
+        $after = $before;
+        $after['edges'][] = $this->edge('n', 'e', 'read');
+        $changes = (new FlowChanges())->describe($before, $after);
+        $this->assertStringContainsString('more than once', $changes[0]['risk']);
+    }
+
     public function test_should_report_connection_only_changes(): void
     {
         $nodes = [$this->node('a', 'one'), $this->node('b', 'two')];

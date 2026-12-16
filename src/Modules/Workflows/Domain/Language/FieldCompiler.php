@@ -42,11 +42,42 @@ class FieldCompiler
             if (! $valid) {
                 $context->fail((string) $name, 'invalid parameter type');
             }
+            $field = $schema[$name];
+            if ($field['type'] === 'choice' && isset($field['choices']) && ! in_array($value, $field['choices'], true)) {
+                $context->fail((string) $name, 'unknown choice');
+            }
+            if ($field['type'] === 'integer' && (($value < ($field['min'] ?? PHP_INT_MIN)) || ($value > ($field['max'] ?? PHP_INT_MAX)))) {
+                $context->fail((string) $name, 'value is outside the allowed range');
+            }
+            if ($field['type'] === 'options') {
+                self::options($value, $context, (string) $name);
+            }
         }
         foreach ($schema as $name => $definition) {
             if (($definition['required'] ?? false) && ! array_key_exists($name, $parameters)) {
                 $context->fail($name, 'required parameter');
             }
+        }
+    }
+
+    /** @param array<mixed> $options @since 4.14.0 */
+    public static function options(array $options, CompilationContext $context, string $field): void
+    {
+        if (! array_is_list($options) || count($options) < 1 || count($options) > 5) {
+            $context->fail($field, 'expected one to five options');
+        }
+        $names = [];
+        foreach ($options as $option) {
+            if (
+                ! is_array($option) || array_diff(array_keys($option), ['name', 'label', 'hint'])
+                || ! is_string($option['name'] ?? null) || preg_match('/^[A-Za-z0-9_]{1,100}$/D', $option['name']) !== 1
+                || ! is_string($option['label'] ?? null) || trim($option['label']) === ''
+                || (isset($option['hint']) && ! is_string($option['hint']))
+                || in_array($option['name'], $names, true)
+            ) {
+                $context->fail($field, 'expected unique names and nonempty labels');
+            }
+            $names[] = $option['name'];
         }
     }
 

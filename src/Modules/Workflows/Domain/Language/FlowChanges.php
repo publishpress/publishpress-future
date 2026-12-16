@@ -75,7 +75,97 @@ class FlowChanges
         if ($changes === [] && $this->edges($before) !== $this->edges($after)) {
             $changes[] = ['op' => 'connections'];
         }
+        if ($changes !== []) {
+            $warnings = [];
+            foreach ($new as $id => $node) {
+                $name = $node['data']['name'] ?? '';
+                $slug = $node['data']['slug'] ?? $name;
+                if (isset($old[$id]) && in_array($name, ['advanced/core.schedule', 'advanced/user-interaction',
+                    'advanced/core.send-choice-email', 'action/core.send-in-site-notification'], true)) {
+                    $oldOptions = $old[$id]['data']['settings']['options'] ?? null;
+                    $newOptions = $node['data']['settings']['options'] ?? null;
+                    if ($this->normalize($oldOptions) !== $this->normalize($newOptions)
+                        || $this->downstream($before, (string) $id) !== $this->downstream($after, (string) $id)) {
+                        $warnings[] = sprintf(
+                            /* translators: %s: workflow step name. */
+                            __('Pending runs or old links for %s may continue with the new behavior.', 'post-expirator'),
+                            $slug
+                        );
+                    }
+                }
+                $secondary = match ($name) {
+                    'action/core.send-in-site-notification' => 'read',
+                    'trigger/core.cron-schedule' => 'finished',
+                    default => null,
+                };
+                if ($secondary !== null) {
+                    $beforeJoins = $this->sharedDescendants($before, (string) $id, $secondary);
+                    $afterJoins = $this->sharedDescendants($after, (string) $id, $secondary);
+                    if (array_diff($afterJoins, $beforeJoins) !== []) {
+                        $warnings[] = sprintf(
+                            /* translators: %s: workflow step name. */
+                            __('Both outputs of %s may run, so their shared steps may run more than once.', 'post-expirator'),
+                            $slug
+                        );
+                    }
+                }
+            }
+            if ($warnings !== []) {
+                $changes[0]['risk'] = trim(($changes[0]['risk'] ?? '') . ' ' . implode(' ', array_unique($warnings)));
+            }
+        }
         return $changes;
+    }
+
+    /** @return list<string> @since 4.14.0 */
+    private function reachable(array $flow, string $id, ?string $handle = null): array
+    {
+        $queue = [];
+        foreach ($flow['edges'] ?? [] as $edge) {
+            if (($edge['source'] ?? null) === $id && ($handle === null || ($edge['sourceHandle'] ?? null) === $handle)) {
+                $queue[] = (string) $edge['target'];
+            }
+        }
+        $seen = [];
+        while ($queue !== []) {
+            $next = array_shift($queue);
+            if (isset($seen[$next])) {
+                continue;
+            }
+            $seen[$next] = true;
+            foreach ($flow['edges'] ?? [] as $edge) {
+                if (($edge['source'] ?? null) === $next) {
+                    $queue[] = (string) $edge['target'];
+                }
+            }
+        }
+        return array_keys($seen);
+    }
+
+    /** @since 4.14.0 */
+    private function downstream(array $flow, string $id): string
+    {
+        $reachable = $this->reachable($flow, $id);
+        sort($reachable);
+        $nodes = array_column((array) ($flow['nodes'] ?? []), null, 'id');
+        $details = [];
+        foreach ($reachable as $target) {
+            $details[$target] = $nodes[$target]['data']['settings'] ?? [];
+        }
+        $edges = [];
+        foreach ($flow['edges'] ?? [] as $edge) {
+            if (($edge['source'] ?? null) === $id || in_array($edge['source'] ?? null, $reachable, true)) {
+                $edges[] = [$edge['source'] ?? '', $edge['sourceHandle'] ?? '', $edge['target'] ?? '', $edge['targetHandle'] ?? ''];
+            }
+        }
+        sort($edges);
+        return $this->normalize([$details, $edges]);
+    }
+
+    /** @return list<string> @since 4.14.0 */
+    private function sharedDescendants(array $flow, string $id, string $secondary): array
+    {
+        return array_values(array_intersect($this->reachable($flow, $id, 'output'), $this->reachable($flow, $id, $secondary)));
     }
 
     /** @since 4.14.0 */

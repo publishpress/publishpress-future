@@ -94,7 +94,8 @@ class StepCatalog
             $parameters = [];
             foreach ($contract['parameters'] ?? [] as $parameter => $field) {
                 $parameters[] = $parameter . (($field['required'] ?? false) ? '' : '?') . ': ' . $field['type']
-                    . (isset($field['choices']) ? '[' . implode('|', $field['choices']) . ']' : '');
+                    . (isset($field['choices']) ? '[' . implode('|', $field['choices']) . ']' : '')
+                    . (isset($field['min'], $field['max']) ? '[' . $field['min'] . '..' . $field['max'] . ']' : '');
             }
             $line = $name . '(' . implode(', ', $parameters) . ') — ' . $entry['step']->getLabel();
             if ($entry['step']->isProFeature()) {

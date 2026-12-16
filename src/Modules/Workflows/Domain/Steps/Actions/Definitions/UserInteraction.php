@@ -2,10 +2,7 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
-use InvalidArgumentException;
-use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
-use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
-use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
 use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
@@ -14,6 +11,8 @@ use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 class UserInteraction implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "advanced/user-interaction";
@@ -276,68 +275,18 @@ class UserInteraction implements StepTypeInterface, BlueprintStepInterface
         return [
             'name' => 'interaction.ask',
             'parameters' => [
-                'responders' => ['type' => 'expression', 'required' => true],
-                'subject' => ['type' => 'expression', 'required' => true],
-                'message' => ['type' => 'expression', 'required' => true],
-                'notification_type' => ['type' => 'choice', 'required' => true,
+                'responders' => ['setting' => 'responders', 'type' => 'expression', 'required' => true],
+                'subject' => ['setting' => 'subject', 'type' => 'expression', 'required' => true],
+                'message' => ['setting' => 'message', 'type' => 'expression', 'required' => true],
+                'notification_type' => ['setting' => 'notificationType', 'type' => 'choice', 'required' => true,
                     'choices' => ['info', 'success', 'warning', 'error']],
-                'options' => ['type' => 'options', 'required' => true],
+                'options' => ['setting' => 'options', 'type' => 'options', 'required' => true],
             ],
             'examples' => [[
                 'responders' => 'administrator', 'subject' => 'Approval requested',
                 'message' => 'Please choose an option.', 'notification_type' => 'info',
                 'options' => [['name' => 'yes', 'label' => 'Yes'], ['name' => 'no', 'label' => 'No']],
             ]],
-        ];
-    }
-
-    /** @since 4.14.0 */
-    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
-    {
-        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
-        if (! in_array($parameters['notification_type'], ['info', 'success', 'warning', 'error'], true)) {
-            $context->fail('notification_type', 'unknown notification type');
-        }
-        $options = $parameters['options'];
-        if (! array_is_list($options) || count($options) < 1 || count($options) > 5) {
-            $context->fail('options', 'expected one to five options');
-        }
-        $names = [];
-        foreach ($options as $option) {
-            if (
-                ! is_array($option) || array_diff(array_keys($option), ['name', 'label', 'hint'])
-                || ! is_string($option['name'] ?? null) || trim($option['name']) === ''
-                || ! is_string($option['label'] ?? null) || trim($option['label']) === ''
-                || (isset($option['hint']) && ! is_string($option['hint']))
-                || in_array($option['name'], $names, true)
-            ) {
-                $context->fail('options', 'expected unique names and nonempty labels');
-            }
-            $names[] = $option['name'];
-        }
-        return [
-            'responders' => FieldCompiler::expression($parameters['responders'], $context, 'responders'),
-            'subject' => FieldCompiler::expression($parameters['subject'], $context, 'subject'),
-            'message' => FieldCompiler::expression($parameters['message'], $context, 'message'),
-            'notificationType' => $parameters['notification_type'],
-            'options' => $options,
-        ];
-    }
-
-    /** @since 4.14.0 */
-    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
-    {
-        foreach (['responders', 'subject', 'message', 'notificationType', 'options'] as $name) {
-            if (! array_key_exists($name, $settings)) {
-                throw new InvalidArgumentException('workflow: interaction settings cannot be represented');
-            }
-        }
-        return [
-            'responders' => $context->expression($settings['responders']['expression'] ?? null),
-            'subject' => $context->expression($settings['subject']['expression'] ?? null),
-            'message' => $context->expression($settings['message']['expression'] ?? null),
-            'notification_type' => $settings['notificationType'],
-            'options' => $settings['options'],
         ];
     }
 }

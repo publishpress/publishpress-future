@@ -296,11 +296,19 @@ class WorkflowCompiler
                     if (! is_array($branchSteps)) {
                         $context->fail('branches.' . $handle, 'expected a sequence');
                     }
+                    $branchScope = $scope->at($nodePath . '.branches.' . $handle);
+                    if ($handle === 'read' && $node['data']['name'] === 'action/core.send-in-site-notification'
+                        && is_string($value['id'] ?? null)) {
+                        foreach (['readBy' => 'user', 'readingTime' => 'datetime'] as $output => $outputType) {
+                            $branchScope->register('steps.' . $value['id'] . '.' . $output, $outputType,
+                                $node['data']['slug'] . '.' . $output);
+                        }
+                    }
                     $incoming = array_merge($incoming, $this->sequence(
                         $branchSteps,
                         [[$id, $handle]],
                         $catalog,
-                        $scope->at($nodePath . '.branches.' . $handle),
+                        $branchScope,
                         $nodePath . '.branches.' . $handle,
                         $depth + 1,
                         $lane + (int) array_search($handle, $sources, true)
@@ -735,6 +743,10 @@ class WorkflowCompiler
         }
         $this->ids[$id] = true;
         foreach ($entry['step']->getOutputSchema() as $output) {
+            if ($node['data']['name'] === 'action/core.send-in-site-notification'
+                && in_array($output['name'], ['readBy', 'readingTime'], true)) {
+                continue;
+            }
             $type = $output['type'];
             if ($type === 'array' && ($output['itemsType'] ?? '') === 'integer'
                 && in_array($entry['step']::getNodeTypeName(), ['advanced/core.query-post', 'action/core.duplicate-post'], true)) {

@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class SendInSiteNotification implements StepTypeInterface
+class SendInSiteNotification implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.send-in-site-notification";
@@ -248,5 +252,23 @@ class SendInSiteNotification implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'notification.send',
+            'note' => 'The output and read branches may both run. readBy and readingTime are available only in read.',
+            'parameters' => [
+                'to' => ['type' => 'expression', 'required' => true, 'setting' => 'recipient'],
+                'subject' => ['type' => 'expression', 'required' => true, 'setting' => 'subject'],
+                'message' => ['type' => 'expression', 'required' => true, 'setting' => 'message'],
+                'notification_type' => ['type' => 'choice', 'required' => true, 'setting' => 'notificationType',
+                    'choices' => ['info', 'success', 'warning', 'error']],
+            ],
+            'examples' => [['to' => 'administrator', 'subject' => 'Review', 'message' => 'Please review.',
+                'notification_type' => 'info']],
+        ];
     }
 }

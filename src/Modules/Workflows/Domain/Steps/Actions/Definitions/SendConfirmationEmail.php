@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class SendConfirmationEmail implements StepTypeInterface
+class SendConfirmationEmail implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public const MAX_OPTIONS = 5;
 
     public static function getNodeTypeName(): string
@@ -311,7 +315,7 @@ class SendConfirmationEmail implements StepTypeInterface
             ],
             [
                 'name' => 'recipient',
-                'type' => 'string',
+                'type' => 'email',
                 'label' => __('Recipient', 'post-expirator'),
                 'description' => __('The email addresses the choice email was sent to.', 'post-expirator'),
             ],
@@ -344,5 +348,26 @@ class SendConfirmationEmail implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'email.ask',
+            'note' => 'Each option is a separate output. Expiry is in minutes.',
+            'parameters' => [
+                'to' => ['type' => 'email', 'required' => true, 'setting' => 'recipient'],
+                'subject' => ['type' => 'expression', 'required' => true, 'setting' => 'subject'],
+                'message' => ['type' => 'expression', 'required' => true, 'setting' => 'message'],
+                'options' => ['type' => 'options', 'required' => true, 'setting' => 'options'],
+                'require_login' => ['type' => 'boolean', 'setting' => 'requireLoggedIn'],
+                'expires_minutes' => ['type' => 'integer', 'setting' => 'expiresInMinutes', 'min' => 1, 'max' => 525600],
+            ],
+            'examples' => [[
+                'to' => ['ref' => 'site.admin_email'], 'subject' => 'Approval', 'message' => 'Please choose.',
+                'options' => [['name' => 'yes', 'label' => 'Yes'], ['name' => 'no', 'label' => 'No']],
+            ]],
+        ];
     }
 }
