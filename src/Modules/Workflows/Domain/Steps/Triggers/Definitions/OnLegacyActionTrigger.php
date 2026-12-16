@@ -5,14 +5,19 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definition
 use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Modules\Expirator\HooksAbstract;
 use PublishPress\Future\Modules\Workflows\Domain\LegacyAction\TriggerWorkflow;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 use PublishPress\Future\Modules\Workflows\Models\WorkflowsModel;
 
 \defined('ABSPATH') || exit;
 
-class OnLegacyActionTrigger implements StepTypeInterface
+class OnLegacyActionTrigger implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/future.legacy-action";
@@ -167,5 +172,15 @@ class OnLegacyActionTrigger implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.legacy_action',
+            'parameters' => [],
+            'references' => ReferenceSets::post('post'),
+            'examples' => [[]],
+        ];
     }
 }

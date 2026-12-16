@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnAdminInit implements StepTypeInterface
+class OnAdminInit implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.admin-init";
@@ -108,5 +112,15 @@ class OnAdminInit implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'site.admin_initialized',
+            'risk' => __('This workflow can run on every admin request. Review its actions and performance impact.', 'post-expirator'),
+            'parameters' => [],
+            'examples' => [[]],
+        ];
     }
 }

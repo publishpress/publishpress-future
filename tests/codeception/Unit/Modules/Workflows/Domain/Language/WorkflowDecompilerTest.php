@@ -46,6 +46,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPo
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostStatusChange;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostSchedule;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostAuthorChange;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnInit;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnAdminInit;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnLegacyActionTrigger;
 
 class WorkflowDecompilerTest extends Unit
 {
@@ -56,6 +59,9 @@ class WorkflowDecompilerTest extends Unit
             new UserInteraction(), new SendConfirmationEmail(), new SendInSiteNotification(),
             new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
+            new OnInit(), new OnAdminInit(), new OnLegacyActionTrigger(
+                $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
+            ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(),
             new class extends AddUserRole {
@@ -688,5 +694,16 @@ class WorkflowDecompilerTest extends Unit
         $result = (new WorkflowCompiler())->compile($parsed, $this->catalog(), $context, false,
             $decompiler->getPreserved(), $decompiler->getIdentities());
         $this->assertSameBehavior($workflow['flow'], $result['flow']);
+    }
+
+    public function test_should_round_trip_initialization_and_legacy_triggers(): void
+    {
+        foreach (['site.initialized', 'site.admin_initialized', 'post.legacy_action'] as $type) {
+            $blueprint = $this->blueprint();
+            $blueprint['trigger'] = ['type' => $type, 'with' => []];
+            $blueprint['steps'] = [$this->email()];
+            $workflow = $this->compile($blueprint);
+            $this->assertSame($workflow, $this->roundTrip($workflow), $type);
+        }
     }
 }
