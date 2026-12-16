@@ -291,6 +291,20 @@ YAML);
         }
     }
 
+    public function testShouldWarnForUserMetaAndProfileActions(): void
+    {
+        foreach ([
+            '{type: user.update_meta, with: {user: {ref: event.user}, key: department, value: sales}}',
+            '{type: user.delete_meta, with: {user: {ref: event.user}, key: department}}',
+            '{type: user.update_profile, with: {user: {ref: event.user}, first_name: Pat}}',
+        ] as $step) {
+            $this->resetAllowance();
+            $response = $this->draft("version: 1\ntitle: New user\ntrigger: {type: user.created, with: {}}\nsteps:\n  - $step\n");
+            $this->assertInstanceOf(WP_REST_Response::class, $response);
+            $this->assertNotEmpty($response->get_data()['warnings'][0]['risk']);
+        }
+    }
+
     public function testShouldShowProseRepliesAsAnswersEvenWhenTheyMentionBraces(): void
     {
         $text = 'Use {"ref": "event.post.title"} in the subject field.';

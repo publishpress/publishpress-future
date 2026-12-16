@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class DeleteUserMeta implements StepTypeInterface
+class DeleteUserMeta implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.user-meta-delete";
@@ -171,5 +175,18 @@ class DeleteUserMeta implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'user.delete_meta',
+            'risk' => __('This step deletes user metadata. Review the selected user and meta key before applying.', 'post-expirator'),
+            'parameters' => [
+                'user' => ['type' => 'user', 'setting' => 'userQuery', 'required' => true],
+                'key' => ['type' => 'text', 'setting' => 'metaKey', 'required' => true],
+            ],
+            'examples' => [['user' => ['ref' => 'event.user'], 'key' => 'department']],
+        ];
     }
 }

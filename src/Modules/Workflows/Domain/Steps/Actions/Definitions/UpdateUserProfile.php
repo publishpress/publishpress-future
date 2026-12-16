@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class UpdateUserProfile implements StepTypeInterface
+class UpdateUserProfile implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.user-update";
@@ -192,5 +196,23 @@ class UpdateUserProfile implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'user.update_profile',
+            'risk' => __('This step changes user profile data. Review the selected user and fields before applying.', 'post-expirator'),
+            'parameters' => [
+                'user' => ['type' => 'user', 'setting' => 'userQuery', 'required' => true],
+                'display_name' => ['type' => 'expression', 'setting' => 'displayName'],
+                'first_name' => ['type' => 'expression', 'setting' => 'firstName'],
+                'last_name' => ['type' => 'expression', 'setting' => 'lastName'],
+                'email' => ['type' => 'email', 'setting' => 'email'],
+                'url' => ['type' => 'expression', 'setting' => 'url'],
+                'description' => ['type' => 'expression', 'setting' => 'description'],
+            ],
+            'examples' => [['user' => ['ref' => 'event.user'], 'first_name' => 'Pat']],
+        ];
     }
 }

@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can update user profiles and update or delete user metadata, with review warnings.
+
 - Added: AI workflows can use post save, creation, status, schedule, and author-change triggers, with post filters.
 
 - Added: AI workflows can use user deletion and Pro user-role-change triggers with role and user filters.
