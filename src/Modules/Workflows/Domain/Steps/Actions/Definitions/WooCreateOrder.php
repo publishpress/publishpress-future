@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooCreateOrder implements StepTypeInterface
+class WooCreateOrder implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-order-create";
@@ -168,4 +172,18 @@ class WooCreateOrder implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.create_order',
+            'parameters' => [
+                'product_id' => ['type' => 'expression', 'setting' => 'productId', 'required' => true],
+                'quantity' => ['type' => 'expression', 'setting' => 'quantity', 'allow_empty' => true],
+                'customer_id' => ['type' => 'expression', 'setting' => 'customerId', 'allow_empty' => true],
+                'status' => ['type' => 'choice', 'setting' => 'status', 'choices' => array_column($this->getOrderStatusOptions(), 'value'), 'required' => true],
+            ],
+            'examples' => [['product_id' => '123', 'status' => 'pending']],
+        ];
+    }
+
 }

@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooCreateProduct implements StepTypeInterface
+class WooCreateProduct implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-product-create";
@@ -167,4 +171,21 @@ class WooCreateProduct implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.create_product',
+            'parameters' => [
+                'name' => ['type' => 'expression', 'setting' => 'name', 'required' => true],
+                'regular_price' => ['type' => 'expression', 'setting' => 'regularPrice', 'required' => true],
+                'sale_price' => ['type' => 'expression', 'setting' => 'salePrice', 'allow_empty' => true],
+                'sku' => ['type' => 'expression', 'setting' => 'sku', 'allow_empty' => true],
+                'stock_quantity' => ['type' => 'expression', 'setting' => 'stockQuantity', 'allow_empty' => true],
+                'description' => ['type' => 'expression', 'setting' => 'description', 'allow_empty' => true],
+                'status' => ['type' => 'choice', 'setting' => 'status', 'choices' => ['publish', 'draft', 'pending', 'private'], 'required' => true],
+            ],
+            'examples' => [['name' => 'Product', 'regular_price' => '10.00', 'status' => 'draft']],
+        ];
+    }
+
 }

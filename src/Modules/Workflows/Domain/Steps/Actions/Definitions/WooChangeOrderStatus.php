@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooChangeOrderStatus implements StepTypeInterface
+class WooChangeOrderStatus implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-order-change-status";
@@ -213,4 +217,19 @@ class WooChangeOrderStatus implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.change_order_status',
+            'risk' => __('This step changes order statuses and may affect multiple orders.', 'post-expirator'),
+            'parameters' => [
+                'order_id' => ['type' => 'expression', 'setting' => 'orderId', 'allow_empty' => true],
+                'match_status' => ['type' => 'choice', 'setting' => 'matchStatus', 'choices' => array_column($this->getOrderStatusOptions(true), 'value')],
+                'older_than_days' => ['type' => 'expression', 'setting' => 'olderThanDays', 'allow_empty' => true],
+                'status' => ['type' => 'choice', 'setting' => 'newStatus', 'choices' => array_column($this->getOrderStatusOptions(false), 'value'), 'required' => true],
+            ],
+            'examples' => [['order_id' => '123', 'status' => 'completed']],
+        ];
+    }
+
 }

@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can create WooCommerce products and orders and change order status.
+
 - Added: AI workflows can configure Cart order creation trigger filters.
 
 - Added: AI workflows can create and generate Cart and WooCommerce coupons.

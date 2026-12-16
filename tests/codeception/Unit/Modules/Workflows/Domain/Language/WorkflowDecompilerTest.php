@@ -40,6 +40,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCar
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartPauseResumeSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCreateProduct;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCreateCoupon;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartGenerateCoupon;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCreateCoupon;
@@ -102,7 +103,7 @@ class WorkflowDecompilerTest extends Unit
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
             new PpCartCreateCoupon(), new PpCartGenerateCoupon(), new WooCreateCoupon(), new WooGenerateCoupon(),
-            new WooAddMembership(), new WooRemoveMembership(), new WooCancelSubscription(), new WooChangeSubscriptionStatus(),
+            new WooCreateProduct(), new WooAddMembership(), new WooRemoveMembership(), new WooCancelSubscription(), new WooChangeSubscriptionStatus(),
             new WooExpireCoupon(), new WooAddOrderNote(), new WooSetProductStock(), new WooSetProductSalePrice(),
             new class extends AddUserRole {
                 public function getSettingsSchema(): array
@@ -868,6 +869,16 @@ class WorkflowDecompilerTest extends Unit
             'where' => ['left' => ['ref' => 'event.order.amount'], 'op' => 'gt', 'right' => '100'],
         ]];
         $blueprint['steps'] = [$this->email()];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_woocommerce_product_creation(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['type' => 'woo.create_product', 'with' => [
+            'name' => 'Example', 'regular_price' => '12.00', 'sku' => 'EXAMPLE', 'status' => 'draft',
+        ]]];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
