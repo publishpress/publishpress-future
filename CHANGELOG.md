@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows support Cart checkout, coupon, refund, and subscription events and filters.
+
 - Added: AI workflows support post metadata, row action, workflow enablement, and term addition triggers.
 
 - Added: AI workflows can query posts and perform bulk post status and deletion actions with warnings.

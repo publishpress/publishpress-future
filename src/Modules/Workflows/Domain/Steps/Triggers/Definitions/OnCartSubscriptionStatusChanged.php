@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsCartTriggerFilters;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnCartSubscriptionStatusChanged implements StepTypeInterface
+class OnCartSubscriptionStatusChanged implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsCartTriggerFilters;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.ppcart-subscription-status-changed";
@@ -136,4 +140,32 @@ class OnCartSubscriptionStatusChanged implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.subscription_status_changed',
+            'parameters' => [
+                'product_ids' => ['type' => 'post_ids'],
+                'customer' => ['type' => 'customer_filter'],
+                'date_range' => ['type' => 'date_range'],
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+                'new_statuses' => ['type' => 'choice_list', 'choices' => array_column(CartTriggerStatusOptions::subscriptionStatusOptions(), 'value')],
+                'old_statuses' => ['type' => 'choice_list', 'choices' => array_column(CartTriggerStatusOptions::subscriptionStatusOptions(), 'value')],
+            ],
+            'references' => [
+                'event.subscription' => ['type' => 'post', 'path' => 'post'],
+                'event.subscription.id' => ['type' => 'integer', 'path' => 'subscriptionId'],
+                'event.subscription.status' => ['type' => 'string', 'path' => 'status'],
+                'event.old_status' => ['type' => 'string', 'path' => 'oldStatus'],
+                'event.new_status' => ['type' => 'string', 'path' => 'newStatus'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }

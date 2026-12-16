@@ -78,6 +78,11 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWo
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooSubscriptionStatusChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostAuthorsChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCheckoutComplete;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartCouponApplied;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderRefunded;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartSubscriptionStatusChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserCreate;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserDelete;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserRoleChange;
@@ -95,7 +100,9 @@ class WorkflowDecompilerTest extends Unit
     private function catalog(bool $pro = true): array
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
-            new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
+            new Conditional(), new SendEmail(), new OnCartOrderCreated(),
+            new OnCartCheckoutComplete(), new OnCartCouponApplied(), new OnCartOrderRefunded(),
+            new OnCartSubscriptionCreated(), new OnCartSubscriptionStatusChanged(), new StickPost(), new UnstickPost(),
             new UserInteraction(), new SendConfirmationEmail(), new SendInSiteNotification(),
             new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnWooCouponApplied(), new OnWooMembershipStatusChanged(), new OnWooOrderStatusChanged(),
@@ -914,6 +921,23 @@ class WorkflowDecompilerTest extends Unit
         ] as [$type, $extra]) {
             $blueprint = $this->blueprint();
             $blueprint['trigger'] = ['type' => $type, 'with' => ['post_types' => ['post']] + $extra];
+            $blueprint['steps'] = [$this->email()];
+            $workflow = $this->compile($blueprint);
+            $this->assertSame($workflow, $this->roundTrip($workflow));
+        }
+    }
+
+    public function test_should_round_trip_cart_event_filters(): void
+    {
+        foreach ([
+            ['cart.checkout_completed', ['product_ids' => [1, 2]]],
+            ['cart.coupon_applied', ['coupon_codes' => 'SAVE', 'restrict_to_order' => true]],
+            ['cart.order_refunded', ['customer' => ['mode' => 'guest']]],
+            ['cart.subscription_created', ['subscription_statuses' => ['active']]],
+            ['cart.subscription_status_changed', ['old_statuses' => ['active'], 'new_statuses' => ['paused']]],
+        ] as [$type, $with]) {
+            $blueprint = $this->blueprint();
+            $blueprint['trigger'] = ['type' => $type, 'with' => $with];
             $blueprint['steps'] = [$this->email()];
             $workflow = $this->compile($blueprint);
             $this->assertSame($workflow, $this->roundTrip($workflow));

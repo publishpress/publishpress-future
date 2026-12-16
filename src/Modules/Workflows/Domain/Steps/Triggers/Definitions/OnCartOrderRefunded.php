@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsCartTriggerFilters;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnCartOrderRefunded implements StepTypeInterface
+class OnCartOrderRefunded implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsCartTriggerFilters;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.ppcart-order-refunded";
@@ -132,4 +136,28 @@ class OnCartOrderRefunded implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.order_refunded',
+            'parameters' => [
+                'product_ids' => ['type' => 'post_ids'],
+                'customer' => ['type' => 'customer_filter'],
+                'date_range' => ['type' => 'date_range'],
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+            ],
+            'references' => [
+                'event.order' => ['type' => 'post', 'path' => 'post'],
+                'event.order.id' => ['type' => 'integer', 'path' => 'orderId'],
+                'event.refund_amount' => ['type' => 'string', 'path' => 'refundAmount'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }

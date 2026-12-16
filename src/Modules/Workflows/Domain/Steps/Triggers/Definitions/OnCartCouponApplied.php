@@ -11,13 +11,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsCartTriggerFilters;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnCartCouponApplied implements StepTypeInterface
+class OnCartCouponApplied implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsCartTriggerFilters;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.ppcart-coupon-applied";
@@ -162,4 +166,31 @@ class OnCartCouponApplied implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.coupon_applied',
+            'parameters' => [
+                'product_ids' => ['type' => 'post_ids'],
+                'customer' => ['type' => 'customer_filter'],
+                'date_range' => ['type' => 'date_range'],
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+                'coupon_codes' => ['type' => 'text'],
+                'restrict_to_order' => ['type' => 'boolean'],
+            ],
+            'references' => [
+                'event.order' => ['type' => 'post', 'path' => 'post'],
+                'event.order.id' => ['type' => 'integer', 'path' => 'orderId'],
+                'event.coupon_code' => ['type' => 'string', 'path' => 'couponCode'],
+                'event.coupon_id' => ['type' => 'integer', 'path' => 'couponId'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
 }
