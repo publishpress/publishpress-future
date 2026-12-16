@@ -37,10 +37,10 @@ Structure:
 - An optional step id (lowercase letters, digits, underscores, starts with a letter) exposes the step's typed outputs as steps.id.output.
 
 References and text:
-- A reference is the exact mapping {ref: name}. {{expressions}} are not supported.
+- A reference is the exact mapping {ref: name}. Raw editor variables such as {{global.workflow.title}} are not allowed; only declared reference names are.
 - Use a reference only in a field that accepts one, and only a declared name: the trigger contract lists its event references, and site.admin_email is an email reference. An invented property such as event.post.price does not exist at runtime, so the workflow would fail.
 - A reference must come from the trigger or from an earlier step in the same sequence or an enclosing one. Outputs created in a branch are not available in sibling branches or after the if.
-- A text field (such as an email subject or message) takes either plain text or exactly one {ref: name}. Text cannot embed references, so do not mix text and references, use lists or placeholders in one field.
+- A text field (such as an email subject or message) takes plain text, a single {ref: name}, or plain text with declared references embedded as {{name}}, for example "The post {{event.post.title}} was published". Use the embedded form whenever text and a reference are combined in one field; never say text and references cannot be combined. Only declared names work inside {{ }}; if a requested value (such as tags or the author) is not a declared reference, say so for that value only and still build the rest.
 - If the request needs an integration trigger that is not listed, do not substitute a post trigger: it would run at the wrong time.
 LANGUAGE;
 

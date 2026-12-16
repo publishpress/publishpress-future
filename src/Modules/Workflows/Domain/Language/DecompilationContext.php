@@ -41,7 +41,17 @@ class DecompilationContext
             return $this->reference($match[1]);
         }
         if (str_contains($value, '{{') || str_contains($value, '}}')) {
-            throw new InvalidArgumentException('workflow: mixed expressions cannot be represented in a blueprint');
+            $pattern = '/\{\{\s*([^{}\s]+)\s*\}\}/';
+            $leftover = preg_replace($pattern, '', $value);
+            if (str_contains($leftover, '{{') || str_contains($leftover, '}}')) {
+                throw new InvalidArgumentException('workflow: mixed expressions cannot be represented in a blueprint');
+            }
+            $text = preg_replace_callback(
+                $pattern,
+                fn (array $match): string => '{{' . $this->reference($match[1])['ref'] . '}}',
+                $value
+            );
+            return $text;
         }
         return $value;
     }

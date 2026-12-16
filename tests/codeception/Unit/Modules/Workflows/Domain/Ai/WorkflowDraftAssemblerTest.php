@@ -99,6 +99,27 @@ YAML);
         $this->assertStringContainsString("\n", $settings['message']['expression']);
     }
 
+    public function test_should_compile_declared_references_embedded_in_text(): void
+    {
+        $result = $this->compile(<<<'YAML'
+version: 1
+title: Notify
+trigger:
+  type: post.published
+  with: {post_types: [post]}
+steps:
+  - type: email.send
+    with:
+      to: {ref: site.admin_email}
+      subject: 'The post {{event.post.title}} is live'
+      message: 'Hey, heads up! {{ event.post.title }}'
+YAML);
+        $this->assertTrue($result['ok'], $result['error']);
+        $settings = $result['flow']['nodes'][1]['data']['settings'];
+        $this->assertSame('The post {{onPostPublish1.postAfter.title}} is live', $settings['subject']['expression']);
+        $this->assertSame('Hey, heads up! {{onPostPublish1.postAfter.title}}', $settings['message']['expression']);
+    }
+
     public function test_should_reject_invalid_blueprints_with_paths_and_no_partial_flow(): void
     {
         $cases = [];
@@ -121,7 +142,7 @@ YAML);
         $case = $base; $case['trigger']['with']['post_types'] = ['unknown']; $cases[] = [$case, 'unknown post type'];
         $case = $base; $case['steps'] = []; $cases[] = [$case, 'steps'];
         $case = $base; $case['steps'] = array_fill(0, 32, $this->email()); $cases[] = [$case, '32 nodes'];
-        $case = $base; $case['steps'] = [$this->email('{{global.site.admin_email}}')]; $cases[] = [$case, 'typed {ref: name}'];
+        $case = $base; $case['steps'] = [$this->email('{{global.site.admin_email}}')]; $cases[] = [$case, 'out-of-scope'];
         $case = $base; $case['steps'] = [$this->email()]; $case['steps'][0]['with']['to'] = 'bad-email'; $cases[] = [$case, 'invalid email'];
         $case = $base; $case['steps'] = [$this->email()]; $case['steps'][0]['with']['to'] = ['ref' => 'event.post.title']; $cases[] = [$case, 'expected email'];
         $case = $base; array_pop($case['steps']); $cases[] = [$case, 'hasOutgoingConnection'];
