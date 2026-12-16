@@ -47,6 +47,8 @@ class SettingsFacade
      */
     public const OPTION_AI_WORKFLOW_MODEL = 'ppfuture_ai_workflow_model';
 
+    public const OPTION_AI_WORKFLOW_MAX_PROMPT_KB = 'ppfuture_ai_workflow_max_prompt_kb';
+
     /** @since 4.13.0 */
     public const OPTION_AI_WORKFLOW_PROVIDER = 'ppfuture_ai_workflow_provider';
 
@@ -142,6 +144,7 @@ class SettingsFacade
                 self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION => self::OPTION_FINISHED_SCHEDULED_STEP_RETENTION,
                 self::OPTION_AI_WORKFLOW_API_KEY => self::OPTION_AI_WORKFLOW_API_KEY,
                 self::OPTION_AI_WORKFLOW_MODEL => self::OPTION_AI_WORKFLOW_MODEL,
+                self::OPTION_AI_WORKFLOW_MAX_PROMPT_KB => self::OPTION_AI_WORKFLOW_MAX_PROMPT_KB,
                 self::OPTION_AI_WORKFLOW_PROVIDER => self::OPTION_AI_WORKFLOW_PROVIDER,
                 self::OPTION_AI_WORKFLOW_ALLOWED_MODELS => self::OPTION_AI_WORKFLOW_ALLOWED_MODELS,
                 self::OPTION_AI_WORKFLOW_MODEL_META => self::OPTION_AI_WORKFLOW_MODEL_META,
@@ -474,9 +477,24 @@ class SettingsFacade
         return $this->getAiWorkflowApiKey() !== '';
     }
 
-    /**
-     * @since 4.13.0
-     */
+    /** @since 4.14.0 */
+    public function getAiWorkflowMaxPromptKb(): int
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_MAX_PROMPT_KB, 48);
+        if (! is_numeric($value) || ! is_finite((float) $value)) {
+            return 48;
+        }
+        return max(32, min(512, (int) $value));
+    }
+
+    /** @since 4.14.0 */
+    public function setAiWorkflowMaxPromptKb(mixed $value): void
+    {
+        $value = is_numeric($value) && is_finite((float) $value) ? max(32, min(512, (int) $value)) : 48;
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_MAX_PROMPT_KB, $value);
+    }
+
+    /** @since 4.13.0 */
     public function getAiWorkflowModel(): string
     {
         $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_MODEL, self::DEFAULT_AI_WORKFLOW_MODEL);

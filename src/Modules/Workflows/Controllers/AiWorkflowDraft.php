@@ -50,7 +50,7 @@ class AiWorkflowDraft implements InitializableInterface
         $rest = new AiWorkflowDraftRest(
             $this->stepTypesModel,
             $this->settings,
-            new WordPressAiClient(),
+            new WordPressAiClient(null, null, $this->settings->getAiWorkflowMaxPromptKb() * 1024),
             new WorkflowDraftAssembler(),
             new WorkflowDraftPrompt()
         );

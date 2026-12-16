@@ -554,10 +554,11 @@ DATA;
             $messages
         ));
         $fixed = $size([$system]) + $size($tail);
-        if ($fixed > WordPressAiClient::MAX_PROMPT_BYTES) {
+        $maxBytes = $this->settings->getAiWorkflowMaxPromptKb() * 1024;
+        if ($fixed > $maxBytes) {
             return null;
         }
-        while ($turns !== [] && $fixed + $size($turns) > WordPressAiClient::MAX_PROMPT_BYTES) {
+        while ($turns !== [] && $fixed + $size($turns) > $maxBytes) {
             array_shift($turns);
         }
         return array_merge([$system], $turns, $tail);
@@ -569,8 +570,8 @@ DATA;
         return new WP_Error(
             'publishpressfuture_ai_request_limit',
             $editing
-                ? __('This workflow is too large to send to the AI model, even without earlier messages. Simplify the workflow and try again.', 'post-expirator')
-                : __('The AI request is too large. Shorten the description and try again.', 'post-expirator'),
+                ? __('This workflow is too large to send to the AI model. Simplify it or ask an administrator to raise the maximum AI prompt size in Advanced settings.', 'post-expirator')
+                : __('The AI request is too large. Shorten the description or ask an administrator to raise the maximum AI prompt size in Advanced settings.', 'post-expirator'),
             ['status' => 422]
         );
     }

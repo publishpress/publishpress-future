@@ -119,6 +119,16 @@ $aiWorkflowSetup = (new WordPressAiSetup())->getAction();
                 </tr>
                 <tr valign="top">
                     <th scope="row">
+                        <label for="future-ai-workflow-max-prompt-kb"><?php esc_html_e('Maximum AI prompt size (KB)', 'post-expirator'); ?></label>
+                    </th>
+                    <td>
+                        <input type="number" id="future-ai-workflow-max-prompt-kb" name="future-ai-workflow-max-prompt-kb"
+                            min="32" max="512" step="1" value="<?php echo esc_attr((string) $settingsFacade->getAiWorkflowMaxPromptKb()); ?>" />
+                        <p class="description"><?php esc_html_e('A larger value lets AI work with bigger workflows and remember more of the chat, but each request can cost more, and the chosen model must support it.', 'post-expirator'); ?></p>
+                    </td>
+                </tr>
+                <tr valign="top">
+                    <th scope="row">
                         <?php
                         esc_html_e('Preserve Data After Deactivating the Plugin', 'post-expirator'); ?>
                     </th>

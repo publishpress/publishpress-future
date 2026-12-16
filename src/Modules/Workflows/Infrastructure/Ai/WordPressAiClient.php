@@ -30,7 +30,8 @@ class WordPressAiClient implements LanguageModelClientInterface
     /** @since 4.13.0 */
     public function __construct(
         private readonly ?Closure $promptFactory = null,
-        private readonly ?Closure $modelResolver = null
+        private readonly ?Closure $modelResolver = null,
+        private readonly int $maxPromptBytes = self::MAX_PROMPT_BYTES
     ) {
     }
 
@@ -85,7 +86,7 @@ class WordPressAiClient implements LanguageModelClientInterface
                 throw new RuntimeException('Unsupported workflow prompt role.');
             }
         }
-        if ($promptBytes > self::MAX_PROMPT_BYTES) {
+        if ($promptBytes > $this->maxPromptBytes) {
             throw new LanguageModelLimitException();
         }
         if (! $this->isAvailable()) {

@@ -105,6 +105,20 @@ class WordPressAiClientTest extends TestCase
         $this->assertSame(0, $this->builder->generations);
     }
 
+    public function testShouldHonorConfiguredPromptLimit(): void
+    {
+        $client = new WordPressAiClient(
+            fn() => $this->builder,
+            static fn($model) => (object) ['id' => $model],
+            64 * 1024
+        );
+        $this->assertSame('version: 1', $client->complete([
+            ['role' => 'user', 'content' => str_repeat('a', 50 * 1024)],
+        ], 'model'));
+        $this->expectException(LanguageModelLimitException::class);
+        $client->complete([['role' => 'user', 'content' => str_repeat('a', 65 * 1024)]], 'model');
+    }
+
     public function testShouldNotGenerateOrFallBackWhenTheSelectedModelIsUnsupported(): void
     {
         $this->builder->supported = false;

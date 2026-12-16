@@ -77,6 +77,7 @@ class AiWorkflowDraftRestTest extends WPTestCase
     {
         $settings = $this->createMock(SettingsFacade::class);
         $settings->method('getAiWorkflowModel')->willReturn('mock-model');
+        $settings->method('getAiWorkflowMaxPromptKb')->willReturn(48);
         $client = $this->createMock(LanguageModelClientInterface::class);
         $client->method('isAvailable')->willReturn($available);
         $completion = $client->expects($available ? $this->once() : $this->never())->method('complete');
@@ -144,6 +145,7 @@ YAML;
     {
         $settings = $this->createMock(SettingsFacade::class);
         $settings->method('getAiWorkflowModel')->willReturn('mock-model');
+        $settings->method('getAiWorkflowMaxPromptKb')->willReturn(48);
         $client = $this->createMock(LanguageModelClientInterface::class);
         $client->method('isAvailable')->willReturn(true);
         $client->expects($response === null ? $this->never() : $this->once())->method('complete')->willReturnCallback(
@@ -163,10 +165,11 @@ YAML;
      *
      * @param list<string|\Throwable> $responses
      */
-    private function chatWith(array $responses, ?array &$calls = null): AiWorkflowDraftRest
+    private function chatWith(array $responses, ?array &$calls = null, int $maxPromptKb = 48): AiWorkflowDraftRest
     {
         $settings = $this->createMock(SettingsFacade::class);
         $settings->method('getAiWorkflowModel')->willReturn('mock-model');
+        $settings->method('getAiWorkflowMaxPromptKb')->willReturn($maxPromptKb);
         $client = $this->createMock(LanguageModelClientInterface::class);
         $client->method('isAvailable')->willReturn(true);
         $calls = [];
@@ -386,6 +389,7 @@ YAML;
 
         $settings = $this->createMock(SettingsFacade::class);
         $settings->method('getAiWorkflowModel')->willReturn('mock-model');
+        $settings->method('getAiWorkflowMaxPromptKb')->willReturn(48);
         $client = $this->createMock(LanguageModelClientInterface::class);
         $client->method('isAvailable')->willReturn(true);
         $client->expects($this->never())->method('complete');
@@ -504,6 +508,10 @@ YAML, $catalog, new CompilationContext(['post', 'page'], ['draft', 'publish']));
         // The newest turns survive, then the workflow and the request.
         $this->assertSame($history[9]['content'], $sent[count($sent) - 2]['content']);
         $this->assertStringNotContainsString($history[0]['content'], json_encode($sent));
+
+        $raised = $this->chatWith(['{"type": "answer", "message": "OK"}'], $largerCalls, 96);
+        $this->assertSame(['reply' => 'OK'], $raised->chat($this->chatRequest($workflow, 'Explain.', $history))->get_data());
+        $this->assertStringContainsString($history[0]['content'], json_encode($largerCalls[0]));
 
         $error = $this->chatWith([new LanguageModelLimitException()])->chat($this->chatRequest($workflow, 'Explain.'));
         $this->assertSame('publishpressfuture_ai_request_limit', $error->get_error_code());

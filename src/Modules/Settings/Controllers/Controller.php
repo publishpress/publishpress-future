@@ -353,6 +353,9 @@ class Controller implements InitializableInterface
      */
     private function saveAiWorkflowSettings(): void
     {
+        if (isset($_POST['future-ai-workflow-max-prompt-kb']) && is_scalar($_POST['future-ai-workflow-max-prompt-kb'])) {
+            $this->settings->setAiWorkflowMaxPromptKb(wp_unslash($_POST['future-ai-workflow-max-prompt-kb']));
+        }
         // Model discovery may query every connected provider, so one save looks the catalog up at most once.
         $models = null;
         $catalog = function () use (&$models): array {

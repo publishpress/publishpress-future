@@ -91,6 +91,17 @@ class AiWorkflowSettingsTest extends TestCase
         $this->assertStringNotContainsString('test-private-key', wp_json_encode($this->settings->getAdvancedSettings()));
     }
 
+    public function testShouldClampPromptSizeAndDefaultInvalidValues(): void
+    {
+        $this->assertSame(48, $this->settings->getAiWorkflowMaxPromptKb());
+        foreach ([['12', 32], ['900', 512], ['96', 96], ['invalid', 48]] as [$value, $expected]) {
+            $this->save(['future-ai-workflow-max-prompt-kb' => $value]);
+            $this->assertSame($expected, $this->settings->getAiWorkflowMaxPromptKb());
+        }
+        $this->values[SettingsFacade::OPTION_AI_WORKFLOW_MAX_PROMPT_KB] = 'invalid';
+        $this->assertSame(48, $this->settings->getAiWorkflowMaxPromptKb());
+    }
+
     public function testShouldKeepTheSavedKeyWhenTheFieldIsBlank(): void
     {
         $this->settings->setAiWorkflowApiKey('existing-private-key');
