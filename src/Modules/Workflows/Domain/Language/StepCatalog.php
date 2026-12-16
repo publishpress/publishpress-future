@@ -142,6 +142,7 @@ class StepCatalog
             'user: user reference; role: registered role slug; roles: list of role slugs; user_ids: list of positive user IDs.',
             'choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
             'terms: {taxonomy, terms: [term IDs or slugs], selectAll?: boolean}; selectAll is only for removal.',
+            'debug_data: {input: true} for all input, or text or a declared reference.',
         ];
         foreach ($sets as $references => $label) {
             $legend[] = $label . ' = ' . $references;

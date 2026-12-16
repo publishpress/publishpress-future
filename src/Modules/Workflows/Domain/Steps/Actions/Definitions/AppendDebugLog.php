@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class AppendDebugLog implements StepTypeInterface
+class AppendDebugLog implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "advanced/log.add";
@@ -146,5 +150,17 @@ class AppendDebugLog implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'debug.log',
+            'parameters' => [
+                'message' => ['type' => 'expression', 'setting' => 'message', 'allow_empty' => true],
+                'level' => ['type' => 'choice', 'setting' => 'level', 'choices' => ['debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert']],
+            ],
+            'examples' => [['message' => 'Workflow ran', 'level' => 'info']],
+        ];
     }
 }

@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartCancelSubscription implements StepTypeInterface
+class PpCartCancelSubscription implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-subscription-cancel";
@@ -142,5 +146,18 @@ class PpCartCancelSubscription implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.cancel_subscription',
+            'risk' => __('This step cancels the selected Cart subscription.', 'post-expirator'),
+            'parameters' => [
+                'subscription_id' => ['type' => 'expression', 'setting' => 'subscriptionId', 'required' => true],
+                'when' => ['type' => 'choice', 'setting' => 'when', 'choices' => ['now', 'period_end']],
+            ],
+            'examples' => [['subscription_id' => '123', 'when' => 'period_end']],
+        ];
     }
 }

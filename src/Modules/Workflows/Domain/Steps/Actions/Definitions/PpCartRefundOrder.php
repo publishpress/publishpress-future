@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartRefundOrder implements StepTypeInterface
+class PpCartRefundOrder implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-order-refund";
@@ -148,5 +152,19 @@ class PpCartRefundOrder implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.refund_order',
+            'risk' => __('This step refunds the Cart order. An omitted amount refunds the full order.', 'post-expirator'),
+            'parameters' => [
+                'order_id' => ['type' => 'expression', 'setting' => 'orderId', 'required' => true],
+                'amount' => ['type' => 'expression', 'setting' => 'refundAmount', 'allow_empty' => true],
+                'restock' => ['type' => 'choice', 'setting' => 'restock', 'choices' => ['NO', 'YES']],
+            ],
+            'examples' => [['order_id' => ['ref' => 'event.order.id'], 'amount' => '10.00']],
+        ];
     }
 }

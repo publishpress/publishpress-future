@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartChangeOrderStatus implements StepTypeInterface
+class PpCartChangeOrderStatus implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-order-change-status";
@@ -142,5 +146,17 @@ class PpCartChangeOrderStatus implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.set_order_status',
+            'parameters' => [
+                'order_id' => ['type' => 'expression', 'setting' => 'orderId', 'required' => true],
+                'status' => ['type' => 'choice', 'setting' => 'status', 'required' => true, 'choices' => ['pending-payment', 'paid', 'completed', 'refunded', 'failed']],
+            ],
+            'examples' => [['order_id' => ['ref' => 'event.order.id'], 'status' => 'completed']],
+        ];
     }
 }

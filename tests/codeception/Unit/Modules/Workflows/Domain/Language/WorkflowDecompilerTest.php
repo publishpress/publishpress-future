@@ -26,6 +26,12 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Updat
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AppendDebugLog;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendRay;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartAddOrderNote;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartChangeOrderStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartRefundOrder;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCancelSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
@@ -63,7 +69,8 @@ class WorkflowDecompilerTest extends Unit
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
-            new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(),
+            new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
+            new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new class extends AddUserRole {
                 public function getSettingsSchema(): array
                 {
@@ -705,5 +712,34 @@ class WorkflowDecompilerTest extends Unit
             $workflow = $this->compile($blueprint);
             $this->assertSame($workflow, $this->roundTrip($workflow), $type);
         }
+    }
+
+    public function test_should_round_trip_debug_actions_and_omit_optional_settings(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'debug.log', 'with' => ['message' => 'Saved {{event.post.title}}']],
+            ['type' => 'debug.ray', 'with' => ['data' => ['input' => true], 'color' => 'blue']],
+        ];
+        $workflow = $this->compile($blueprint);
+        $this->assertArrayNotHasKey('level', $workflow['flow']['nodes'][1]['data']['settings']);
+        $this->assertSame('{{input}}', $workflow['flow']['nodes'][2]['data']['settings']['data']['expression']);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_cart_order_actions_and_optional_refund_fields(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['trigger'] = ['type' => 'cart.order_created', 'with' => []];
+        $order = ['ref' => 'event.order.id'];
+        $blueprint['steps'] = [
+            ['type' => 'cart.add_order_note', 'with' => ['order_id' => $order, 'note' => 'Review']],
+            ['type' => 'cart.set_order_status', 'with' => ['order_id' => $order, 'status' => 'completed']],
+            ['type' => 'cart.refund_order', 'with' => ['order_id' => $order]],
+        ];
+        $workflow = $this->compile($blueprint);
+        $this->assertArrayNotHasKey('refundAmount', $workflow['flow']['nodes'][3]['data']['settings']);
+        $this->assertArrayNotHasKey('restock', $workflow['flow']['nodes'][3]['data']['settings']);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 }

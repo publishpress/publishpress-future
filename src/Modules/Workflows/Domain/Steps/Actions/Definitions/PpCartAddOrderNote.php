@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartAddOrderNote implements StepTypeInterface
+class PpCartAddOrderNote implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-order-add-note";
@@ -133,5 +137,17 @@ class PpCartAddOrderNote implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.add_order_note',
+            'parameters' => [
+                'order_id' => ['type' => 'expression', 'setting' => 'orderId', 'required' => true],
+                'note' => ['type' => 'expression', 'setting' => 'note', 'required' => true],
+            ],
+            'examples' => [['order_id' => ['ref' => 'event.order.id'], 'note' => 'Please review']],
+        ];
     }
 }

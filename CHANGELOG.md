@@ -2,6 +2,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can add Cart order notes, change order status, refund orders, and cancel subscriptions; refunds and cancellations show warnings.
+
+- Added: AI workflows can add debug-log and Ray steps.
+
 - Added: AI workflows can use legacy post action and Pro site initialization triggers.
 
 - Added: AI workflows can add, replace, or remove post terms, including removing all terms in a taxonomy.
