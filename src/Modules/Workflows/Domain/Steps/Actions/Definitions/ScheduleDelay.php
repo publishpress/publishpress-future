@@ -14,14 +14,13 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
+class ScheduleDelay implements StepTypeInterface, BlueprintStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -258,7 +257,7 @@ class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface,
     }
 
     /** @since 4.13.0 */
-    public function getLanguageDefinition(): array
+    public function getBlueprintDefinition(): array
     {
         return [
             'name' => 'wait',
@@ -271,9 +270,9 @@ class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface,
     }
 
     /** @since 4.13.0 */
-    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
-        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
         return ['schedule' => FieldCompiler::duration($parameters['for'], $context)];
     }
     /**
@@ -281,7 +280,7 @@ class ScheduleDelay implements StepTypeInterface, WorkflowLanguageStepInterface,
      * @return array<string, mixed>
      * @since 4.13.0
      */
-    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
     {
         return ['for' => ltrim($settings['schedule']['dateOffset'] ?? '', '+')];
     }

@@ -584,7 +584,7 @@ class WorkflowCompiler
         if ($this->debug) {
             $this->trace[] = ['path' => $context->path, 'type' => $type, 'parameters' => $parameters, 'status' => 'compiling'];
         }
-        $settings = $step->compileLanguageSettings($parameters, $settingsContext ?? $context->at($context->path . '.with'));
+        $settings = $step->convertBlueprintToSettings($parameters, $settingsContext ?? $context->at($context->path . '.with'));
         $number = count($this->nodes) + 1;
         $position = ['x' => $lane * 240, 'y' => ($number - 1) * 140];
         $label = is_string($value['id'] ?? null) ? $value['id'] : null;

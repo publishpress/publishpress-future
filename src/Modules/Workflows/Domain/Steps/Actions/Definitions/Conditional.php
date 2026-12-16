@@ -14,14 +14,13 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
+class Conditional implements StepTypeInterface, BlueprintStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -176,7 +175,7 @@ class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface, W
     }
 
     /** @since 4.13.0 */
-    public function getLanguageDefinition(): array
+    public function getBlueprintDefinition(): array
     {
         return [
             'name' => 'if',
@@ -193,9 +192,9 @@ class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface, W
     }
 
     /** @since 4.13.0 */
-    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
-        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
         return ['conditions' => FieldCompiler::condition($parameters['condition'], $context)];
     }
     /**
@@ -203,7 +202,7 @@ class Conditional implements StepTypeInterface, WorkflowLanguageStepInterface, W
      * @return array<string, mixed>
      * @since 4.13.0
      */
-    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
     {
         return ['condition' => $context->condition($settings['conditions']['json'] ?? [])];
     }

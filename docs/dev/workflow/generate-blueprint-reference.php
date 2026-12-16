@@ -37,7 +37,7 @@ Limits: 32 KiB YAML, 32 parser nesting levels, 32 native nodes, eight nested bra
 
 When PublishPress Cart is active, `cart.order_created` exposes `event.order.amount` from the native order total. The total is a decimal string, so use a quoted decimal comparison value such as `right: "100"` with `op: gt`. With Pro, a conditional can send email to `{ref: site.admin_email}` only on the true branch, with an empty false branch. Cart order events must not be substituted with post-published events or invented post price references.
 
-Only registered step definitions implementing `WorkflowLanguageStepInterface` are available to the compiler and model. Integration availability comes from the existing step registry; Pro-only nodes are omitted on Free. Route access requires the workflow editing capability and REST nonce. Compilation never saves or executes anything. The AI route persists a draft only after compilation and native graph validation succeed.
+Only registered step definitions implementing `BlueprintStepInterface` are available to the compiler and model. Integration availability comes from the existing step registry; Pro-only nodes are omitted on Free. Route access requires the workflow editing capability and REST nonce. Compilation never saves or executes anything. The AI route persists a draft only after compilation and native graph validation succeed.
 
 Generation uses WordPress AI provider connections and the exact provider and model selected in Future settings. The model dropdown loads available text-generation models grouped by connected provider. Failed loading or an unavailable saved model preserves the existing settings until a valid replacement is selected. Future does not collect a separate API key or fall back to another model. Setup offers the official OpenAI adapter installer when no adapter is installed, or links to WordPress Connections. Each request has a 16 KiB combined prompt limit, 2,048 output-token limit, and 45-second timeout. One generation is attempted; truncated output is rejected without a retry or partial save. Each user can make up to eight attempts per ten minutes. These are request limits; actual costs depend on provider and model pricing.
 
@@ -45,7 +45,7 @@ Generation uses WordPress AI provider connections and the exact provider and mod
 
 Enable **Debug Workflow Blueprint** in the Create with AI dialog to inspect the generated YAML, each node's blueprint path and parameters, its compiled native settings, and the complete graph before opening the inactive draft. Compilation failures retain completed node results and identify the failing node. Debug data is returned only for the current authorized request and is not logged or stored separately. These are compiler outputs, not runtime execution results.
 
-Generated from the same `getLanguageDefinition()` and output schemas used by the compiler and prompt. Regenerate with `wp eval-file docs/dev/workflow/generate-blueprint-reference.php`. This reference includes registered Pro definitions; the prompt filters them according to the installation.
+Generated from the same `getBlueprintDefinition()` and output schemas used by the compiler and prompt. Regenerate with `wp eval-file docs/dev/workflow/generate-blueprint-reference.php`. This reference includes registered Pro definitions; the prompt filters them according to the installation.
 
 MARKDOWN;
 

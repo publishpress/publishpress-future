@@ -12,7 +12,6 @@
 namespace PublishPress\Future\Modules\Workflows\Domain\Language;
 
 use InvalidArgumentException;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
 
 \defined('ABSPATH') || exit;
 
@@ -163,9 +162,6 @@ class WorkflowDecompiler
                 || $slug === '' || isset($slugs[$slug])
                 || ! is_array($node['data']['settings'] ?? null)) {
                 throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported node or duplicate identity');
-            }
-            if ($entry !== null && ! $entry['step'] instanceof WorkflowLanguageExportInterface) {
-                $entry = null;
             }
             $slugs[$slug] = true;
             $this->nodes[$id] = $node;
@@ -357,7 +353,7 @@ class WorkflowDecompiler
             return ['keep' => $this->ids[$id]];
         }
         try {
-            $with = $this->entries[$id]['step']->decompileLanguageSettings($this->nodes[$id]['data']['settings'], $context);
+            $with = $this->entries[$id]['step']->convertSettingsToBlueprint($this->nodes[$id]['data']['settings'], $context);
         } catch (InvalidArgumentException $exception) {
             $this->culprit = $id;
             throw $exception;

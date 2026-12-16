@@ -58,6 +58,6 @@ class WordPressAiSetupTest extends WPTestCase
         $this->assertStringContainsString('future-ai-workflow-model', $markup);
         $this->assertStringContainsString('future-ai-workflow-model-picker', $markup);
         $this->assertStringContainsString('<select id="future-ai-workflow-model"', $markup);
-        $this->assertStringContainsString('options-connectors.php', $markup);
+        $this->assertStringContainsString(esc_url((new WordPressAiSetup())->getAction()['url']), $markup);
     }
 }

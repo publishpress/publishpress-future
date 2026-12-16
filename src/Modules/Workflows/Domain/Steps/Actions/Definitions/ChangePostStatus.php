@@ -14,14 +14,13 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterface, WorkflowLanguageExportInterface
+class ChangePostStatus implements StepTypeInterface, BlueprintStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -187,7 +186,7 @@ class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterfa
     }
 
     /** @since 4.13.0 */
-    public function getLanguageDefinition(): array
+    public function getBlueprintDefinition(): array
     {
         return [
             'name' => 'post.set_status',
@@ -200,9 +199,9 @@ class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterfa
     }
 
     /** @since 4.13.0 */
-    public function compileLanguageSettings(array $parameters, CompilationContext $context): array
+    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
-        FieldCompiler::validate($parameters, $this->getLanguageDefinition()['parameters'], $context);
+        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
         return [
             'post' => ['variable' => $context->resolve($parameters['post'], 'post', 'post')],
             'newStatus' => ['status' => $context->status($parameters['status'])],
@@ -213,7 +212,7 @@ class ChangePostStatus implements StepTypeInterface, WorkflowLanguageStepInterfa
      * @return array<string, mixed>
      * @since 4.13.0
      */
-    public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
     {
         return ['post' => $context->reference($settings['post']['variable'] ?? null),
             'status' => $settings['newStatus']['status'] ?? null];

@@ -287,7 +287,7 @@ YAML;
     public function testShouldKeepAStepWithUnsupportedSettingsAndEditTheRest(): void
     {
         $workflow = $this->editorWorkflow();
-        $workflow['flow']['nodes'][2]['data']['settings']['subject']['expression'] = 'Reviewed: {{onPostPublish1.postAfter.title}}';
+        $workflow['flow']['nodes'][2]['data']['settings']['subject']['expression'] = 'Reviewed: {{unknown.value}}';
         $rest = $this->chatWith([$this->change([['op' => 'update', 'id' => 'node_2', 'with' => ['status' => 'publish']]])], $calls);
         $data = $rest->chat($this->chatRequest($workflow, 'Publish instead.'))->get_data();
         $this->assertStringContainsString('"keep":"node_3"', end($calls[0])['content']);

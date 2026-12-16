@@ -13,7 +13,7 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Language;
 
 use InvalidArgumentException;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
-use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageStepInterface;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 
 \defined('ABSPATH') || exit;
 
@@ -31,13 +31,13 @@ class StepCatalog
     {
         $catalog = [];
         foreach ($steps as $step) {
-            if (! $step instanceof StepTypeInterface || ! $step instanceof WorkflowLanguageStepInterface) {
+            if (! $step instanceof StepTypeInterface || ! $step instanceof BlueprintStepInterface) {
                 continue;
             }
             if ($step->isProFeature() && ! $isPro) {
                 continue;
             }
-            $contract = $step->getLanguageDefinition();
+            $contract = $step->getBlueprintDefinition();
             $name = $contract['name'];
             if (isset($catalog[$name])) {
                 throw new InvalidArgumentException('catalog: duplicate language step ' . $name);
