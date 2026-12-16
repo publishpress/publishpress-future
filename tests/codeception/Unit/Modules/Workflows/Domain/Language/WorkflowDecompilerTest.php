@@ -39,6 +39,10 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCar
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartPauseResumeSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddMembership;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooRemoveMembership;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCancelSubscription;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooChangeSubscriptionStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddOrderNote;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooSetProductStock;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooSetProductSalePrice;
@@ -83,6 +87,7 @@ class WorkflowDecompilerTest extends Unit
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
+            new WooAddMembership(), new WooRemoveMembership(), new WooCancelSubscription(), new WooChangeSubscriptionStatus(),
             new WooExpireCoupon(), new WooAddOrderNote(), new WooSetProductStock(), new WooSetProductSalePrice(),
             new class extends AddUserRole {
                 public function getSettingsSchema(): array
@@ -780,6 +785,19 @@ class WorkflowDecompilerTest extends Unit
                 'post' => ['ref' => 'event.post'], 'authors' => 'editor, author',
             ]];
         }
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_woocommerce_membership_and_subscription_actions(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'woo.add_membership', 'with' => ['user_id' => '2', 'plan_id' => '3']],
+            ['type' => 'woo.remove_membership', 'with' => ['user_id' => '2', 'plan_id' => '3']],
+            ['type' => 'woo.cancel_subscription', 'with' => ['subscription_id' => '4']],
+            ['type' => 'woo.change_subscription_status', 'with' => ['subscription_id' => '4', 'status' => 'on-hold']],
+        ];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }

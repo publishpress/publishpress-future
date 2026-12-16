@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooChangeSubscriptionStatus implements StepTypeInterface
+class WooChangeSubscriptionStatus implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-subscription-change-status";
@@ -146,4 +150,17 @@ class WooChangeSubscriptionStatus implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.change_subscription_status',
+            'risk' => __('This step changes a WooCommerce subscription status and can cancel it.', 'post-expirator'),
+            'parameters' => [
+                'subscription_id' => ['type' => 'expression', 'setting' => 'subscriptionId', 'required' => true],
+                'status' => ['type' => 'choice', 'setting' => 'newStatus', 'choices' => ['active', 'on-hold', 'cancelled', 'pending-cancel', 'expired'], 'required' => true],
+            ],
+            'examples' => [['subscription_id' => '123', 'status' => 'on-hold']],
+        ];
+    }
+
 }

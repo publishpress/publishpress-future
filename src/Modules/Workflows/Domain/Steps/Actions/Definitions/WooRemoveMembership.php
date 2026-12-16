@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooRemoveMembership implements StepTypeInterface
+class WooRemoveMembership implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-membership-remove";
@@ -134,4 +138,16 @@ class WooRemoveMembership implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.remove_membership',
+            'parameters' => [
+                'user_id' => ['type' => 'expression', 'setting' => 'userId', 'required' => true],
+                'plan_id' => ['type' => 'expression', 'setting' => 'planId', 'required' => true],
+            ],
+            'examples' => [['user_id' => '123', 'plan_id' => '123']],
+        ];
+    }
+
 }

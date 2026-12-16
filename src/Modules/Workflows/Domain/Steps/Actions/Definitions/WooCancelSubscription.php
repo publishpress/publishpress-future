@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooCancelSubscription implements StepTypeInterface
+class WooCancelSubscription implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-subscription-cancel";
@@ -127,4 +131,16 @@ class WooCancelSubscription implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.cancel_subscription',
+            'risk' => __('This step cancels a WooCommerce subscription.', 'post-expirator'),
+            'parameters' => [
+                'subscription_id' => ['type' => 'expression', 'setting' => 'subscriptionId', 'required' => true],
+            ],
+            'examples' => [['subscription_id' => '123']],
+        ];
+    }
+
 }
