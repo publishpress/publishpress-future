@@ -12,6 +12,8 @@ use Codeception\Test\Unit;
 use PublishPress\Future\Core\HookableInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftPrompt;
 use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 
@@ -47,4 +49,44 @@ class BlueprintCoverageTest extends Unit
         $this->assertLessThan(32 * 1024, strlen($instructions));
         $this->assertLessThan(48 * 1024, strlen($instructions) + strlen($workflow));
     }
+    public function test_every_contract_example_round_trips(): void
+    {
+        $references = [
+            'event.post' => ['post', 'event.post'],
+            'event.post.type' => ['string', 'event.post.type'],
+            'event.user' => ['user', 'event.user'],
+            'event.order.id' => ['integer', 'event.order.id'],
+        ];
+        $context = new CompilationContext(['post', 'page'], ['draft', 'publish'], 'example', ['editor', 'administrator'],
+            ['category', 'post_tag'], static fn($term, $taxonomy) => is_int($term) ? $term : 1);
+        $nativeReferences = ['global.site.admin_email' => 'site.admin_email', 'global.workflow' => 'workflow.current'];
+        foreach ($references as $name => [$type, $native]) {
+            $context->register($name, $type, $native);
+            $nativeReferences[$native] = $name;
+        }
+        $decompilation = new DecompilationContext($nativeReferences, ['site.admin_email']);
+        foreach (['Triggers', 'Actions'] as $family) {
+            $directory = dirname(__DIR__, 7) . '/src/Modules/Workflows/Domain/Steps/' . $family . '/Definitions';
+            foreach (glob($directory . '/*.php') as $file) {
+                $class = 'PublishPress\\Future\\Modules\\Workflows\\Domain\\Steps\\' . $family
+                    . '\\Definitions\\' . basename($file, '.php');
+                $reflection = new \ReflectionClass($class);
+                if (! $reflection->implementsInterface(BlueprintStepInterface::class)) {
+                    continue;
+                }
+                $step = $reflection->getConstructor()
+                    ? $reflection->newInstance($this->createMock(HookableInterface::class))
+                    : $reflection->newInstance();
+                foreach ($step->getBlueprintDefinition()['examples'] ?? [] as $example) {
+                    if (($step->getBlueprintDefinition()['name'] ?? '') === 'if') {
+                        $example = ['condition' => $example['if']];
+                    }
+                    $settings = $step->convertBlueprintToSettings($example, $context);
+                    $roundTrip = $step->convertSettingsToBlueprint($settings, $decompilation);
+                    $this->assertEquals($settings, $step->convertBlueprintToSettings($roundTrip, $context), $class);
+                }
+            }
+        }
+    }
+
 }

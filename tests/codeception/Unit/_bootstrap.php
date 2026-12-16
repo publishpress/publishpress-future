@@ -131,3 +131,10 @@ if (! function_exists('wp_strip_all_tags')) {
         return strip_tags($text);
     }
 }
+
+if (! function_exists('wc_get_order_statuses')) {
+    function wc_get_order_statuses()
+    {
+        return ['wc-pending' => 'Pending', 'wc-completed' => 'Completed'];
+    }
+}
