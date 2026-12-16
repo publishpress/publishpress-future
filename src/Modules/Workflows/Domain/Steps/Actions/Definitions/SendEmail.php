@@ -248,7 +248,7 @@ class SendEmail implements StepTypeInterface, WorkflowLanguageStepInterface, Wor
      */
     public function decompileLanguageSettings(array $settings, DecompilationContext $context): array
     {
-        return ['to' => $context->expression($settings['recipient']['expression'] ?? null),
+        return ['to' => $context->recipients($settings['recipient']['expression'] ?? null),
             'subject' => $context->expression($settings['subject']['expression'] ?? null),
             'message' => $context->expression($settings['message']['expression'] ?? null)];
     }

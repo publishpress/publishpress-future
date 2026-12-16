@@ -120,6 +120,43 @@ YAML);
         $this->assertSame('Hey, heads up! {{onPostPublish1.postAfter.title}}', $settings['message']['expression']);
     }
 
+    public function test_should_accept_email_references_as_recipients(): void
+    {
+        $author = '{{onPostPublish1.postAfter.author.email}}';
+        $cases = [
+            [['ref' => 'event.post.author.email'], $author],
+            ['{{ event.post.author.email }}', $author],
+            ['editor@example.com, {{event.post.author.email}}', 'editor@example.com, ' . $author],
+        ];
+        foreach ($cases as [$to, $expected]) {
+            $blueprint = $this->blueprint();
+            $blueprint['steps'] = [$this->email()];
+            $blueprint['steps'][0]['with']['to'] = $to;
+            $result = $this->compile($blueprint);
+            $this->assertTrue($result['ok'], $result['error']);
+            $this->assertSame($expected, $result['flow']['nodes'][1]['data']['settings']['recipient']['expression']);
+        }
+    }
+
+    public function test_should_reject_embedded_references_that_do_not_form_email_addresses(): void
+    {
+        $cases = [
+            ['{{event.post.title}}', 'expected email'],
+            ['editor@example.com, {{event.post.title}}', 'expected email'],
+            ['not-an-email {{event.post.author.email}}', 'invalid email'],
+            ['bad-email, {{event.post.author.email}}', 'invalid email'],
+            ['{{event.post.author.email}}{{site.admin_email}}', 'invalid email'],
+        ];
+        foreach ($cases as [$to, $error]) {
+            $blueprint = $this->blueprint();
+            $blueprint['steps'] = [$this->email()];
+            $blueprint['steps'][0]['with']['to'] = $to;
+            $result = $this->compile($blueprint);
+            $this->assertFalse($result['ok'], $to);
+            $this->assertStringContainsString($error, $result['error']);
+        }
+    }
+
     public function test_should_reject_invalid_blueprints_with_paths_and_no_partial_flow(): void
     {
         $cases = [];

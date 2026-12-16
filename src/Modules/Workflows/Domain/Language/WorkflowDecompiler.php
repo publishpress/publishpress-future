@@ -153,6 +153,7 @@ class WorkflowDecompiler
             $definitions[$entry['step']::getNodeTypeName()] = $entry + ['name' => $name];
         }
         $references = ['global.site.admin_email' => 'site.admin_email'];
+        $emailReferences = ['site.admin_email'];
         $slugs = $triggers = [];
         foreach ($flow['nodes'] as $index => $node) {
             $id = $node['id'] ?? null;
@@ -185,10 +186,16 @@ class WorkflowDecompiler
             if ($isTrigger) {
                 foreach ($entry['contract']['references'] ?? [] as $name => $reference) {
                     $references[$slug . '.' . $reference['path']] = $name;
+                    if ($reference['type'] === 'email') {
+                        $emailReferences[] = $name;
+                    }
                 }
             }
             foreach ($entry['step']->getOutputSchema() as $output) {
                 $references[$slug . '.' . $output['name']] ??= 'steps.' . $this->ids[$id] . '.' . $output['name'];
+                if (($output['type'] ?? '') === 'email') {
+                    $emailReferences[] = 'steps.' . $this->ids[$id] . '.' . $output['name'];
+                }
             }
         }
         if (count($triggers) !== 1) {
@@ -233,7 +240,7 @@ class WorkflowDecompiler
                 'sources' => $sources, 'target' => $targets[0] ?? 'input']
                 + ($this->typed[$id] !== null ? ['type' => $this->typed[$id]['name']] : []);
         }
-        $export = new DecompilationContext($references);
+        $export = new DecompilationContext($references, $emailReferences);
         $trigger = $triggers[0];
         $this->visited[] = $trigger;
         $this->positions[$this->ids[$trigger]] = ['trigger', 0];

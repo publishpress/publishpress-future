@@ -17,8 +17,12 @@ use InvalidArgumentException;
 
 class DecompilationContext
 {
-    /** @param array<string, string> $references @since 4.13.0 */
-    public function __construct(private readonly array $references)
+    /**
+     * @param array<string, string> $references Blueprint reference names by native variable.
+     * @param list<string> $emailReferences Names of the references that hold an email address.
+     * @since 4.13.0
+     */
+    public function __construct(private readonly array $references, private readonly array $emailReferences = [])
     {
     }
 
@@ -54,6 +58,27 @@ class DecompilationContext
             return $text;
         }
         return $value;
+    }
+
+    /**
+     * Reject recipients the compiler would not accept, so the step is kept unchanged instead.
+     *
+     * @return string|array{ref: string}
+     * @since 4.13.0
+     */
+    public function recipients(mixed $value): string|array
+    {
+        $result = $this->expression($value);
+        foreach (is_array($result) ? ['{{' . $result['ref'] . '}}'] : explode(',', $result) as $recipient) {
+            $recipient = trim($recipient);
+            $valid = preg_match('/^\{\{([^{}]+)\}\}$/D', $recipient, $match) === 1
+                ? in_array($match[1], $this->emailReferences, true)
+                : filter_var($recipient, FILTER_VALIDATE_EMAIL) !== false;
+            if (! $valid) {
+                throw new InvalidArgumentException('workflow: recipient cannot be represented in a blueprint');
+            }
+        }
+        return $result;
     }
 
     /** @param array<string, mixed> $value @return array<string, mixed> @since 4.13.0 */

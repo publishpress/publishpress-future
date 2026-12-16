@@ -60,11 +60,21 @@ class FieldCompiler
         if (! is_string($value) || trim($value) === '' || strlen($value) > 4000) {
             $context->fail($field, 'expected nonempty text, at most 4000 bytes');
         }
+        $reference = '\{\{\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\}\}';
+        $pattern = '/' . $reference . '/';
+        if ($type === 'email') {
+            // Each recipient is either a literal address or exactly one email reference.
+            foreach (explode(',', $value) as $email) {
+                $email = trim($email);
+                if (preg_match('/^' . $reference . '$/D', $email, $match) === 1) {
+                    $context->resolve(['ref' => $match[1]], 'email', $field);
+                } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                    $context->fail($field, 'invalid email address');
+                }
+            }
+        }
         // Text may embed declared references as {{name}}; undeclared names and raw editor variables fail.
-        $embedded = false;
-        $pattern = '/\{\{\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\}\}/';
         if (str_contains($value, '{{') || str_contains($value, '}}')) {
-            $embedded = true;
             $leftover = preg_replace($pattern, '', $value);
             if (str_contains($leftover, '{{') || str_contains($leftover, '}}')) {
                 $context->fail($field, 'use {{reference_name}} with a declared reference name');
@@ -74,13 +84,6 @@ class FieldCompiler
                 static fn (array $match): string => '{{' . $context->resolve(['ref' => $match[1]], 'scalar', $field) . '}}',
                 $value
             );
-        }
-        if ($type === 'email' && ! $embedded) {
-            foreach (explode(',', $value) as $email) {
-                if (filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false) {
-                    $context->fail($field, 'invalid email address');
-                }
-            }
         }
         return ['expression' => $value];
     }

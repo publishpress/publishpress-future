@@ -135,8 +135,12 @@ class WorkflowDecompilerTest extends Unit
             [0, ['postQuery', 'postId'], [123], 'node_1'],
             // A repeating wait: kept, and its outputs stay available to later steps.
             [1, ['schedule', 'recurrence'], 'repeat', 'node_2'],
-            // An email subject mixing text and a reference.
-            [3, ['subject', 'expression'], 'Post {{onPostPublish1.postAfter.title}}', 'node_4'],
+            // An email subject mixing text and a variable without a declared reference.
+            [3, ['subject', 'expression'], 'Post {{onPostPublish1.postAfter.undeclared}}', 'node_4'],
+            // Recipients the compiler would reject.
+            [3, ['recipient', 'expression'], 'Jo {{onPostPublish1.postAfter.author.email}}', 'node_4'],
+            [3, ['recipient', 'expression'], '{{onPostPublish1.postAfter.title}}', 'node_4'],
+            [3, ['recipient', 'expression'], 'not-an-email', 'node_4'],
         ];
         foreach ($cases as [$index, [$group, $key], $value, $label]) {
             $modified = $workflow;
@@ -150,6 +154,18 @@ class WorkflowDecompilerTest extends Unit
             $this->assertCount(3 - ($index === 0 ? 0 : 1), array_filter($base['steps'], static fn(array $step): bool => isset($step['type'])));
             $this->assertSameBehavior($modified['flow'], $compiled['flow']);
         }
+    }
+
+    public function test_should_preserve_declared_references_embedded_in_text_and_recipients(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [$this->email('Post {{event.post.title}} by {{event.post.author.name}}')];
+        $blueprint['steps'][0]['with']['to'] = 'editor@example.com, {{event.post.author.email}}';
+        $workflow = $this->compile($blueprint);
+        [$base, $compiled] = $this->editRoundTrip($workflow, $decompiler);
+        $this->assertSame([], $decompiler->getDegraded());
+        $this->assertSame($blueprint['steps'][0]['with'], $base['steps'][0]['with']);
+        $this->assertSameBehavior($workflow['flow'], $compiled['flow']);
     }
 
     public function test_should_keep_unknown_steps_and_the_steps_that_depend_on_them(): void
