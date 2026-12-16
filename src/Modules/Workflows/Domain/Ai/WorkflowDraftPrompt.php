@@ -50,8 +50,8 @@ LANGUAGE;
 
 Conditions (only when an "if" contract is available):
 - Syntax: {if: {left: {ref: scalar}, op: eq, right: value}, then: [...], else: [...]}.
-- The if mapping contains exactly left, op, right; do not wrap it in condition, conditions or with. then and else are siblings of if.
-- Operators: eq, neq, gt, gte, lt, lte. Right must match the type of the left reference, or be a reference of that type.
+- The if mapping contains a comparison with left, op, right, or a nested group {all: [...]} or {any: [...]}; do not wrap it in condition, conditions or with. then and else are siblings of if.
+- Operators: eq, neq, gt, gte, lt, lte, contains, not_contains, starts_with, ends_with. Right must match the type of the left reference, or be a reference of that type.
 - Either branch may be empty or omitted. Steps after an if are the shared continuation and run once after the chosen branch.
 CONDITIONS;
 

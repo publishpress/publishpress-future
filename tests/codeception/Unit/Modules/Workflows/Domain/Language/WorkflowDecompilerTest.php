@@ -87,6 +87,19 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 
+    public function test_should_round_trip_nested_conditions_and_text_operators(): void
+    {
+        $blueprint = $this->blueprint();
+        $rules = [];
+        foreach (['contains', 'not_contains', 'starts_with', 'ends_with'] as $op) {
+            $rules[] = ['left' => ['ref' => 'event.post.title'], 'op' => $op, 'right' => 'News'];
+        }
+        $blueprint['steps'] = [['if' => ['all' => [$rules[0], ['any' => array_slice($rules, 1)]]],
+            'then' => [$this->email()], 'else' => []]];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
     public function test_should_accept_arbitrary_native_ids_slugs_and_node_order(): void
     {
         $workflow = $this->compile($this->blueprint());

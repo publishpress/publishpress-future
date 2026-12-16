@@ -84,7 +84,23 @@ class DecompilationContext
     /** @param array<string, mixed> $value @return array<string, mixed> @since 4.13.0 */
     public function condition(array $value): array
     {
-        $operators = ['==' => 'eq', '!=' => 'neq', '>' => 'gt', '>=' => 'gte', '<' => 'lt', '<=' => 'lte'];
+        if (count($value) === 1 && (isset($value['and']) || isset($value['or']))) {
+            $key = isset($value['and']) ? 'and' : 'or';
+            if (! is_array($value[$key]) || ! array_is_list($value[$key]) || $value[$key] === []) {
+                throw new InvalidArgumentException('workflow: empty condition group cannot be represented');
+            }
+            $rules = [];
+            foreach ($value[$key] as $rule) {
+                if (! is_array($rule)) {
+                    throw new InvalidArgumentException('workflow: invalid condition group');
+                }
+                $rules[] = $this->condition($rule);
+            }
+            return [$key === 'and' ? 'all' : 'any' => $rules];
+        }
+        $operators = ['==' => 'eq', '!=' => 'neq', '>' => 'gt', '>=' => 'gte', '<' => 'lt', '<=' => 'lte',
+            'contains' => 'contains', 'doesNotContain' => 'not_contains',
+            'startsWith' => 'starts_with', 'endsWith' => 'ends_with'];
         $operator = array_key_first($value);
         $operands = $value[$operator] ?? null;
         if (count($value) !== 1 || ! isset($operators[$operator]) || ! is_array($operands)

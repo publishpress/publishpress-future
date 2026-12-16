@@ -114,6 +114,25 @@ class FieldCompiler
      */
     public static function condition(array $condition, CompilationContext $context): array
     {
+        if (array_keys($condition) === ['all'] || array_keys($condition) === ['any']) {
+            $key = array_key_first($condition);
+            $items = $condition[$key];
+            if (! is_array($items) || ! array_is_list($items) || $items === []) {
+                $context->fail($key, 'expected a nonempty list of conditions');
+            }
+            $rules = [];
+            $labels = [];
+            foreach ($items as $item) {
+                if (! is_array($item)) {
+                    $context->fail($key, 'expected a condition');
+                }
+                $compiled = self::condition($item, $context);
+                $rules[] = $compiled['json'];
+                $labels[] = '(' . $compiled['natural'] . ')';
+            }
+            return ['json' => [$key === 'all' ? 'and' : 'or' => $rules],
+                'natural' => implode($key === 'all' ? ' AND ' : ' OR ', $labels)];
+        }
         $unknown = array_diff(array_keys($condition), ['left', 'op', 'right']);
         if ($unknown !== []) {
             $context->fail((string) reset($unknown), 'unknown condition field; expected only left, op, right');
@@ -123,7 +142,9 @@ class FieldCompiler
                 $context->fail($key, 'required condition field');
             }
         }
-        $operators = ['eq' => '==', 'neq' => '!=', 'gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<='];
+        $operators = ['eq' => '==', 'neq' => '!=', 'gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=',
+            'contains' => 'contains', 'not_contains' => 'doesNotContain',
+            'starts_with' => 'startsWith', 'ends_with' => 'endsWith'];
         $operator = is_string($condition['op']) ? ($operators[$condition['op']] ?? null) : null;
         if ($operator === null) {
             $context->fail('op', 'unknown comparison operator');
