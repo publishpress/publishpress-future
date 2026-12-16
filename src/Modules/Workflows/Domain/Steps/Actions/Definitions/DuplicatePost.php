@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class DuplicatePost implements StepTypeInterface
+class DuplicatePost implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.duplicate-post";
@@ -211,4 +215,20 @@ class DuplicatePost implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.duplicate',
+            'parameters' => [
+                'post' => ['type' => 'post', 'setting' => 'post', 'required' => true],
+                'status' => ['type' => 'status', 'setting' => 'newPostStatus'],
+                'title_prefix' => ['type' => 'text', 'setting' => 'titlePrefix', 'required' => true],
+                'copy_meta' => ['type' => 'boolean', 'setting' => 'copyMeta'],
+                'copy_taxonomies' => ['type' => 'boolean', 'setting' => 'copyTaxonomies'],
+                'copy_featured_image' => ['type' => 'boolean', 'setting' => 'copyFeaturedImage', 'required' => true],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'title_prefix' => 'Copy of ', 'copy_featured_image' => false]],
+        ];
+    }
+
 }

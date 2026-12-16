@@ -30,6 +30,7 @@ trait ConvertsBlueprintFields
                 'user' => ['userSource' => 'input', 'userRole' => [], 'userId' => [],
                     'variable' => $context->resolve($value, 'user', $name)],
                 'role' => $context->role($value, $name),
+                'status' => ['status' => $context->status($value)],
                 'terms' => FieldCompiler::terms($value, $context, $name, $field['allow_select_all'] ?? false),
                 'debug_data' => $value === ['input' => true]
                     ? ['expression' => '{{input}}'] : FieldCompiler::expression($value, $context, $name, 'scalar', true),
@@ -59,6 +60,7 @@ trait ConvertsBlueprintFields
                 'post' => $context->reference($value['variable'] ?? null),
                 'user' => $context->userQuery($value),
                 'role' => $value,
+                'status' => $value['status'] ?? null,
                 'terms' => $context->terms($value),
                 'debug_data' => ($value['expression'] ?? null) === '{{input}}'
                     ? ['input' => true] : $context->expression($value['expression'] ?? null),

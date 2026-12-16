@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can duplicate posts and use the resulting post IDs in subsequent actions.
+
 - Added: AI workflows support WooCommerce events and post author change events.
 
 - Added: AI workflows support WooCommerce membership and subscription actions, with subscription warnings.

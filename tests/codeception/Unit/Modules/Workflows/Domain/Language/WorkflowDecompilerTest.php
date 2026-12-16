@@ -26,6 +26,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Updat
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostAuthor;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostAuthor;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostAuthors;
@@ -92,7 +93,7 @@ class WorkflowDecompilerTest extends Unit
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
-            new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
+            new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
@@ -822,6 +823,22 @@ class WorkflowDecompilerTest extends Unit
             $workflow = $this->compile($blueprint);
             $this->assertSame($workflow, $this->roundTrip($workflow));
         }
+    }
+
+    public function test_should_use_duplicate_post_ids_in_a_later_action(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['id' => 'copies', 'type' => 'post.duplicate', 'with' => [
+                'post' => ['ref' => 'event.post'], 'status' => 'draft',
+                'title_prefix' => 'Copy of ', 'copy_featured_image' => false,
+            ]],
+            ['type' => 'post.add_author', 'with' => [
+                'post' => ['ref' => 'steps.copies.newPostIds'], 'authors' => 'editor',
+            ]],
+        ];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 
 }
