@@ -1037,4 +1037,16 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 
+    public function test_should_query_by_status_without_filling_optional_post_types(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'post.query', 'with' => ['post_statuses' => ['draft']]],
+            $this->email(),
+        ];
+        $workflow = $this->compile($blueprint);
+        $this->assertArrayNotHasKey('postType', $workflow['flow']['nodes'][1]['data']['settings']['postQuery']);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
 }

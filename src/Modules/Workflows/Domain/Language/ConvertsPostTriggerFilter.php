@@ -28,10 +28,13 @@ trait ConvertsPostTriggerFilter
             }
             return ['postQuery' => FieldCompiler::condition($parameters['where'], $context)];
         }
-        if (! isset($parameters['post_types'])) {
+        if (! isset($parameters['post_types']) && $this->postFilterRequiresType()) {
             $context->fail('post_types', 'required when where is omitted');
         }
-        $query = ['postSource' => 'custom', 'postType' => $context->postTypes($parameters['post_types'])];
+        $query = ['postSource' => 'custom'];
+        if (isset($parameters['post_types'])) {
+            $query['postType'] = $context->postTypes($parameters['post_types']);
+        }
         foreach ($parameters['post_statuses'] ?? [] as $status) {
             $context->status($status);
         }
@@ -74,7 +77,10 @@ trait ConvertsPostTriggerFilter
         if (isset($query['json'])) {
             return ['where' => $context->condition($query['json'])];
         }
-        $parameters = ['post_types' => $query['postType'] ?? []];
+        $parameters = [];
+        if (array_key_exists('postType', $query)) {
+            $parameters['post_types'] = $query['postType'];
+        }
         foreach (['postStatus' => 'post_statuses', 'postId' => 'post_ids', 'postAuthor' => 'post_authors'] as $native => $name) {
             if (array_key_exists($native, $query)) {
                 $parameters[$name] = $query[$native];
@@ -93,5 +99,10 @@ trait ConvertsPostTriggerFilter
             }
         }
         return $parameters;
+    }
+    /** @since 4.14.0 */
+    protected function postFilterRequiresType(): bool
+    {
+        return true;
     }
 }

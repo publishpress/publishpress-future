@@ -234,4 +234,8 @@ class QueryPosts implements StepTypeInterface, BlueprintStepInterface
             'date' => ['type' => 'string', 'path' => 'post_date'],
         ];
     }
+    protected function postFilterRequiresType(): bool
+    {
+        return false;
+    }
 }
