@@ -30,6 +30,8 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Unsti
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserCreate;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserDelete;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserRoleChange;
 
 class WorkflowDecompilerTest extends Unit
 {
@@ -37,7 +39,7 @@ class WorkflowDecompilerTest extends Unit
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
-            new UserInteraction(), new OnUserCreate(), new class extends AddUserRole {
+            new UserInteraction(), new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(), new class extends AddUserRole {
                 public function getSettingsSchema(): array
                 {
                     return [['fields' => [['name' => 'userQuery', 'type' => 'userQuery'],
@@ -554,5 +556,21 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame(['editor'], $workflow['flow']['nodes'][0]['data']['settings']['userQuery']['userRole']);
         $this->assertSame('onUserCreate1.user', $workflow['flow']['nodes'][1]['data']['settings']['userQuery']['variable']);
         $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_user_filters_and_pro_role_change(): void
+    {
+        foreach ([
+            ['type' => 'user.deleted', 'with' => ['roles' => ['editor'], 'user_ids' => [7]]],
+            ['type' => 'user.role_changed', 'with' => ['roles_before' => ['editor'], 'user_ids' => [7]]],
+        ] as $trigger) {
+            $blueprint = $this->blueprint();
+            $blueprint['trigger'] = $trigger;
+            $blueprint['steps'] = [['type' => 'email.send', 'with' => [
+                'to' => ['ref' => 'event.user.email'], 'subject' => 'User changed', 'message' => 'Review',
+            ]]];
+            $workflow = $this->compile($blueprint);
+            $this->assertSame($workflow, $this->roundTrip($workflow));
+        }
     }
 }

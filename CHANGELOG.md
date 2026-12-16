@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can use user deletion and Pro user-role-change triggers with role and user filters.
+
 - Added: AI workflows can change or remove user roles, with warnings in the change review.
 
 - Added: AI workflows can add a user role, with a warning in the change review.

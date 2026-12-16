@@ -2,13 +2,18 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsUserFilter;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnUserRoleChange implements StepTypeInterface
+class OnUserRoleChange implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsUserFilter;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.user-role-changed";
@@ -160,5 +165,20 @@ class OnUserRoleChange implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'user.role_changed',
+            'parameters' => [
+                'roles_before' => ['type' => 'roles', 'key' => 'userRole'],
+                'roles_after' => ['type' => 'roles', 'key' => 'userRoleAfter'],
+                'user_ids' => ['type' => 'user_ids', 'key' => 'userId'],
+            ],
+            'references' => ReferenceSets::user(),
+            'examples' => [[]],
+        ];
     }
 }

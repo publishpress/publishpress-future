@@ -5,6 +5,7 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definition
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
 use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
@@ -176,13 +177,7 @@ class OnUserCreate implements StepTypeInterface, BlueprintStepInterface
         return [
             'name' => 'user.created',
             'parameters' => ['roles' => ['type' => 'roles', 'description' => 'Trigger only for these user roles.']],
-            'references' => [
-                'event.user' => ['type' => 'user', 'path' => 'user'],
-                'event.user.id' => ['type' => 'integer', 'path' => 'user.id'],
-                'event.user.email' => ['type' => 'email', 'path' => 'user.email'],
-                'event.user.login' => ['type' => 'string', 'path' => 'user.login'],
-                'event.user.display_name' => ['type' => 'string', 'path' => 'user.display_name'],
-            ],
+            'references' => ReferenceSets::user(),
             'examples' => [[]],
         ];
     }

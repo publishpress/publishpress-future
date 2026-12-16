@@ -62,6 +62,7 @@ class StepCatalog
             $contract = $entry['contract'];
             foreach (array_keys($contract['parameters'] ?? []) as $name) {
                 unset($contract['parameters'][$name]['setting']);
+                unset($contract['parameters'][$name]['key']);
             }
             // Structured steps describe their blueprint syntax, not the compiler's internal parameter wrapper.
             if (isset($contract['syntax'])) {
@@ -135,7 +136,7 @@ class StepCatalog
             'post: post reference; post_types: registered post type slugs; status: registered status slug.',
             'expression: text, {ref: name}, or text containing {{name}}; email: comma-separated addresses or email references.',
             'duration: positive number and unit (minutes, hours, days, weeks, months); condition: comparison or all/any group.',
-            'user: user reference; role: registered role slug; roles: list of role slugs.',
+            'user: user reference; role: registered role slug; roles: list of role slugs; user_ids: list of positive user IDs.',
             'choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
         ];
         foreach ($sets as $references => $label) {

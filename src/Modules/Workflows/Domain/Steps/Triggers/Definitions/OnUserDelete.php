@@ -12,13 +12,18 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsUserFilter;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnUserDelete implements StepTypeInterface
+class OnUserDelete implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsUserFilter;
+
     /**
      * @since 4.13.0
      */
@@ -226,5 +231,19 @@ class OnUserDelete implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'user.deleted',
+            'parameters' => [
+                'roles' => ['type' => 'roles', 'key' => 'userRole'],
+                'user_ids' => ['type' => 'user_ids', 'key' => 'userId'],
+            ],
+            'references' => ReferenceSets::deletedUser(),
+            'examples' => [[]],
+        ];
     }
 }
