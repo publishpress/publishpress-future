@@ -33,14 +33,17 @@ class CompilationContext
     public function __construct(
         private readonly array $postTypes,
         private readonly array $postStatuses,
-        public readonly string $path = 'blueprint'
+        public readonly string $path = 'blueprint',
+        private readonly array $userRoles = [],
+        private readonly array $taxonomies = [],
+        private readonly ?\Closure $termResolver = null
     ) {
     }
 
     /** @since 4.13.0 */
     public function at(string $path): self
     {
-        $context = new self($this->postTypes, $this->postStatuses, $path);
+        $context = new self($this->postTypes, $this->postStatuses, $path, $this->userRoles, $this->taxonomies, $this->termResolver);
         $context->references = $this->references;
         return $context;
     }
@@ -52,6 +55,37 @@ class CompilationContext
             $this->fail('id', 'duplicate reference name ' . $name);
         }
         $this->references[$name] = ['type' => $type, 'variable' => $variable];
+    }
+
+    /** @since 4.14.0 */
+    public function role(mixed $role, string $field): string
+    {
+        if (! is_string($role) || ! in_array($role, $this->userRoles, true)) {
+            $this->fail($field, 'unknown user role');
+        }
+        return $role;
+    }
+
+    /** @since 4.14.0 */
+    public function taxonomy(mixed $taxonomy, string $field): string
+    {
+        if (! is_string($taxonomy) || ! in_array($taxonomy, $this->taxonomies, true)) {
+            $this->fail($field, 'unknown taxonomy');
+        }
+        return $taxonomy;
+    }
+
+    /** @since 4.14.0 */
+    public function term(mixed $term, string $taxonomy, string $field): int
+    {
+        if ((! is_int($term) && ! is_string($term)) || $this->termResolver === null) {
+            $this->fail($field, 'unknown term');
+        }
+        $resolved = ($this->termResolver)($term, $taxonomy);
+        if (! is_int($resolved) || $resolved < 1) {
+            $this->fail($field, 'unknown term');
+        }
+        return $resolved;
     }
 
     /** @since 4.13.0 */

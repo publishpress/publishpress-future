@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can use the new-user trigger and refer to the registered user and email.
+
 - Added: Administrators can adjust the maximum AI workflow prompt size in Advanced settings.
 
 - Added: AI workflow edits can build post stick and unstick actions and Pro user interaction steps with named branches.

@@ -28,6 +28,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserI
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UnstickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserCreate;
 
 class WorkflowDecompilerTest extends Unit
 {
@@ -35,12 +36,12 @@ class WorkflowDecompilerTest extends Unit
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
-            new UserInteraction()], $pro);
+            new UserInteraction(), new OnUserCreate()], $pro);
     }
 
     private function context(): CompilationContext
     {
-        return new CompilationContext(['post', 'page'], ['publish', 'draft']);
+        return new CompilationContext(['post', 'page'], ['publish', 'draft'], 'blueprint', ['editor']);
     }
 
     private function blueprint(): array
@@ -493,5 +494,17 @@ class WorkflowDecompilerTest extends Unit
         $contracts = (new StepCatalog())->describe($this->catalog());
         $contracts = array_column($contracts, null, 'name');
         $this->assertArrayNotHasKey('setting', $contracts['post.unstick']['parameters']['post']);
+    }
+
+    public function test_should_round_trip_user_registration_filter_and_email_reference(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['trigger'] = ['type' => 'user.created', 'with' => ['roles' => ['editor']]];
+        $blueprint['steps'] = [['type' => 'email.send', 'with' => [
+            'to' => ['ref' => 'event.user.email'], 'subject' => 'Welcome', 'message' => 'Hello',
+        ]]];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame(['editor'], $workflow['flow']['nodes'][0]['data']['settings']['userQuery']['userRole']);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 }

@@ -281,12 +281,23 @@ DATA;
         $catalog = $this->stepCatalog($editing);
         $postTypes = $this->postTypes();
         $postStatuses = $this->postStatuses();
-        $siteValues = ['post_types' => $postTypes, 'post_statuses' => $postStatuses];
+        $roles = array_keys(wp_roles()->roles);
+        $taxonomies = array_values(get_taxonomies());
+        $siteValues = ['post_types' => $postTypes, 'post_statuses' => $postStatuses,
+            'user_roles' => $roles, 'taxonomies' => $taxonomies];
+        $termResolver = static function (int|string $term, string $taxonomy): ?int {
+            $result = term_exists($term, $taxonomy);
+            if (is_array($result) && isset($result['term_id'])) {
+                return (int) $result['term_id'];
+            }
+            return is_numeric($result) ? (int) $result : null;
+        };
         $debug = $this->debugRequested($request);
         $edit = [];
 
         if ($editing) {
-            $edit = $this->editState($request, $catalog, new CompilationContext($postTypes, $postStatuses), $siteValues);
+            $edit = $this->editState($request, $catalog,
+                new CompilationContext($postTypes, $postStatuses, 'blueprint', $roles, $taxonomies, $termResolver), $siteValues);
             if ($edit instanceof WP_Error) {
                 return $edit;
             }
@@ -346,7 +357,7 @@ DATA;
             }
         }
 
-        $context = new CompilationContext($postTypes, $postStatuses);
+        $context = new CompilationContext($postTypes, $postStatuses, 'blueprint', $roles, $taxonomies, $termResolver);
         [$assembled, $summary] = $this->assembleReply($content, $editing, $catalog, $context, $debug, $edit);
 
         $retryMessages = $assembled['ok'] !== true && $editing
@@ -354,7 +365,7 @@ DATA;
                 $edit['user'],
                 ['role' => 'assistant', 'content' => $content],
                 ['role' => 'user', 'content' => 'The compiler rejected your previous reply: ' . $assembled['error']
-                    . '. Fix what the error names, change nothing else, and send the whole reply again as the same kind of JSON object. Text fields take plain text or exactly one {ref: name}, never both.'],
+                    . '. Fix what the error names, change nothing else, and send the whole reply again as the same kind of JSON object. Text fields may include declared references as {{name}}.'],
             ])
             : null;
         // Give the model one chance to repair its own draft before the user sees an error. The retry is a

@@ -2,12 +2,16 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnUserCreate implements StepTypeInterface
+class OnUserCreate implements StepTypeInterface, BlueprintStepInterface
 {
     public static function getNodeTypeName(): string
     {
@@ -164,5 +168,49 @@ class OnUserCreate implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'user.created',
+            'parameters' => ['roles' => ['type' => 'roles', 'description' => 'Trigger only for these user roles.']],
+            'references' => [
+                'event.user' => ['type' => 'user', 'path' => 'user'],
+                'event.user.id' => ['type' => 'integer', 'path' => 'user.id'],
+                'event.user.email' => ['type' => 'email', 'path' => 'user.email'],
+                'event.user.login' => ['type' => 'string', 'path' => 'user.login'],
+                'event.user.display_name' => ['type' => 'string', 'path' => 'user.display_name'],
+            ],
+            'examples' => [[]],
+        ];
+    }
+
+    /** @since 4.14.0 */
+    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
+        if (! array_key_exists('roles', $parameters)) {
+            return [];
+        }
+        if (! array_is_list($parameters['roles'])) {
+            $context->fail('roles', 'expected a list of roles');
+        }
+        $roles = array_map(fn($role) => $context->role($role, 'roles'), $parameters['roles']);
+        return ['userQuery' => ['userSource' => 'custom', 'userRole' => $roles, 'userId' => []]];
+    }
+
+    /** @since 4.14.0 */
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
+    {
+        if (! array_key_exists('userQuery', $settings)) {
+            return [];
+        }
+        $roles = $settings['userQuery']['userRole'] ?? [];
+        if (! is_array($roles) || ! array_is_list($roles)) {
+            throw new \InvalidArgumentException('workflow: user roles cannot be represented');
+        }
+        return ['roles' => $roles];
     }
 }

@@ -33,7 +33,7 @@ class FieldCompiler
                 'string', 'text', 'duration', 'status', 'choice' => is_string($value),
                 'integer' => is_int($value),
                 'boolean' => is_bool($value),
-                'post_types' => is_array($value),
+                'post_types', 'roles' => is_array($value),
                 'post' => is_array($value),
                 'expression', 'email' => is_array($value) || is_string($value),
                 'condition', 'options' => is_array($value),
