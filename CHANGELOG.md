@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: Workflow reviews warn when removing a step that may have pending runs or links.
+
 - Added: AI workflows can update post fields while keeping passwords private and preserving dormant settings.
 
 - Added: AI workflows can deactivate the current manually enabled workflow for a post.

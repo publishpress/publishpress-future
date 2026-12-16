@@ -17,6 +17,11 @@ class FlowChanges
 {
     private const MAX_VALUE_LENGTH = 300;
 
+    private const PAUSING_STEPS = [
+        'advanced/core.schedule', 'advanced/user-interaction',
+        'advanced/core.send-choice-email', 'action/core.send-in-site-notification',
+    ];
+
     /**
      * Nodes are matched by native id, which edits keep for untouched steps. Values are computed from the
      * compiled graphs, never from the model's own summary, and are plain text for the review card. Connections
@@ -67,7 +72,15 @@ class FlowChanges
         }
         foreach ($old as $id => $node) {
             if (! isset($new[$id])) {
-                $changes[] = $this->entry('remove', $node, $labels);
+                $entry = $this->entry('remove', $node, $labels);
+                if (in_array($node['data']['name'] ?? '', self::PAUSING_STEPS, true)) {
+                    $entry['risk'] = sprintf(
+                        /* translators: %s: workflow step name. */
+                        __('Pending runs or old links for %s may no longer resume.', 'post-expirator'),
+                        $node['data']['slug'] ?? $node['data']['name']
+                    );
+                }
+                $changes[] = $entry;
             }
         }
         // Connections are compared on their own, so a settings edit cannot hide that a step moved to another branch.
@@ -81,8 +94,7 @@ class FlowChanges
                 $name = $node['data']['name'] ?? '';
                 $slug = $node['data']['slug'] ?? $name;
                 if (
-                    isset($old[$id]) && in_array($name, ['advanced/core.schedule', 'advanced/user-interaction',
-                    'advanced/core.send-choice-email', 'action/core.send-in-site-notification'], true)
+                    isset($old[$id]) && in_array($name, self::PAUSING_STEPS, true)
                 ) {
                     $oldOptions = $old[$id]['data']['settings']['options'] ?? null;
                     $newOptions = $node['data']['settings']['options'] ?? null;

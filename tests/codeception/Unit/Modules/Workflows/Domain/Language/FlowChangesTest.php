@@ -134,6 +134,14 @@ class FlowChangesTest extends Unit
         $this->assertSame([], (new FlowChanges())->describe($before, $before));
     }
 
+    public function test_should_warn_when_a_pausing_step_is_removed(): void
+    {
+        $pause = ['id' => 'p', 'data' => ['name' => 'advanced/core.send-choice-email',
+            'slug' => 'sendChoiceEmail1', 'settings' => []]];
+        $changes = (new FlowChanges())->describe(['nodes' => [$pause]], ['nodes' => []]);
+        $this->assertStringContainsString('may no longer resume', $changes[0]['risk']);
+    }
+
     public function test_should_warn_when_a_notification_branch_introduces_a_shared_step(): void
     {
         $notification = ['id' => 'n', 'data' => ['name' => 'action/core.send-in-site-notification',
