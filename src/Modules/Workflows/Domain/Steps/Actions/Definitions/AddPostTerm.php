@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class AddPostTerm implements StepTypeInterface
+class AddPostTerm implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.add-post-terms";
@@ -172,5 +176,17 @@ class AddPostTerm implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.add_terms',
+            'parameters' => [
+                'post' => ['type' => 'post', 'required' => true, 'setting' => 'post'],
+                'terms' => ['type' => 'terms', 'required' => true, 'setting' => 'taxonomyTerms'],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'terms' => ['taxonomy' => 'category', 'terms' => [1]]]],
+        ];
     }
 }

@@ -25,6 +25,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPo
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostTerm;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
@@ -54,6 +57,7 @@ class WorkflowDecompilerTest extends Unit
             new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
+            new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(),
             new class extends AddUserRole {
                 public function getSettingsSchema(): array
                 {
@@ -662,5 +666,27 @@ class WorkflowDecompilerTest extends Unit
         $blueprint['steps'][0]['branches']['output'] = $blueprint['steps'][0]['branches']['read'];
         $this->expectException(InvalidArgumentException::class);
         $this->compile($blueprint);
+    }
+
+    public function test_should_compile_post_terms_and_remove_all(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'post.add_terms', 'with' => ['post' => ['ref' => 'event.post'],
+                'terms' => ['taxonomy' => 'category', 'terms' => ['news']]]],
+            ['type' => 'post.remove_terms', 'with' => ['post' => ['ref' => 'event.post'],
+                'terms' => ['taxonomy' => 'category', 'selectAll' => true]]],
+        ];
+        $context = new CompilationContext(['post'], ['draft'], 'blueprint', [], ['category'],
+            static fn($term, $taxonomy) => $taxonomy === 'category' && ($term === 'news' || $term === 5) ? 5 : null);
+        $workflow = (new WorkflowCompiler())->compile($blueprint, $this->catalog(), $context);
+        $this->assertSame([5], $workflow['flow']['nodes'][1]['data']['settings']['taxonomyTerms']['terms']);
+        $this->assertSame('1', $workflow['flow']['nodes'][2]['data']['settings']['taxonomyTerms']['selectAll']);
+        $decompiler = new WorkflowDecompiler();
+        $json = $decompiler->decompile($workflow, $this->catalog(), $context);
+        $parsed = (new BlueprintParser())->parse($json);
+        $result = (new WorkflowCompiler())->compile($parsed, $this->catalog(), $context, false,
+            $decompiler->getPreserved(), $decompiler->getIdentities());
+        $this->assertSameBehavior($workflow['flow'], $result['flow']);
     }
 }

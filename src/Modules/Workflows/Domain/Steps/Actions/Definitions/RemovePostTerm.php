@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class RemovePostTerm implements StepTypeInterface
+class RemovePostTerm implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.remove-post-terms";
@@ -180,5 +184,18 @@ class RemovePostTerm implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.remove_terms',
+            'risk' => __('This step removes terms from the selected post. Review the taxonomy and terms before applying.', 'post-expirator'),
+            'parameters' => [
+                'post' => ['type' => 'post', 'required' => true, 'setting' => 'post'],
+                'terms' => ['type' => 'terms', 'required' => true, 'setting' => 'taxonomyTerms', 'allow_select_all' => true],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'terms' => ['taxonomy' => 'category', 'terms' => [1]]]],
+        ];
     }
 }

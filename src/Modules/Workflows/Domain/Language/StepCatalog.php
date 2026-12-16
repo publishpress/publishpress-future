@@ -64,6 +64,7 @@ class StepCatalog
                 unset($contract['parameters'][$name]['setting']);
                 unset($contract['parameters'][$name]['key']);
                 unset($contract['parameters'][$name]['allow_empty']);
+                unset($contract['parameters'][$name]['allow_select_all']);
             }
             // Structured steps describe their blueprint syntax, not the compiler's internal parameter wrapper.
             if (isset($contract['syntax'])) {
@@ -140,6 +141,7 @@ class StepCatalog
             'duration: positive number and unit (minutes, hours, days, weeks, months); condition: comparison or all/any group.',
             'user: user reference; role: registered role slug; roles: list of role slugs; user_ids: list of positive user IDs.',
             'choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
+            'terms: {taxonomy, terms: [term IDs or slugs], selectAll?: boolean}; selectAll is only for removal.',
         ];
         foreach ($sets as $references => $label) {
             $legend[] = $label . ' = ' . $references;

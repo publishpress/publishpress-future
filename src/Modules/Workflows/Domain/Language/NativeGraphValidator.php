@@ -90,6 +90,15 @@ class NativeGraphValidator
                 if ($rule['rule'] !== 'required' || ! empty($rule['conditions'])) {
                     continue;
                 }
+                if (isset($rule['condition']['field'])) {
+                    $conditionValue = $settings;
+                    foreach (explode('.', $rule['condition']['field']) as $part) {
+                        $conditionValue = is_array($conditionValue) ? ($conditionValue[$part] ?? null) : null;
+                    }
+                    if ($conditionValue !== ($rule['condition']['value'] ?? null)) {
+                        continue;
+                    }
+                }
                 $value = $settings;
                 foreach (explode('.', $rule['field']) as $part) {
                     $value = is_array($value) ? ($value[$part] ?? null) : null;

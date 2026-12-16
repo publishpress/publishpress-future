@@ -36,7 +36,7 @@ class FieldCompiler
                 'post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'roles', 'user_ids' => is_array($value),
                 'post', 'user' => is_array($value),
                 'expression', 'email' => is_array($value) || is_string($value),
-                'condition', 'options' => is_array($value),
+                'condition', 'options', 'terms' => is_array($value),
                 default => false,
             };
             if (! $valid) {
@@ -79,6 +79,32 @@ class FieldCompiler
             }
             $names[] = $option['name'];
         }
+    }
+
+    /** @param array<string, mixed> $value @return array<string, mixed> @since 4.14.0 */
+    public static function terms(array $value, CompilationContext $context, string $field, bool $allowSelectAll): array
+    {
+        if (array_diff(array_keys($value), ['taxonomy', 'terms', 'selectAll'])) {
+            $context->fail($field, 'unknown term selection field');
+        }
+        if (($value['selectAll'] ?? false) !== true && empty($value['terms'])) {
+            $context->fail($field, 'provide at least one term or select all');
+        }
+        $taxonomy = $context->taxonomy($value['taxonomy'] ?? null, $field);
+        $result = ['taxonomy' => $taxonomy];
+        if (array_key_exists('terms', $value)) {
+            if (! is_array($value['terms']) || ! array_is_list($value['terms'])) {
+                $context->fail($field, 'expected a list of term IDs or slugs');
+            }
+            $result['terms'] = array_map(fn($term) => $context->term($term, $taxonomy, $field), $value['terms']);
+        }
+        if (array_key_exists('selectAll', $value)) {
+            if (! $allowSelectAll || ! is_bool($value['selectAll'])) {
+                $context->fail($field, 'selectAll is not available for this action');
+            }
+            $result['selectAll'] = $value['selectAll'] ? '1' : '0';
+        }
+        return $result;
     }
 
     /**

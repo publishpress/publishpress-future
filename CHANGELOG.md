@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can add, replace, or remove post terms, including removing all terms in a taxonomy.
+
 - Added: AI workflows support Pro choice emails and in-site notifications, including their connected branches and pause warnings.
 
 - Added: AI workflows can permanently delete posts and use Pro post-metadata actions, with warnings for deletion.

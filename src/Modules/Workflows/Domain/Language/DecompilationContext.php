@@ -44,6 +44,28 @@ class DecompilationContext
         return $this->reference($value['variable'] ?? null);
     }
 
+    /** @return array<string, mixed> @since 4.14.0 */
+    public function terms(mixed $value): array
+    {
+        if (! is_array($value) || ! is_string($value['taxonomy'] ?? null)) {
+            throw new InvalidArgumentException('workflow: invalid taxonomy selection');
+        }
+        $result = ['taxonomy' => $value['taxonomy']];
+        if (array_key_exists('terms', $value)) {
+            if (! is_array($value['terms']) || ! array_is_list($value['terms'])) {
+                throw new InvalidArgumentException('workflow: invalid taxonomy terms');
+            }
+            $result['terms'] = $value['terms'];
+        }
+        if (array_key_exists('selectAll', $value)) {
+            if (! in_array($value['selectAll'], ['0', '1', false, true], true)) {
+                throw new InvalidArgumentException('workflow: invalid select all value');
+            }
+            $result['selectAll'] = $value['selectAll'] === '1' || $value['selectAll'] === true;
+        }
+        return $result;
+    }
+
     /** @return string|array{ref: string} @since 4.13.0 */
     public function expression(mixed $value): string|array
     {
