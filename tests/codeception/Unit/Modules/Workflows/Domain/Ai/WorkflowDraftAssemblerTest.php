@@ -247,7 +247,7 @@ YAML);
     public function test_should_build_prompt_from_the_compiler_contracts(): void
     {
         $messages = (new WorkflowDraftPrompt())->messages('Review posts.', $this->catalog());
-        $this->assertStringContainsString('YAML workflow blueprint', $messages[0]['content']);
+        $this->assertStringContainsString('JSON workflow blueprint', $messages[0]['content']);
         foreach ((new StepCatalog())->describe($this->catalog()) as $contract) {
             $this->assertStringContainsString(json_encode($contract), $messages[0]['content']);
         }

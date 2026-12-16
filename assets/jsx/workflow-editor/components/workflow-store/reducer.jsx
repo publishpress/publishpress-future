@@ -651,7 +651,7 @@ const extractSlugParts = (slug) => {
     }
 
     // The payload is a string with the format "baseSlug<count>"
-    const matches = slug.match(/([a-zA-Z0-9]+)(\d+)$/);
+    const matches = slug.match(/^(.+?)(\d+)$/);
 
     if (! matches) {
         return {};

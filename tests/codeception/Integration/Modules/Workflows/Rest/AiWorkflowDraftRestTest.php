@@ -21,6 +21,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftAssembler;
 use PublishPress\Future\Modules\Workflows\Domain\Ai\WorkflowDraftPrompt;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\PostResolver;
 use PublishPress\Future\Modules\Workflows\Domain\Engine\VariableResolvers\StringResolver;
+use PublishPress\Future\Modules\Workflows\Domain\Language\BlueprintParser;
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
@@ -147,7 +148,8 @@ YAML;
         $workflow = ['id' => $id, 'title' => 'Review published posts', 'description' => '',
             'flow' => $before];
 
-        $revised = str_replace('Content reviewed', 'Reviewed again', $this->yaml());
+        $revised = json_encode(['type' => 'change', 'summary' => 'Updated the subject.',
+            'blueprint' => (new BlueprintParser())->parse(str_replace('Content reviewed', 'Reviewed again', $this->yaml()))]);
         $sent = null;
         $rest = $this->chatRest($revised, $sent);
         $request = new WP_REST_Request('POST');
@@ -162,11 +164,23 @@ YAML;
         $this->assertInstanceOf(WP_REST_Response::class, $response);
         $this->assertSame('Review published posts', $response->get_data()['title']);
         $this->assertStringContainsString('Content reviewed', $sent[0]['content']);
-        $this->assertStringContainsString('Current workflow YAML', $sent[0]['content']);
+        $this->assertStringContainsString('Current workflow JSON', $sent[0]['content']);
         $this->assertSame('Change the email subject.', end($sent)['content']);
         $reloaded = new WorkflowModel();
         $reloaded->load($id);
         $this->assertSame($before, $reloaded->getFlow(true));
+    }
+
+    public function testShouldRejectAChatModelThatIsNotAllowed(): void
+    {
+        $rest = $this->chatRest(null);
+        $request = new WP_REST_Request('POST');
+        $request->set_param('description', 'Hi');
+        $request->set_param('workflow', ['id' => 1, 'flow' => ['nodes' => [], 'edges' => []]]);
+        $request->set_param('model', '{"provider":"other","model":"not-allowed"}');
+        $response = $rest->chat($request);
+        $this->assertInstanceOf(WP_Error::class, $response);
+        $this->assertSame('publishpressfuture_ai_model_not_allowed', $response->get_error_code());
     }
 
     public function testShouldRejectChatForUsersWhoCannotEditTheWorkflow(): void

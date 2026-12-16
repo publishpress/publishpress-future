@@ -40,6 +40,15 @@ class WorkflowCompiler
     /** @var array<string, string> */
     private array $kept = [];
 
+    /** @var array<string, array<string, string>> */
+    private array $identities = [];
+
+    /** @var array<string, true> Native IDs and slugs that new steps must not take. */
+    private array $reserved = [];
+
+    /** @var array<string, true> */
+    private array $reused = [];
+
     /**
      * @return list<array<string, mixed>>
      * @since 4.13.0
@@ -60,6 +69,8 @@ class WorkflowCompiler
      * @param array<string, mixed> $blueprint
      * @param array<string, array<string, mixed>> $catalog
      * @param array<string, array<string, mixed>> $preserved Existing native steps a `keep` entry may reuse.
+     * @param array<string, array<string, string>> $identities Native id, slug and step name by blueprint id, so
+     *        unchanged steps keep the identity that scheduled actions and references already use.
      * @return array{title: string, description: string, flow: array<string, mixed>}
      *
      * @since 4.13.0
@@ -69,7 +80,8 @@ class WorkflowCompiler
         array $catalog,
         CompilationContext $context,
         bool $debug = false,
-        array $preserved = []
+        array $preserved = [],
+        array $identities = []
     ): array
     {
         $this->trace = [];
@@ -77,6 +89,11 @@ class WorkflowCompiler
         $this->nodes = $this->edges = $this->ids = [];
         $this->handles = $this->kept = [];
         $this->preserved = $preserved;
+        $this->identities = $identities;
+        $this->reused = $this->reserved = [];
+        foreach ($identities as $identity) {
+            $this->reserved[$identity['id']] = $this->reserved[$identity['slug']] = true;
+        }
         $context = $context->at($context->path);
         $this->keys($blueprint, ['version', 'title', 'description', 'trigger', 'steps'], $context);
         if (($blueprint['version'] ?? null) !== 1) {
@@ -134,12 +151,22 @@ class WorkflowCompiler
         foreach ($steps as $index => $value) {
             $nodePath = $path . '[' . $index . ']';
             $context = $scope->at($nodePath);
+            if ($incoming === []) {
+                $context->fail('', 'a step cannot follow an existing step whose output is unknown');
+            }
             $value = $this->mapping($value, $context);
             if (array_key_exists('keep', $value)) {
                 $this->keys($value, ['keep', 'branches'], $context);
                 $id = $this->keep($value['keep'], $context, $lane);
                 $this->connect($incoming, $id);
                 $sources = array_column($this->handles[$id]['source'], 'id');
+                if ($sources === []) {
+                    if (array_key_exists('branches', $value)) {
+                        $context->fail('branches', 'this existing step has no branches');
+                    }
+                    $incoming = [];
+                    continue;
+                }
                 if (count($sources) === 1) {
                     if (array_key_exists('branches', $value)) {
                         $context->fail('branches', 'this existing step has no branches');
@@ -172,7 +199,8 @@ class WorkflowCompiler
                 $this->keys($value, ['id', 'if', 'then', 'else'], $context);
                 $condition = $this->mapping($value['if'], $context->at($nodePath . '.if'));
                 $id = $this->node(
-                    ['type' => 'if', 'with' => ['condition' => $condition]],
+                    ['type' => 'if', 'with' => ['condition' => $condition]]
+                        + (is_string($value['id'] ?? null) ? ['id' => $value['id']] : []),
                     $catalog,
                     $context,
                     false,
@@ -268,7 +296,7 @@ class WorkflowCompiler
         }
         $step = $catalog[$type]['step'];
         if (($step->getElementaryType() === 'trigger') !== $trigger) {
-            $context->fail('type', 'expected ' . ($trigger ? 'one trigger' : 'an action or advanced step'));
+            $context->fail('type', ($trigger ? 'expected one trigger' : 'expected an action or advanced step; a workflow has exactly one trigger, set in the trigger key, and it cannot be a step'));
         }
         if (count($this->nodes) >= 32) {
             $context->fail('', 'maximum workflow size is 32 nodes');
@@ -282,10 +310,21 @@ class WorkflowCompiler
         }
         $settings = $step->compileLanguageSettings($parameters, $settingsContext ?? $context->at($context->path . '.with'));
         $number = count($this->nodes) + 1;
-        $slug = $step->getBaseSlug() . $number;
-        $id = $step->getBaseSlug() . '_' . $number;
-        $this->handles[$id] = $step->getHandleSchema();
         $position = ['x' => $lane * 240, 'y' => ($number - 1) * 140];
+        $label = is_string($value['id'] ?? null) ? $value['id'] : null;
+        $native = $label !== null ? ($this->identities[$label] ?? null) : null;
+        if ($native !== null && ! isset($this->reused[$label]) && $native['name'] === $step::getNodeTypeName()) {
+            $this->reused[$label] = true;
+            [$id, $slug] = [$native['id'], $native['slug']];
+        } else {
+            $taken = array_column(array_column($this->nodes, 'data'), 'slug');
+            do {
+                $slug = $step->getBaseSlug() . $number;
+                $id = $step->getBaseSlug() . '_' . $number;
+                $number++;
+            } while (isset($this->reserved[$slug]) || isset($this->reserved[$id]) || in_array($slug, $taken, true));
+        }
+        $this->handles[$id] = $step->getHandleSchema();
         $this->nodes[] = ['id' => $id, 'type' => $step->getReactFlowNodeType(),
             'position' => $position, 'positionAbsolute' => $position, 'width' => 160, 'height' => 68,
             'data' => ['name' => $step::getNodeTypeName(), 'elementaryType' => $step->getElementaryType(),

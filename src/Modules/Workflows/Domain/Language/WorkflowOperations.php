@@ -67,11 +67,18 @@ class WorkflowOperations
                 'update' => $this->update($blueprint, $operation, $at),
                 'replace' => $this->replace($blueprint, $operation, $at),
                 'remove' => $this->remove($blueprint, $operation, $at),
-                default => $this->fail($at . '.op', 'expected add, update, replace or remove'),
+                default => $this->fail($at . '.op', 'expected add, update, replace or remove, got ' . $this->quote($operation['op'] ?? null)),
             };
         }
         foreach (['title', 'description'] as $field) {
             if (array_key_exists($field, $document)) {
+                // A null description clears it; a title cannot be cleared.
+                if ($document[$field] === null) {
+                    if ($field === 'description') {
+                        unset($blueprint['description']);
+                    }
+                    continue;
+                }
                 $blueprint[$field] = $document[$field];
             }
         }
@@ -171,6 +178,13 @@ class WorkflowOperations
     {
         $this->only($operation, ['op', 'id', 'step'], $at);
         $step = $this->step($operation['step'] ?? null, $at . '.step');
+        if ($this->isTrigger($blueprint, $operation['id'] ?? null)) {
+            // A workflow has exactly one trigger; replacing it changes when the workflow starts.
+            $this->changes[] = ['op' => 'replace', 'step' => $this->kind($step),
+                'target' => $this->target($blueprint, $operation['id'])];
+            $blueprint['trigger'] = $step;
+            return;
+        }
         $this->splice($blueprint, $operation['id'] ?? null, [$step], $at, ['op' => 'replace', 'step' => $this->kind($step)]);
     }
 
@@ -194,7 +208,7 @@ class WorkflowOperations
     private function splice(array &$blueprint, mixed $id, array $replacement, string $at, array $change): void
     {
         if ($this->isTrigger($blueprint, $id)) {
-            $this->fail($at . '.id', 'the trigger cannot be replaced or removed; update its parameters instead');
+            $this->fail($at . '.id', 'the trigger cannot be removed; replace or update it instead');
         }
         $path = $this->find($blueprint, $id, $at . '.id');
         $this->changes[] = $change + ['target' => $this->target($blueprint, $id)];
@@ -321,6 +335,13 @@ class WorkflowOperations
         foreach (array_diff(array_keys($value), $allowed) as $key) {
             $this->fail($at . '.' . $key, 'unknown field');
         }
+    }
+
+    /** @since 4.13.0 */
+    private function quote(mixed $value): string
+    {
+        $text = is_scalar($value) ? (string) $value : gettype($value);
+        return '"' . substr(preg_replace('/[^\x20-\x7E]/', '?', $text) ?? '', 0, 40) . '"';
     }
 
     /** @since 4.13.0 */

@@ -87,6 +87,28 @@ class WordPressAiModelCatalog
     }
 
     /**
+     * Validate several submitted selections with one catalog lookup, dropping unknown values.
+     *
+     * @param list<string> $values
+     * @return list<array{provider: string, model: string, label: string, providerLabel: string}>
+     * @since 4.13.0
+     */
+    public function findSelections(array $values): array
+    {
+        $wanted = array_flip(array_filter($values, static fn($value): bool => is_string($value) && strlen($value) <= 2048));
+        $found = [];
+        foreach ($this->getModels()['providers'] as $provider) {
+            foreach ($provider['models'] as $model) {
+                if (isset($wanted[$model['value']])) {
+                    $found[] = ['provider' => $provider['id'], 'model' => $model['id'], 'label' => $model['label'],
+                        'providerLabel' => $provider['label']];
+                }
+            }
+        }
+        return $found;
+    }
+
+    /**
      * Validate submitted selections against currently available metadata.
      *
      * @return array{provider: string, model: string}|null

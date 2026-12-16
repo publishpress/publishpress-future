@@ -20,6 +20,20 @@ export const content = ({ title, description, flow }) => JSON.stringify({
 const snapshot = ({ title, description, flow }) => JSON.parse(JSON.stringify({ title, description, flow }));
 const limit = (text) => text.slice(0, 2000);
 
+const MODEL_STORAGE_KEY = 'futureAiChatModel';
+const modelOptions = () => (Array.isArray(window.futureWorkflowEditor?.aiModels) ? window.futureWorkflowEditor.aiModels : []);
+const initialModel = () => {
+    const options = modelOptions();
+    let stored = '';
+    try {
+        stored = window.localStorage.getItem(MODEL_STORAGE_KEY) || '';
+    } catch (error) {
+        stored = '';
+    }
+    return (options.find((option) => option.value === stored) || options.find((option) => option.isDefault)
+        || options[0])?.value || '';
+};
+
 const AiChatContext = createContext(null);
 export const useAiChat = () => useContext(AiChatContext);
 
@@ -32,15 +46,21 @@ export function AiChatProvider({ children }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [revert, setRevert] = useState(null);
+    const [model, setModelState] = useState(initialModel);
     const controller = useRef(null);
     const nextId = useRef(1);
+    const generation = useRef(0);
+    const layoutTimer = useRef(null);
     const { applyAiWorkflow } = useDispatch(workflowStore);
     const { fitView } = useReactFlow();
     const applyAutoLayout = useAutoLayout();
     const workflow = useSelect((selectStore) => selectStore(workflowStore).getWorkflow(), []);
     const current = () => select(workflowStore).getWorkflow();
 
-    useEffect(() => () => controller.current?.abort(), []);
+    useEffect(() => () => {
+        controller.current?.abort();
+        clearTimeout(layoutTimer.current);
+    }, []);
 
     const add = useCallback((message) => {
         const entry = { id: nextId.current++, ...message };
@@ -58,8 +78,13 @@ export function AiChatProvider({ children }) {
         // Earlier proposals are stale once a new request is made.
         setMessages((previous) => previous.map((message) => message.proposal?.status === 'pending'
             ? { ...message, proposal: { ...message.proposal, status: 'superseded' } } : message));
+        // A proposal is sent as what it changed and what became of it, so the model can build on it.
         const history = messages.filter((message) => !message.local).slice(-10)
-            .map(({ role, content: body }) => ({ role, content: limit(body) }));
+            .map(({ role, content: body, summary, proposal }) => ({
+                role,
+                content: limit(proposal ? `${summary || body} [${proposal.status}]` : body),
+            }));
+        const requestGeneration = generation.current;
         controller.current = new AbortController();
         setBusy(true);
         setError('');
@@ -69,7 +94,7 @@ export function AiChatProvider({ children }) {
             const response = await apiFetch({
                 path: `${apiUrl}/workflows/ai-chat`, method: 'POST',
                 headers: { 'X-WP-Nonce': nonce },
-                data: { description, workflow: base, messages: history },
+                data: { description, workflow: base, messages: history, ...(model ? { model } : {}) },
                 signal: controller.current.signal,
             });
             if (typeof response.reply === 'string') {
@@ -86,7 +111,9 @@ export function AiChatProvider({ children }) {
                 proposal: { workflow: response, base: content(base), status: 'pending' },
             });
         } catch (failure) {
-            if (failure.name === 'AbortError') {
+            if (requestGeneration !== generation.current) {
+                // The conversation was reset while this request was running.
+            } else if (failure.name === 'AbortError') {
                 add({ role: 'assistant', local: true, content: __('Request cancelled.', 'post-expirator') });
             } else {
                 setError(failure.message || __('AI request failed. Please try again.', 'post-expirator'));
@@ -108,7 +135,8 @@ export function AiChatProvider({ children }) {
         add({ role: 'assistant', local: true,
             content: __('Applied to the editor. Save the workflow when you are ready.', 'post-expirator') });
         // Layout needs the new nodes rendered and measured first.
-        setTimeout(() => applyAutoLayout({ direction: AUTO_LAYOUT_DIRECTION_DOWN }), 300);
+        clearTimeout(layoutTimer.current);
+        layoutTimer.current = setTimeout(() => applyAutoLayout({ direction: AUTO_LAYOUT_DIRECTION_DOWN }), 300);
     };
 
     const discard = (id) => {
@@ -128,7 +156,17 @@ export function AiChatProvider({ children }) {
         requestAnimationFrame(() => fitView({ padding: 0.2 }));
     };
 
+    const setModel = (value) => {
+        setModelState(value);
+        try {
+            window.localStorage.setItem(MODEL_STORAGE_KEY, value);
+        } catch (error) {
+            // The choice then only lasts for this page.
+        }
+    };
+
     const reset = () => {
+        generation.current += 1;
         controller.current?.abort();
         setMessages([]);
         setError('');
@@ -136,10 +174,10 @@ export function AiChatProvider({ children }) {
     };
 
     const value = useMemo(() => ({
-        messages, busy, error, workflow, canUndo: !!revert && content(workflow) === revert.applied,
+        messages, busy, error, workflow, model, setModel, models: modelOptions(), canUndo: !!revert && content(workflow) === revert.applied,
         send, apply, discard, undo, reset, cancel: () => controller.current?.abort(),
         dismissError: () => setError(''),
-    }), [messages, busy, error, workflow, revert]);
+    }), [messages, busy, error, workflow, revert, model]);
 
     return <AiChatContext.Provider value={value}>{children}</AiChatContext.Provider>;
 }

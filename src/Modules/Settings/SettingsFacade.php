@@ -50,6 +50,12 @@ class SettingsFacade
     /** @since 4.13.0 */
     public const OPTION_AI_WORKFLOW_PROVIDER = 'ppfuture_ai_workflow_provider';
 
+    /** @since 4.13.0 */
+    public const OPTION_AI_WORKFLOW_ALLOWED_MODELS = 'ppfuture_ai_workflow_allowed_models';
+
+    /** @since 4.13.0 */
+    public const OPTION_AI_WORKFLOW_MODEL_META = 'ppfuture_ai_workflow_model_meta';
+
     /**
      * @since 4.13.0
      */
@@ -137,6 +143,8 @@ class SettingsFacade
                 self::OPTION_AI_WORKFLOW_API_KEY => self::OPTION_AI_WORKFLOW_API_KEY,
                 self::OPTION_AI_WORKFLOW_MODEL => self::OPTION_AI_WORKFLOW_MODEL,
                 self::OPTION_AI_WORKFLOW_PROVIDER => self::OPTION_AI_WORKFLOW_PROVIDER,
+                self::OPTION_AI_WORKFLOW_ALLOWED_MODELS => self::OPTION_AI_WORKFLOW_ALLOWED_MODELS,
+                self::OPTION_AI_WORKFLOW_MODEL_META => self::OPTION_AI_WORKFLOW_MODEL_META,
                 self::OPTION_AI_WORKFLOW_BASE_URL => self::OPTION_AI_WORKFLOW_BASE_URL,
             ]
         );
@@ -499,6 +507,64 @@ class SettingsFacade
     public function setAiWorkflowProvider(string $value): void
     {
         $this->options->updateOption(self::OPTION_AI_WORKFLOW_PROVIDER, $value);
+    }
+
+    /**
+     * Display names saved with the default model, used only while provider and model still match.
+     *
+     * @return array{label: string, providerLabel: string}
+     * @since 4.13.0
+     */
+    public function getAiWorkflowModelMeta(): array
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_MODEL_META, []);
+        if (
+            is_array($value) && ($value['provider'] ?? null) === $this->getAiWorkflowProvider()
+            && ($value['model'] ?? null) === $this->getAiWorkflowModel()
+        ) {
+            return ['label' => is_string($value['label'] ?? null) ? $value['label'] : '',
+                'providerLabel' => is_string($value['providerLabel'] ?? null) ? $value['providerLabel'] : ''];
+        }
+        return ['label' => '', 'providerLabel' => ''];
+    }
+
+    /**
+     * @param array{provider: string, model: string, label: string, providerLabel: string} $meta
+     * @since 4.13.0
+     */
+    public function setAiWorkflowModelMeta(array $meta): void
+    {
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_MODEL_META, $meta);
+    }
+
+    /**
+     * Models, besides the default, that editors may pick in the workflow chat.
+     *
+     * @return list<array{provider: string, model: string, label: string, providerLabel: string}>
+     * @since 4.13.0
+     */
+    public function getAiWorkflowAllowedModels(): array
+    {
+        $value = $this->options->getOption(self::OPTION_AI_WORKFLOW_ALLOWED_MODELS, []);
+        $models = [];
+        foreach (is_array($value) ? $value : [] as $item) {
+            if (is_array($item) && is_string($item['provider'] ?? null) && is_string($item['model'] ?? null)
+                && $item['model'] !== '') {
+                $models[] = ['provider' => $item['provider'], 'model' => $item['model'],
+                    'label' => is_string($item['label'] ?? null) ? $item['label'] : $item['model'],
+                    'providerLabel' => is_string($item['providerLabel'] ?? null) ? $item['providerLabel'] : ''];
+            }
+        }
+        return $models;
+    }
+
+    /**
+     * @param list<array{provider: string, model: string, label: string, providerLabel?: string}> $models
+     * @since 4.13.0
+     */
+    public function setAiWorkflowAllowedModels(array $models): void
+    {
+        $this->options->updateOption(self::OPTION_AI_WORKFLOW_ALLOWED_MODELS, array_values($models));
     }
 
     /**

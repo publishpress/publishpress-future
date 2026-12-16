@@ -130,3 +130,12 @@
     margin-top: 8px;
     color: #757575;
 }
+
+.future-ai-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 240px;
+    max-width: 320px;
+    padding: 12px;
+}

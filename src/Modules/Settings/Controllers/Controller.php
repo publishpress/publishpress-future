@@ -354,6 +354,7 @@ class Controller implements InitializableInterface
     private function saveAiWorkflowSettings(): void
     {
         $this->saveAiWorkflowModel();
+        $this->saveAiWorkflowAllowedModels();
     }
 
 
@@ -376,6 +377,29 @@ class Controller implements InitializableInterface
         }
         $this->settings->setAiWorkflowModel($model['model']);
         $this->settings->setAiWorkflowProvider($model['provider']);
+        $details = $this->aiModels->findSelections([$selection])[0] ?? null;
+        if ($details !== null) {
+            $this->settings->setAiWorkflowModelMeta($details);
+        }
+    }
+
+    /**
+     * Saves which models editors may choose in the workflow chat.
+     *
+     * @since 4.13.0
+     */
+    private function saveAiWorkflowAllowedModels(): void
+    {
+        // Nonce is checked in processFormSubmission(); every value is validated against the catalog.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        // The marker is only sent once the model list loaded, so a failed load never wipes the saved list.
+        if (! isset($_POST['future-ai-workflow-allowed-models-loaded'])) {
+            return;
+        }
+        $values = isset($_POST['future-ai-workflow-allowed-models']) && is_array($_POST['future-ai-workflow-allowed-models'])
+            ? array_values(array_filter(wp_unslash($_POST['future-ai-workflow-allowed-models']), 'is_string')) : [];
+        // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $this->settings->setAiWorkflowAllowedModels($values === [] ? [] : $this->aiModels->findSelections($values));
     }
 
 

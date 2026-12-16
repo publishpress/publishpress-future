@@ -30,6 +30,7 @@ class WorkflowDraftAssembler
     /**
      * @param array<string, array<string, mixed>> $catalog
      * @param array<string, array<string, mixed>> $preserved
+     * @param array<string, array<string, string>> $identities
      * @return array<string, mixed>
      * @since 4.13.0
      */
@@ -38,13 +39,14 @@ class WorkflowDraftAssembler
         array $catalog,
         CompilationContext $context,
         bool $debug = false,
-        array $preserved = []
+        array $preserved = [],
+        array $identities = []
     ): array
     {
         $parsed = null;
         try {
             $parsed = $this->parser->parse($yaml);
-            $compiled = $this->compiler->compile($parsed, $catalog, $context, $debug, $preserved);
+            $compiled = $this->compiler->compile($parsed, $catalog, $context, $debug, $preserved, $identities);
             $result = ['ok' => true, 'error' => ''] + $compiled;
         } catch (InvalidArgumentException $exception) {
             $result = ['ok' => false, 'error' => $exception->getMessage(),

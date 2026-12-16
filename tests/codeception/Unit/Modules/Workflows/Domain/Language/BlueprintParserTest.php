@@ -84,4 +84,17 @@ YAML);
             }
         }
     }
+
+    public function test_should_parse_json_blueprints_and_report_invalid_json(): void
+    {
+        $parsed = (new BlueprintParser())->parse('{"version": 1, "title": "Review", "steps": [{"type": "wait"}]}');
+        $this->assertSame(1, $parsed['version']);
+        $this->assertSame('wait', $parsed['steps'][0]['type']);
+        try {
+            (new BlueprintParser())->parse('{"version": 1,}');
+            $this->fail('Invalid JSON was accepted');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('invalid JSON', $exception->getMessage());
+        }
+    }
 }

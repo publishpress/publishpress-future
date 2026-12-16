@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { Button, Notice, Spinner } from '@wordpress/components';
-import { check, close, copy, trash } from '@wordpress/icons';
+import { Button, Dropdown, Notice, RadioControl, Spinner } from '@wordpress/components';
+import { check, close, cog, copy, trash } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as editorStore } from '../editor-store';
@@ -20,66 +20,80 @@ const EDIT_SUGGESTIONS = [
     () => __('Find and fix problems in this workflow', 'post-expirator'),
 ];
 
-function CopyButton({ text }) {
+function CopyButton({ text, label, disabled = false, className = 'future-ai-message__copy' }) {
     const [copied, setCopied] = useState(false);
     const timer = useRef(null);
     useEffect(() => () => clearTimeout(timer.current), []);
+    const getText = () => (typeof text === 'function' ? text() : text);
     const onCopy = async () => {
+        let done = false;
         try {
             if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(text);
+                await navigator.clipboard.writeText(getText());
+                done = true;
             } else {
                 const area = document.createElement('textarea');
-                area.value = text;
+                area.value = getText();
                 document.body.appendChild(area);
-                area.select();
-                document.execCommand('copy');
-                area.remove();
+                try {
+                    area.select();
+                    done = document.execCommand('copy');
+                } finally {
+                    area.remove();
+                }
             }
-            setCopied(true);
-            clearTimeout(timer.current);
-            timer.current = setTimeout(() => setCopied(false), 2000);
         } catch (failure) {
-            setCopied(false);
+            done = false;
+        }
+        setCopied(done);
+        clearTimeout(timer.current);
+        if (done) {
+            timer.current = setTimeout(() => setCopied(false), 2000);
         }
     };
-    return <Button className="future-ai-message__copy" size="small" icon={copied ? check : copy}
-        label={copied ? __('Copied', 'post-expirator') : __('Copy message', 'post-expirator')}
+    return <Button className={className} size="small" icon={copied ? check : copy} disabled={disabled}
+        label={copied ? __('Copied', 'post-expirator') : (label || __('Copy message', 'post-expirator'))}
         showTooltip onClick={onCopy} />;
 }
 
-const kindName = (kind) => ({
-    condition: __('condition', 'post-expirator'), trigger: __('trigger', 'post-expirator'),
-    existing: __('existing step', 'post-expirator'),
-}[kind] || kind);
-const targetName = ({ kind, label }) => `${kindName(kind)} "${label}"`;
+const stepName = ({ name, slug }) => (slug ? `${name} (${slug})` : name);
 
 function describeChange(change) {
-    const target = targetName(change.target);
     switch (change.op) {
         case 'add':
-            return change.where === 'after'
-                /* translators: 1: step type, 2: existing step. */
-                ? sprintf(__('Add %1$s after %2$s', 'post-expirator'), kindName(change.step), target)
-                /* translators: 1: step type, 2: branch name, 3: existing step. */
-                : sprintf(__('Add %1$s to the "%2$s" branch of %3$s', 'post-expirator'),
-                    kindName(change.step), change.branch, target);
+            /* translators: %s: step name and editor name, such as "Send email (sendEmail2)". */
+            return sprintf(__('Add %s', 'post-expirator'), stepName(change));
         case 'update':
-            /* translators: 1: existing step, 2: list of parameter names. */
-            return sprintf(__('Update %1$s: %2$s', 'post-expirator'), target, change.params.join(', '));
-        case 'replace':
-            /* translators: 1: existing step, 2: new step type. */
-            return sprintf(__('Replace %1$s with %2$s', 'post-expirator'), target, kindName(change.step));
+            /* translators: 1: step name and editor name, 2: list of changed settings. */
+            return sprintf(__('Edit %1$s: %2$s', 'post-expirator'), stepName(change), change.params.join(', '));
+        case 'remove':
+            /* translators: %s: step name and editor name. */
+            return sprintf(__('Remove %s', 'post-expirator'), stepName(change));
         default:
-            /* translators: %s: existing step. */
-            return sprintf(__('Remove %s', 'post-expirator'), target);
+            return __('Change how the steps are connected', 'post-expirator');
     }
+}
+
+// Plain-text transcript of the whole chat, including what each proposal would change.
+function transcript(messages) {
+    return messages.filter((message) => !message.local).map((message) => {
+        const speaker = message.role === 'user' ? __('You', 'post-expirator') : __('AI assistant', 'post-expirator');
+        const changes = message.proposal?.workflow?.changes;
+        const lines = [message.summary || message.content];
+        if (Array.isArray(changes)) {
+            changes.forEach((change) => lines.push(`- ${describeChange(change)}`));
+        }
+        if (message.proposal) {
+            lines.push(`(${message.proposal.status})`);
+        }
+        return `${speaker}:\n${lines.join('\n')}`;
+    }).join('\n\n');
 }
 
 function Proposal({ message, chat }) {
     const { proposal } = message;
     const nodes = proposal.workflow.flow.nodes;
-    const changes = Array.isArray(proposal.workflow.changes) ? proposal.workflow.changes : [];
+    const changes = Array.isArray(proposal.workflow.changes) ? proposal.workflow.changes : null;
     const stale = proposal.status === 'pending' && content(chat.workflow) !== proposal.base;
     const labels = {
         applied: __('Applied', 'post-expirator'), discarded: __('Discarded', 'post-expirator'),
@@ -87,8 +101,10 @@ function Proposal({ message, chat }) {
     };
     return <div className={`future-ai-proposal is-${proposal.status}`}>
         <strong>{proposal.workflow.title}</strong>
-        {changes.length
-            ? <ul>{changes.map((change, index) => <li key={index}>{describeChange(change)}</li>)}</ul>
+        {changes
+            ? (changes.length
+                ? <ul>{changes.map((change, index) => <li key={index}>{describeChange(change)}</li>)}</ul>
+                : <p>{__('This proposal does not change the workflow.', 'post-expirator')}</p>)
             : <ol>{nodes.map((node) => <li key={node.id}>{node.data.label || node.data.name}</li>)}</ol>}
         <p className="future-ai-proposal__meta">{sprintf(
             /* translators: %d: number of workflow nodes. */
@@ -111,6 +127,28 @@ function Proposal({ message, chat }) {
             </>}
         </p>}
     </div>;
+}
+
+const modelLabel = (option) => (option.isDefault
+    /* translators: %s: model name. */
+    ? sprintf(__('%s (default)', 'post-expirator'), option.label) : option.label);
+
+// Chat settings popup, opened from the header. Models are grouped by provider when there are several.
+function ChatSettings({ chat }) {
+    const providers = [...new Set(chat.models.map((option) => option.providerLabel || ''))];
+    return <Dropdown
+        popoverProps={{ placement: 'bottom-end' }}
+        renderToggle={({ isOpen, onToggle }) => <Button icon={cog} size="small" isPressed={isOpen}
+            aria-expanded={isOpen} label={__('Chat settings', 'post-expirator')} onClick={onToggle} />}
+        renderContent={() => <div className="future-ai-settings">
+            <strong>{__('Model', 'post-expirator')}</strong>
+            {providers.map((provider) => <RadioControl key={provider} label={providers.length > 1 ? provider : ''}
+                hideLabelFromVision={providers.length < 2} selected={chat.model} disabled={chat.busy}
+                options={chat.models.filter((option) => (option.providerLabel || '') === provider)
+                    .map((option) => ({ label: modelLabel(option), value: option.value }))}
+                onChange={chat.setModel} />)}
+        </div>}
+    />;
 }
 
 export function AiAssistantSidebar() {
@@ -141,6 +179,9 @@ export function AiAssistantSidebar() {
         <div className="future-ai-sidebar__header">
             <h2><AiIcon size={20} />{__('AI assistant', 'post-expirator')}</h2>
             <div>
+                {chat.models.length > 1 && <ChatSettings chat={chat} />}
+                <CopyButton className="future-ai-sidebar__copy-all" disabled={!chat.messages.length} text={() => transcript(chat.messages)}
+                    label={__('Copy conversation', 'post-expirator')} />
                 <Button icon={trash} size="small" label={__('Start a new chat', 'post-expirator')}
                     disabled={!chat.messages.length && !chat.busy} onClick={chat.reset} />
                 <Button icon={close} size="small" label={__('Close AI assistant', 'post-expirator')}

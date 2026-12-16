@@ -13,7 +13,6 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Language;
 
 use InvalidArgumentException;
 use PublishPress\Future\Modules\Workflows\Interfaces\WorkflowLanguageExportInterface;
-use Symfony\Component\Yaml\Yaml;
 
 \defined('ABSPATH') || exit;
 
@@ -33,6 +32,22 @@ class WorkflowDecompiler
     private array $edgeHandles = [];
     /** @var array<string, array<string, mixed>> */
     private array $preserved = [];
+
+    /**
+     * Native id, slug and step name of each blueprint id.
+     *
+     * @return array<string, array<string, string>>
+     * @since 4.13.0
+     */
+    public function getIdentities(): array
+    {
+        $identities = [];
+        foreach ($this->ids as $id => $label) {
+            $identities[$label] = ['id' => (string) $id, 'slug' => (string) $this->nodes[$id]['data']['slug'],
+                'name' => (string) ($this->nodes[$id]['data']['name'] ?? '')];
+        }
+        return $identities;
+    }
 
     /**
      * The visible editor name (slug) of each blueprint id.
@@ -74,9 +89,9 @@ class WorkflowDecompiler
         $this->edgeHandles = $this->preserved = [];
         $flow = $workflow['flow'] ?? [];
         if (! is_array($flow['nodes'] ?? null) || ! array_is_list($flow['nodes'])
-            || count($flow['nodes']) < 2 || count($flow['nodes']) > 32
+            || count($flow['nodes']) < 1 || count($flow['nodes']) > 32
             || ! is_array($flow['edges'] ?? null) || ! array_is_list($flow['edges'])) {
-            throw new InvalidArgumentException('workflow: expected 2–32 nodes and a list of connections');
+            throw new InvalidArgumentException('workflow: expected 1–32 nodes and a list of connections');
         }
         $definitions = [];
         foreach ($catalog as $name => $entry) {
@@ -156,19 +171,23 @@ class WorkflowDecompiler
                 throw new InvalidArgumentException('workflow: unsupported step ' . ($this->nodes[$id]['data']['name'] ?? '?') . ' has several inputs and cannot be kept');
             }
             $this->preserved[$this->ids[$id]] = ['node' => $this->nodes[$id],
-                'sources' => $sources === [] ? ['output'] : $sources, 'target' => $targets[0] ?? 'input'];
+                'sources' => $sources, 'target' => $targets[0] ?? 'input'];
         }
         $export = new DecompilationContext($references);
         $trigger = $triggers[0];
         $this->visited[] = $trigger;
-        $blueprint = ['version' => 1, 'title' => $workflow['title'] ?? '',
+        $blueprint = ['version' => 1, 'title' => $this->limit((string) ($workflow['title'] ?? ''), 120, 'Untitled workflow'),
             'trigger' => $this->node($trigger, $export),
             'steps' => $this->sequence($this->successor($trigger), null, $export, 0)];
         if (($workflow['description'] ?? '') !== '') {
-            $blueprint['description'] = $workflow['description'];
+            $blueprint['description'] = $this->limit((string) $workflow['description'], 300, '');
         }
         if (count($this->visited) !== count($this->nodes)) {
             throw new InvalidArgumentException('workflow: disconnected nodes cannot be represented in a blueprint');
+        }
+        if (count($this->nodes) === 1) {
+            // A lone trigger has no steps to verify; the blueprint is only the starting point for edits.
+            return $this->serialize($blueprint);
         }
         $compiled = (new WorkflowCompiler())->compile($blueprint, $catalog, $context, false, $this->preserved);
         // Native IDs and layout may differ. Compare behavior using traversal order and remapped slugs.
@@ -196,9 +215,36 @@ class WorkflowDecompiler
         if ($oldEdges !== $newEdges) {
             throw new InvalidArgumentException('workflow: connections cannot be represented by structured branches');
         }
-        $yaml = Yaml::dump($blueprint, 12, 2); // phpcs:ignore -- Symfony YAML serializer, not a debug dump.
-        (new BlueprintParser())->parse($yaml);
-        return $yaml;
+        return $this->serialize($blueprint);
+    }
+
+    /**
+     * @param array<string, mixed> $blueprint
+     * @since 4.13.0
+     */
+    private function serialize(array $blueprint): string
+    {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure serializer.
+        $json = json_encode($blueprint, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false) {
+            throw new InvalidArgumentException('workflow: blueprint cannot be serialized');
+        }
+        (new BlueprintParser())->parse($json);
+        return $json;
+    }
+
+    /**
+     * Blueprint text limits apply to the model's view only; the editor keeps the original text.
+     *
+     * @since 4.13.0
+     */
+    private function limit(string $text, int $bytes, string $fallback): string
+    {
+        $text = trim($text);
+        if ($text === '') {
+            return $fallback;
+        }
+        return strlen($text) > $bytes ? rtrim(function_exists('mb_strcut') ? mb_strcut($text, 0, $bytes, 'UTF-8') : substr($text, 0, $bytes)) : $text;
     }
 
     /** @return array<string, mixed> @since 4.13.0 */

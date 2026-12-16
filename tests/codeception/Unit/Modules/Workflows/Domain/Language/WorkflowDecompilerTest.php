@@ -18,6 +18,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
 use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowCompiler;
 use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowDecompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowOperations;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ChangePostStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
@@ -138,5 +139,42 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame($workflow, $this->roundTrip($workflow));
         $this->expectException(InvalidArgumentException::class);
         (new WorkflowDecompiler())->decompile($workflow, $this->catalog(false), $this->context());
+    }
+
+    public function test_should_keep_native_ids_and_slugs_of_unchanged_steps_after_an_edit(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        $decompiler = new WorkflowDecompiler();
+        $base = (new BlueprintParser())->parse(
+            $decompiler->decompile($workflow, $this->catalog(), $this->context())
+        );
+        $edited = (new WorkflowOperations())->apply($base, ['operations' => [
+            ['op' => 'add', 'after' => 'trigger', 'step' => ['type' => 'wait', 'with' => ['for' => '1 day']]],
+        ]]);
+        $result = (new WorkflowCompiler())->compile(
+            $edited,
+            $this->catalog(),
+            $this->context(),
+            false,
+            $decompiler->getPreserved(),
+            $decompiler->getIdentities()
+        );
+        $oldIds = array_column($workflow['flow']['nodes'], 'id');
+        $newIds = array_column($result['flow']['nodes'], 'id');
+        foreach ($oldIds as $id) {
+            $this->assertContains($id, $newIds);
+        }
+        $this->assertCount(count($oldIds) + 1, array_unique($newIds));
+        $slugs = array_column(array_column($result['flow']['nodes'], 'data'), 'slug');
+        $this->assertCount(count($slugs), array_unique($slugs));
+    }
+
+    public function test_should_accept_a_workflow_with_only_a_trigger(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        $workflow['flow']['nodes'] = [$workflow['flow']['nodes'][0]];
+        $workflow['flow']['edges'] = [];
+        $json = (new WorkflowDecompiler())->decompile($workflow, $this->catalog(), $this->context());
+        $this->assertSame([], (new BlueprintParser())->parse($json)['steps']);
     }
 }

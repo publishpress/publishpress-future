@@ -25,7 +25,7 @@ use WordPress\AiClient\Providers\Http\DTO\RequestOptions;
 class WordPressAiClient implements LanguageModelClientInterface
 {
     public const MAX_COMPLETION_TOKENS = 2048;
-    public const MAX_PROMPT_BYTES = 16384;
+    public const MAX_PROMPT_BYTES = 49152;
 
     /** @since 4.13.0 */
     public function __construct(

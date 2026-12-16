@@ -23,6 +23,8 @@ class BlueprintParser
     public const MAX_BYTES = 32768;
 
     /**
+     * Models write JSON. YAML blueprints are still accepted for existing fixtures and saved prompts.
+     *
      * @return array<string, mixed>
      * @since 4.13.0
      */
@@ -35,12 +37,33 @@ class BlueprintParser
         if (str_starts_with($yaml, "\xEF\xBB\xBF")) {
             $yaml = substr($yaml, 3);
         }
-        $this->rejectYamlConstructs($yaml);
+        if (str_starts_with(ltrim($yaml), '{')) {
+            try {
+                $value = json_decode($yaml, true, 32, JSON_THROW_ON_ERROR);
+            } catch (\JsonException $exception) {
+                $jsonError = $exception->getMessage();
+            }
+            if (isset($value)) {
+                if (! is_array($value) || array_is_list($value)) {
+                    throw new InvalidArgumentException('blueprint: expected a mapping');
+                }
+                return $value;
+            }
+        }
+        try {
+            $this->rejectYamlConstructs($yaml);
+        } catch (InvalidArgumentException $exception) {
+            throw isset($jsonError) ? new InvalidArgumentException('blueprint: invalid JSON: ' . $jsonError) : $exception;
+        }
 
         try {
             $value = (new Parser(32, 0))->parse($yaml, Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE);
         } catch (ParseException $exception) {
-            throw new InvalidArgumentException('blueprint: ' . $exception->getMessage(), 0, $exception);
+            throw new InvalidArgumentException(
+                'blueprint: ' . (isset($jsonError) ? 'invalid JSON: ' . $jsonError : $exception->getMessage()),
+                0,
+                $exception
+            );
         }
 
         if (! is_array($value) || array_is_list($value)) {

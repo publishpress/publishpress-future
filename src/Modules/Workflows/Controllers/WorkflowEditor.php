@@ -223,6 +223,7 @@ class WorkflowEditor implements InitializableInterface
                     ">="
                 ),
                 "backButtonLabel" => $backButtonLabel,
+                "aiModels" => (new \PublishPress\Future\Modules\Workflows\Domain\Ai\ChatModels($this->settingsFacade))->options(),
                 "apiUrl" => '/' . RestApiV1::BASE_PATH,
                 "usersApiUrl" => rest_url("wp/v2/users"),
                 "pluginVersion" => PUBLISHPRESS_FUTURE_VERSION,

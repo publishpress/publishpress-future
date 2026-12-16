@@ -67,4 +67,16 @@ class WorkflowOperationsTest extends Unit
             }
         }
     }
+
+    public function test_should_replace_the_trigger_and_report_the_change(): void
+    {
+        $operations = new WorkflowOperations();
+        $trigger = ['type' => 'post.published', 'with' => ['post_types' => ['post']]];
+        $result = $operations->apply($this->blueprint(), ['operations' => [
+            ['op' => 'replace', 'id' => 'trigger', 'step' => $trigger],
+        ]], ['node_1' => 'onCartOrderCreated1']);
+        $this->assertSame($trigger, $result['trigger']);
+        $this->assertSame([['op' => 'replace', 'step' => 'post.published',
+            'target' => ['kind' => 'trigger', 'label' => 'onCartOrderCreated1']]], $operations->getChanges());
+    }
 }

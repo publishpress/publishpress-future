@@ -89,7 +89,23 @@ $aiWorkflowSetup = (new WordPressAiSetup())->getAction();
                         </div>
                         <p class="description">
                             <?php esc_html_e(
-                                'Choose a text-generation model from a connected WordPress provider. Future uses that exact provider and model.',
+                                'Choose a text-generation model from a connected WordPress provider. Future uses that exact provider and model by default.',
+                                'post-expirator'
+                            ); ?>
+                        </p>
+                        <div class="pp-settings-field-row">
+                            <strong><?php esc_html_e('Models available in the workflow chat', 'post-expirator'); ?></strong>
+                            <div id="future-ai-workflow-allowed-models"
+                                data-allowed="<?php echo esc_attr(wp_json_encode(array_map(
+                                    static fn(array $item): string => \PublishPress\Future\Modules\Workflows\Infrastructure\Ai\WordPressAiModelCatalog::selectionValue($item['provider'], $item['model']),
+                                    $settingsFacade->getAiWorkflowAllowedModels()
+                                ))); ?>"
+                                data-url="<?php echo esc_url(rest_url(RestApiV1::BASE_PATH . AiWorkflowModelsRest::ROUTE)); ?>"
+                                data-nonce="<?php echo esc_attr(wp_create_nonce('wp_rest')); ?>"></div>
+                        </div>
+                        <p class="description">
+                            <?php esc_html_e(
+                                'Editors can switch to any checked model, besides the default, in the workflow editor chat. With none checked, the chat always uses the default model.',
                                 'post-expirator'
                             ); ?>
                         </p>

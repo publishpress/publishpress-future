@@ -27,13 +27,14 @@ class WorkflowDraftPrompt
     {
         $specification = <<<'SPEC'
 Convert the user's description into one workflow blueprint for the PublishPress Future workflow editor. A strict compiler checks the blueprint against the contracts below and rejects anything outside them, so an invalid blueprint reaches the user as an error, not a workflow.
-Output: exactly one YAML workflow blueprint, without Markdown fences or commentary.
+Output: exactly one JSON workflow blueprint object, without Markdown fences or commentary. It must be valid JSON: double-quoted keys and strings, no comments, no trailing commas.
 
 Structure:
 - Root keys: version: 1, title (1-120 bytes), trigger, steps (nonempty sequence). Optional description (1-300 bytes).
+- A workflow has exactly one trigger, set only in the root trigger key; a trigger is never a step, and a second trigger cannot be added.
 - The trigger and every ordinary step are {type: language_name, with: parameters}. Use only the contracts listed under "Available contracts"; the editor has no other steps.
 - Leave native editor settings, node IDs, slugs, versions, coordinates and handles out: the compiler generates them.
-- At most 32 nodes including the trigger, at most 8 nested branches. No YAML tags, anchors, aliases or document markers; the parser rejects them.
+- At most 32 nodes including the trigger, at most 8 nested branches.
 - An optional step id (lowercase letters, digits, underscores, starts with a letter) exposes the step's typed outputs as steps.id.output.
 
 References and text:
@@ -51,40 +52,35 @@ Conditions (only when an "if" contract is available):
 - A wait needs a subsequent step. A condition needs at least one branch step or a shared continuation; an empty branch may end the workflow.
 
 Sequence example:
-version: 1
-title: Review old posts
-trigger: {type: post.published, with: {post_types: [post]}}
-steps:
-  - {type: wait, with: {for: "7 days"}}
-  - {type: post.set_status, with: {post: {ref: event.post}, status: draft}}
+{"version": 1, "title": "Review old posts",
+ "trigger": {"type": "post.published", "with": {"post_types": ["post"]}},
+ "steps": [
+  {"type": "wait", "with": {"for": "7 days"}},
+  {"type": "post.set_status", "with": {"post": {"ref": "event.post"}, "status": "draft"}}]}
 Conditional example (only when if is available):
-version: 1
-title: Review content
-trigger: {type: post.published, with: {post_types: [post, page]}}
-steps:
-  - if: {left: {ref: event.post.type}, op: eq, right: post}
-    then:
-      - {type: wait, with: {for: "7 days"}}
-      - {type: post.set_status, with: {post: {ref: event.post}, status: draft}}
-    else:
-      - if: {left: {ref: event.post.status}, op: eq, right: publish}
-        then:
-          - {type: email.send, with: {to: {ref: site.admin_email}, subject: Page published, message: Please review.}}
-        else: []
-  - {type: email.send, with: {to: {ref: site.admin_email}, subject: Review complete, message: Review finished.}}
+{"version": 1, "title": "Review content",
+ "trigger": {"type": "post.published", "with": {"post_types": ["post", "page"]}},
+ "steps": [
+  {"if": {"left": {"ref": "event.post.type"}, "op": "eq", "right": "post"},
+   "then": [
+    {"type": "wait", "with": {"for": "7 days"}},
+    {"type": "post.set_status", "with": {"post": {"ref": "event.post"}, "status": "draft"}}],
+   "else": [
+    {"if": {"left": {"ref": "event.post.status"}, "op": "eq", "right": "publish"},
+     "then": [{"type": "email.send", "with": {"to": {"ref": "site.admin_email"}, "subject": "Page published", "message": "Please review."}}],
+     "else": []}]},
+  {"type": "email.send", "with": {"to": {"ref": "site.admin_email"}, "subject": "Review complete", "message": "Review finished."}}]}
 SPEC;
         if (isset($catalog['cart.order_created'], $catalog['if'])) {
             $specification .= <<<'CART'
 
 PublishPress Cart order amount example (decimal strings must be quoted):
-version: 1
-title: Notify admin of large Cart orders
-trigger: {type: cart.order_created, with: {}}
-steps:
-  - if: {left: {ref: event.order.amount}, op: gt, right: "100"}
-    then:
-      - {type: email.send, with: {to: {ref: site.admin_email}, subject: Large order, message: A Cart order over 100 was created.}}
-    else: []
+{"version": 1, "title": "Notify admin of large Cart orders",
+ "trigger": {"type": "cart.order_created", "with": {}},
+ "steps": [
+  {"if": {"left": {"ref": "event.order.amount"}, "op": "gt", "right": "100"},
+   "then": [{"type": "email.send", "with": {"to": {"ref": "site.admin_email"}, "subject": "Large order", "message": "A Cart order over 100 was created."}}],
+   "else": []}]}
 CART;
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
