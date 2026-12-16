@@ -427,4 +427,26 @@ class WorkflowDecompilerTest extends Unit
         $json = (new WorkflowDecompiler())->decompile($workflow, $this->catalog(), $this->context());
         $this->assertSame([], (new BlueprintParser())->parse($json)['steps']);
     }
+
+    public function test_should_preserve_omitted_native_settings_when_editing_other_parameters(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        unset($workflow['flow']['nodes'][0]['data']['settings']['postQuery']['postId']);
+        unset($workflow['flow']['nodes'][0]['data']['settings']['postQuery']['postStatus']);
+        $decompiler = null;
+        [$base] = $this->editRoundTrip($workflow, $decompiler);
+        $base['trigger']['with']['post_types'] = ['page'];
+        $result = (new WorkflowCompiler())->compile(
+            $base,
+            $this->catalog(),
+            $this->context(),
+            false,
+            $decompiler->getPreserved(),
+            $decompiler->getIdentities()
+        );
+        $expected = $workflow['flow']['nodes'][0]['data']['settings'];
+        $expected['postQuery']['postType'] = ['page'];
+        $this->assertSame($expected, $result['flow']['nodes'][0]['data']['settings']);
+        $this->assertSame($workflow['flow']['nodes'][1]['data']['settings'], $result['flow']['nodes'][1]['data']['settings']);
+    }
 }

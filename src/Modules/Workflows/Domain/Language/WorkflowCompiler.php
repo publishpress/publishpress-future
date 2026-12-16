@@ -40,7 +40,7 @@ class WorkflowCompiler
     /** @var array<string, string> */
     private array $kept = [];
 
-    /** @var array<string, array<string, string|int>> */
+    /** @var array<string, array<string, mixed>> */
     private array $identities = [];
 
     /** @var array<string, true> Native IDs and slugs that new steps must not take. */
@@ -78,7 +78,7 @@ class WorkflowCompiler
      * @param array<string, mixed> $blueprint
      * @param array<string, array<string, mixed>> $catalog
      * @param array<string, array<string, mixed>> $preserved Existing native steps a `keep` entry may reuse.
-     * @param array<string, array<string, string|int>> $identities Native id, slug and step name by blueprint id,
+     * @param array<string, array<string, mixed>> $identities Native id, slug and step name by blueprint id,
      *        and optionally the original parent sequence and index, so unchanged steps keep the identity that
      *        scheduled actions and references already use. Moved steps, and waits that existing steps crossed,
      *        get a new identity: see movedSteps().
@@ -589,6 +589,11 @@ class WorkflowCompiler
         $position = ['x' => $lane * 240, 'y' => ($number - 1) * 140];
         $label = is_string($value['id'] ?? null) ? $value['id'] : null;
         $native = $label !== null ? ($this->identities[$label] ?? null) : null;
+        if ($native !== null && $native['name'] === $step::getNodeTypeName()
+            && isset($native['settings'], $native['baseline'])
+            && is_array($native['settings']) && is_array($native['baseline'])) {
+            $settings = $this->mergeSettings($native['settings'], $native['baseline'], $settings);
+        }
         if (
             $native !== null && ! isset($this->reused[$label]) && $native['name'] === $step::getNodeTypeName()
             && ! isset($this->moved[$label])
@@ -608,6 +613,38 @@ class WorkflowCompiler
             $this->trace[array_key_last($this->trace)]['node'] = $this->nodes[array_key_last($this->nodes)];
         }
         return $id;
+    }
+
+    /**
+     * Apply only converted changes to the original native settings. Comparing compiled baselines also detects
+     * changed native references when an earlier step has acquired a new slug.
+     *
+     * @param array<string, mixed> $original
+     * @param array<string, mixed> $baseline
+     * @param array<string, mixed> $updated
+     * @return array<string, mixed>
+     * @since 4.14.0
+     */
+    private function mergeSettings(array $original, array $baseline, array $updated): array
+    {
+        foreach (array_unique(array_merge(array_keys($baseline), array_keys($updated))) as $key) {
+            $had = array_key_exists($key, $baseline);
+            $has = array_key_exists($key, $updated);
+            if ($had && $has && $baseline[$key] === $updated[$key]) {
+                continue;
+            }
+            if (! $has) {
+                unset($original[$key]);
+            } elseif ($had && isset($original[$key]) && is_array($original[$key])
+                && is_array($baseline[$key]) && is_array($updated[$key])
+                && ! array_is_list($original[$key]) && ! array_is_list($baseline[$key])
+                && ! array_is_list($updated[$key])) {
+                $original[$key] = $this->mergeSettings($original[$key], $baseline[$key], $updated[$key]);
+            } else {
+                $original[$key] = $updated[$key];
+            }
+        }
+        return $original;
     }
 
     /**

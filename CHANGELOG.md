@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Fixed: AI workflow edits preserve unchanged native step settings, including omitted filter values.
+
 - Changed: The minimum supported WordPress version is now 7.0.
 
 - Changed: AI workflow creation uses WordPress AI provider connections. Future settings list available models grouped by provider and link to Connections or offer installation of the official OpenAI adapter, without a separate API-key field.

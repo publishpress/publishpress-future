@@ -30,7 +30,7 @@ class WorkflowDraftAssembler
     /**
      * @param array<string, array<string, mixed>> $catalog
      * @param array<string, array<string, mixed>> $preserved
-     * @param array<string, array<string, string|int>> $identities
+     * @param array<string, array<string, mixed>> $identities
      * @param string $format A BlueprintParser format: JSON when the text was requested or serialized as JSON.
      * @return array<string, mixed>
      * @since 4.13.0

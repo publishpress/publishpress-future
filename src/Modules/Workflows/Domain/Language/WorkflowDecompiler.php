@@ -40,10 +40,13 @@ class WorkflowDecompiler
     /** Native id of the node that caused the last conversion error, when one node is to blame. */
     private ?string $culprit = null;
 
+    /** @var array<string, array<string, mixed>> Compiled baseline settings, indexed by native node id. */
+    private array $baselineSettings = [];
+
     /**
      * Native id, slug and step name of each blueprint id, and where the step was: its enclosing sequence and index.
      *
-     * @return array<string, array<string, string|int>>
+     * @return array<string, array<string, mixed>>
      * @since 4.13.0
      */
     public function getIdentities(): array
@@ -52,6 +55,10 @@ class WorkflowDecompiler
         foreach ($this->ids as $id => $label) {
             $identities[$label] = ['id' => (string) $id, 'slug' => (string) $this->nodes[$id]['data']['slug'],
                 'name' => (string) ($this->nodes[$id]['data']['name'] ?? '')];
+            if (isset($this->baselineSettings[$id])) {
+                $identities[$label]['settings'] = $this->nodes[$id]['data']['settings'];
+                $identities[$label]['baseline'] = $this->baselineSettings[$id];
+            }
             if (isset($this->positions[$label])) {
                 // A step keeps its identity only where it was, so scheduled actions never resume somewhere else.
                 [$identities[$label]['parent'], $identities[$label]['index']] = $this->positions[$label];
@@ -141,6 +148,7 @@ class WorkflowDecompiler
         $this->nodes = $this->next = $this->entries = $this->visited = $this->ids = [];
         $this->edgeHandles = $this->preserved = $this->typed = $this->positions = [];
         $this->degraded = $degraded;
+        $this->baselineSettings = [];
         $flow = $workflow['flow'] ?? [];
         if (! is_array($flow['nodes'] ?? null) || ! array_is_list($flow['nodes'])
             || count($flow['nodes']) < 1 || count($flow['nodes']) > 32
@@ -250,7 +258,17 @@ class WorkflowDecompiler
             throw new InvalidArgumentException('workflow: disconnected nodes cannot be represented in a blueprint');
         }
         if (count($this->nodes) === 1) {
-            // A lone trigger has no steps to verify; the blueprint is only the starting point for edits.
+            if ($this->entries[$trigger] !== null) {
+                try {
+                    $this->baselineSettings[$trigger] = $this->entries[$trigger]['step']->convertBlueprintToSettings(
+                        $blueprint['trigger']['with'],
+                        $context->at('trigger.with')
+                    );
+                } catch (InvalidArgumentException $exception) {
+                    $this->culprit = $trigger;
+                    throw $exception;
+                }
+            }
             return $this->serialize($blueprint);
         }
         $compiler = new WorkflowCompiler();
@@ -291,6 +309,11 @@ class WorkflowDecompiler
         sort($newEdges);
         if ($oldEdges !== $newEdges) {
             throw new InvalidArgumentException('workflow: connections cannot be represented by structured branches');
+        }
+        foreach ($this->visited as $index => $id) {
+            if ($this->entries[$id] !== null) {
+                $this->baselineSettings[$id] = $compiled['flow']['nodes'][$index]['data']['settings'];
+            }
         }
         return $this->serialize($blueprint);
     }
