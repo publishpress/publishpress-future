@@ -54,12 +54,18 @@ class FieldCompiler
      * @return array{expression: string}
      * @since 4.13.0
      */
-    public static function expression(mixed $value, CompilationContext $context, string $field, string $type = 'scalar'): array
+    public static function expression(
+        mixed $value,
+        CompilationContext $context,
+        string $field,
+        string $type = 'scalar',
+        bool $allowEmpty = false
+    ): array
     {
         if (is_array($value)) {
             return ['expression' => '{{' . $context->resolve($value, $type, $field) . '}}'];
         }
-        if (! is_string($value) || trim($value) === '' || strlen($value) > 4000) {
+        if (! is_string($value) || (! $allowEmpty && trim($value) === '') || strlen($value) > 4000) {
             $context->fail($field, 'expected nonempty text, at most 4000 bytes');
         }
         $reference = '\{\{\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\}\}';

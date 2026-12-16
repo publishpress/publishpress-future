@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class DeletePost implements StepTypeInterface
+class DeletePost implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.delete-post";
@@ -155,5 +159,17 @@ class DeletePost implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.delete',
+            'risk' => __('This step permanently deletes the selected post. Review the target before applying.', 'post-expirator'),
+            'parameters' => [
+                'post' => ['type' => 'post', 'setting' => 'post', 'required' => true],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post']]],
+        ];
     }
 }

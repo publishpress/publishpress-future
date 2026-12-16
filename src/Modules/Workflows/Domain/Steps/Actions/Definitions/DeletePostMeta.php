@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class DeletePostMeta implements StepTypeInterface
+class DeletePostMeta implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.post-meta-delete";
@@ -183,5 +187,19 @@ class DeletePostMeta implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.delete_meta',
+            'risk' => __('This step deletes post metadata. An empty value deletes all values for the key.', 'post-expirator'),
+            'parameters' => [
+                'post' => ['type' => 'post', 'setting' => 'post', 'required' => true],
+                'key' => ['type' => 'text', 'setting' => 'metaKey', 'required' => true],
+                'value' => ['type' => 'expression', 'setting' => 'metaValue', 'required' => true, 'allow_empty' => true],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'key' => 'reviewed', 'value' => 'yes']],
+        ];
     }
 }

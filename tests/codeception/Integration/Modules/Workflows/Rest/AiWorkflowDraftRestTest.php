@@ -305,6 +305,21 @@ YAML);
         }
     }
 
+    public function testShouldWarnBeforeCreatingAPermanentPostDeletion(): void
+    {
+        $response = $this->draft(<<<'YAML'
+version: 1
+title: Delete post
+trigger: {type: post.published, with: {post_types: [post]}}
+steps:
+  - {type: post.delete, with: {post: {ref: event.post}}}
+YAML);
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $data = $response->get_data();
+        $this->assertStringContainsString('permanently deletes', $data['warnings'][0]['risk']);
+        $this->assertSame(WorkflowModel::STATUS_DISABLED, get_post_status($data['id']));
+    }
+
     public function testShouldShowProseRepliesAsAnswersEvenWhenTheyMentionBraces(): void
     {
         $text = 'Use {"ref": "event.post.title"} in the subject field.';

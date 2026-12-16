@@ -21,6 +21,10 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowDecompiler;
 use PublishPress\Future\Modules\Workflows\Domain\Language\WorkflowOperations;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ChangePostStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddUserRole;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostMeta;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePostMeta;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePostMeta;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
@@ -46,6 +50,7 @@ class WorkflowDecompilerTest extends Unit
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
             new UserInteraction(), new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
+            new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
             new class extends AddUserRole {
                 public function getSettingsSchema(): array
                 {
@@ -607,5 +612,19 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame(['category:5'], $filter['postTerms']);
         $this->assertArrayNotHasKey('postStatus', $filter);
         $this->assertArrayNotHasKey('postId', $filter);
+    }
+
+    public function test_should_round_trip_post_metadata_actions_and_empty_delete_value(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [];
+        foreach (['post.add_meta', 'post.update_meta', 'post.delete_meta'] as $type) {
+            $blueprint['steps'][] = ['type' => $type, 'with' => ['post' => ['ref' => 'event.post'],
+                'key' => 'reviewed', 'value' => $type === 'post.delete_meta' ? '' : 'yes']];
+        }
+        $workflow = $this->compile($blueprint);
+        $this->assertSame('', $workflow['flow']['nodes'][3]['data']['settings']['metaValue']['expression']);
+        $this->assertArrayNotHasKey('isSingle', $workflow['flow']['nodes'][1]['data']['settings']);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 }

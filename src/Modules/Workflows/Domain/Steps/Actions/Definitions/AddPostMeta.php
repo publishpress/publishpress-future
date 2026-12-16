@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class AddPostMeta implements StepTypeInterface
+class AddPostMeta implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.post-meta-add";
@@ -190,5 +194,19 @@ class AddPostMeta implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.add_meta',
+            'parameters' => [
+                'post' => ['type' => 'post', 'setting' => 'post', 'required' => true],
+                'key' => ['type' => 'text', 'setting' => 'metaKey', 'required' => true],
+                'value' => ['type' => 'expression', 'setting' => 'metaValue', 'required' => true, 'allow_empty' => true],
+                'single' => ['type' => 'boolean', 'setting' => 'isSingle'],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'key' => 'reviewed', 'value' => 'yes']],
+        ];
     }
 }

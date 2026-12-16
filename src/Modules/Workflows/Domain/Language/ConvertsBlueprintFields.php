@@ -30,7 +30,7 @@ trait ConvertsBlueprintFields
                 'user' => ['userSource' => 'input', 'userRole' => [], 'userId' => [],
                     'variable' => $context->resolve($value, 'user', $name)],
                 'role' => $context->role($value, $name),
-                'expression' => FieldCompiler::expression($value, $context, $name),
+                'expression' => FieldCompiler::expression($value, $context, $name, 'scalar', $field['allow_empty'] ?? false),
                 'email' => FieldCompiler::expression($value, $context, $name, 'email'),
                 'text', 'integer', 'boolean' => $value,
                 default => throw new InvalidArgumentException('Unsupported blueprint field type'),
