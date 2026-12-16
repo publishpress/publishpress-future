@@ -133,7 +133,7 @@ class StepCatalog
         }
         $legend = [
             '? means optional; refs names event references; -> names step outputs.',
-            'post: post reference; post_types: registered post type slugs; status: registered status slug.',
+            'post: post reference; post_types and post_statuses: registered slugs; post_ids and post_authors: positive IDs; post_terms: {taxonomy,term} pairs; status: registered status slug.',
             'expression: text, {ref: name}, or text containing {{name}}; email: comma-separated addresses or email references.',
             'duration: positive number and unit (minutes, hours, days, weeks, months); condition: comparison or all/any group.',
             'user: user reference; role: registered role slug; roles: list of role slugs; user_ids: list of positive user IDs.',

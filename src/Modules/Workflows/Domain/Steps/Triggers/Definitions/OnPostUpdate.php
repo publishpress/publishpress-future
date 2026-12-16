@@ -11,17 +11,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
-use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
-use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsPostTriggerFilter;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
-use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
 class OnPostUpdate implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsPostTriggerFilter;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.post-updated";
@@ -186,41 +186,13 @@ class OnPostUpdate implements StepTypeInterface, BlueprintStepInterface
             'parameters' => [
                 'post_types' => ['type' => 'post_types', 'description' => 'Registered post type slugs.'],
                 'where' => ['type' => 'condition', 'description' => 'Post filter rules.'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
             ],
             'examples' => [['post_types' => ['post']]],
         ];
     }
 
-    /** @since 4.13.0 */
-    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
-    {
-        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
-        if (isset($parameters['where'])) {
-            if (isset($parameters['post_types'])) {
-                $context->fail('where', 'use either post_types or where');
-            }
-            return ['postQuery' => FieldCompiler::condition($parameters['where'], $context)];
-        }
-        if (! isset($parameters['post_types'])) {
-            $context->fail('post_types', 'required when where is omitted');
-        }
-        return ['postQuery' => [
-            'postSource' => 'custom',
-            'postType' => $context->postTypes($parameters['post_types']),
-            'postId' => [],
-            'postStatus' => [],
-        ]];
-    }
-    /**
-     * @param array<string, mixed> $settings
-     * @return array<string, mixed>
-     * @since 4.13.0
-     */
-    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
-    {
-        if (isset($settings['postQuery']['json'])) {
-            return ['where' => $context->condition($settings['postQuery']['json'])];
-        }
-        return ['post_types' => $settings['postQuery']['postType'] ?? []];
-    }
 }

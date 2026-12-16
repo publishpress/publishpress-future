@@ -32,6 +32,11 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCa
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserCreate;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserDelete;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnUserRoleChange;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostSave;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostCreate;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostStatusChange;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostSchedule;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostAuthorChange;
 
 class WorkflowDecompilerTest extends Unit
 {
@@ -39,7 +44,9 @@ class WorkflowDecompilerTest extends Unit
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
             new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UnstickPost(),
-            new UserInteraction(), new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(), new class extends AddUserRole {
+            new UserInteraction(), new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
+            new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
+            new class extends AddUserRole {
                 public function getSettingsSchema(): array
                 {
                     return [['fields' => [['name' => 'userQuery', 'type' => 'userQuery'],
@@ -182,9 +189,9 @@ class WorkflowDecompilerTest extends Unit
     {
         $workflow = $this->compile($this->blueprint());
         $cases = [
-            // A trigger post-status filter: the trigger is kept and still provides its event references.
+            // An unregistered status or expression-based author filter keeps the trigger and its references.
             [0, ['postQuery', 'postStatus'], ['private'], 'node_1'],
-            [0, ['postQuery', 'postId'], [123], 'node_1'],
+            [0, ['postQuery', 'postAuthor'], ['{{unknown.user}}'], 'node_1'],
             // A repeating wait: kept, and its outputs stay available to later steps.
             [1, ['schedule', 'recurrence'], 'repeat', 'node_2'],
             // An email subject mixing text and a variable without a declared reference.
@@ -572,5 +579,33 @@ class WorkflowDecompilerTest extends Unit
             $workflow = $this->compile($blueprint);
             $this->assertSame($workflow, $this->roundTrip($workflow));
         }
+    }
+
+    public function test_should_round_trip_post_trigger_filters_and_post_references(): void
+    {
+        foreach (['post.saved', 'post.created', 'post.status_changed', 'post.scheduled', 'post.author_changed'] as $type) {
+            $blueprint = $this->blueprint();
+            $blueprint['trigger'] = ['type' => $type, 'with' => [
+                'post_types' => ['post'], 'post_statuses' => ['draft'], 'post_ids' => [7],
+            ]];
+            $blueprint['steps'] = [['type' => 'post.stick', 'with' => ['post' => ['ref' => 'event.post']]]];
+            $workflow = $this->compile($blueprint);
+            $this->assertSame($workflow, $this->roundTrip($workflow), $type);
+        }
+    }
+
+    public function test_should_resolve_post_filter_terms_and_leave_omitted_lists_out(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['trigger']['with'] = ['post_types' => ['post'], 'post_authors' => [9],
+            'post_terms' => [['taxonomy' => 'category', 'term' => 'news']]];
+        $context = new CompilationContext(['post'], ['draft'], 'blueprint', [], ['category'],
+            static fn($term, $taxonomy) => $taxonomy === 'category' && $term === 'news' ? 5 : null);
+        $result = (new WorkflowCompiler())->compile($blueprint, $this->catalog(), $context);
+        $filter = $result['flow']['nodes'][0]['data']['settings']['postQuery'];
+        $this->assertSame([9], $filter['postAuthor']);
+        $this->assertSame(['category:5'], $filter['postTerms']);
+        $this->assertArrayNotHasKey('postStatus', $filter);
+        $this->assertArrayNotHasKey('postId', $filter);
     }
 }

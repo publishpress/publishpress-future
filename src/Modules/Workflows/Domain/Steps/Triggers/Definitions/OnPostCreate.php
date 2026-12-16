@@ -2,13 +2,18 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsPostTriggerFilter;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnPostCreate implements StepTypeInterface
+class OnPostCreate implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsPostTriggerFilter;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.post-create";
@@ -146,5 +151,22 @@ class OnPostCreate implements StepTypeInterface
     public function isProFeature(): bool
     {
         return true;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.created',
+            'parameters' => [
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+            ],
+            'references' => ReferenceSets::post('post'),
+            'examples' => [['post_types' => ['post']]],
+        ];
     }
 }

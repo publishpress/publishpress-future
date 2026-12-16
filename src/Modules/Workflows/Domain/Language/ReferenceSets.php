@@ -16,6 +16,22 @@ namespace PublishPress\Future\Modules\Workflows\Domain\Language;
 class ReferenceSets
 {
     /** @return array<string, array{type: string, path: string}> @since 4.14.0 */
+    public static function post(string $path, string $name = 'event.post', ?string $idPath = 'postId'): array
+    {
+        return [
+            $name => ['type' => 'post', 'path' => $path],
+            $name . '.id' => ['type' => 'integer', 'path' => $idPath ?? $path . '.id'],
+            $name . '.type' => ['type' => 'string', 'path' => $path . '.type'],
+            $name . '.status' => ['type' => 'string', 'path' => $path . '.status'],
+            $name . '.title' => ['type' => 'string', 'path' => $path . '.title'],
+            $name . '.author.name' => ['type' => 'string', 'path' => $path . '.author.display_name'],
+            $name . '.author.email' => ['type' => 'email', 'path' => $path . '.author.email'],
+            $name . '.tags' => ['type' => 'string', 'path' => $path . '.terms.post_tag.name'],
+            $name . '.categories' => ['type' => 'string', 'path' => $path . '.terms.category.name'],
+        ];
+    }
+
+    /** @return array<string, array{type: string, path: string}> @since 4.14.0 */
     public static function user(): array
     {
         return [
