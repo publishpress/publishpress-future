@@ -26,6 +26,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Updat
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePostMeta;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostAuthor;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostAuthor;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostAuthors;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AppendDebugLog;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendRay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartAddOrderNote;
@@ -76,6 +79,7 @@ class WorkflowDecompilerTest extends Unit
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
+            new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
@@ -767,4 +771,17 @@ class WorkflowDecompilerTest extends Unit
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
+    public function test_should_round_trip_post_author_actions(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [];
+        foreach (['post.add_author', 'post.remove_author', 'post.set_authors'] as $type) {
+            $blueprint['steps'][] = ['type' => $type, 'with' => [
+                'post' => ['ref' => 'event.post'], 'authors' => 'editor, author',
+            ]];
+        }
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
 }

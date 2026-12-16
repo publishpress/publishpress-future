@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class SetPostAuthors implements StepTypeInterface
+class SetPostAuthors implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.set-post-authors";
@@ -159,4 +163,16 @@ class SetPostAuthors implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.set_authors',
+            'parameters' => [
+                'post' => ['type' => 'post', 'required' => true, 'setting' => 'post'],
+                'authors' => ['type' => 'expression', 'required' => true, 'setting' => 'authors'],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'authors' => 'editor']],
+        ];
+    }
+
 }

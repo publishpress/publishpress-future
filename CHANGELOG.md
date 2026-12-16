@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can add, remove, and replace post authors.
+
 - Added: AI workflows support more Cart coupon, product, and subscription actions and WooCommerce coupon, order note, stock, and price actions.
 
 - Added: AI workflows can add Cart order notes, change order status, refund orders, and cancel subscriptions; refunds and cancellations show warnings.
