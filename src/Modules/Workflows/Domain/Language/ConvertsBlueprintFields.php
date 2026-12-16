@@ -36,7 +36,7 @@ trait ConvertsBlueprintFields
                     ? ['expression' => '{{input}}'] : FieldCompiler::expression($value, $context, $name, 'scalar', true),
                 'expression' => FieldCompiler::expression($value, $context, $name, 'scalar', $field['allow_empty'] ?? false),
                 'email' => FieldCompiler::expression($value, $context, $name, 'email'),
-                'text', 'integer', 'boolean', 'choice', 'options' => $value,
+                'text', 'integer', 'boolean', 'choice', 'options', 'schedule' => $value,
                 default => throw new InvalidArgumentException('Unsupported blueprint field type'),
             };
         }
@@ -66,7 +66,7 @@ trait ConvertsBlueprintFields
                     ? ['input' => true] : $context->expression($value['expression'] ?? null),
                 'expression' => $context->expression($value['expression'] ?? null),
                 'email' => $context->recipients($value['expression'] ?? null),
-                'text', 'integer', 'boolean', 'choice', 'options' => $value,
+                'text', 'integer', 'boolean', 'choice', 'options', 'schedule' => $value,
                 default => throw new InvalidArgumentException('workflow: unsupported native field type'),
             };
         }

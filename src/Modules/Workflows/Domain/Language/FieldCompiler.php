@@ -36,7 +36,7 @@ class FieldCompiler
                 'post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'roles', 'user_ids' => is_array($value),
                 'post', 'user' => is_array($value),
                 'expression', 'email', 'debug_data' => is_array($value) || is_string($value),
-                'condition', 'options', 'terms', 'date_range', 'customer_filter', 'confirmation', 'choice_list' => is_array($value),
+                'condition', 'options', 'terms', 'date_range', 'customer_filter', 'confirmation', 'choice_list', 'schedule' => is_array($value),
                 default => false,
             };
             if (! $valid) {
@@ -48,6 +48,19 @@ class FieldCompiler
             }
             if ($field['type'] === 'integer' && (($value < ($field['min'] ?? PHP_INT_MIN)) || ($value > ($field['max'] ?? PHP_INT_MAX)))) {
                 $context->fail((string) $name, 'value is outside the allowed range');
+            }
+            if ($field['type'] === 'schedule') {
+                $allowed = ['whenToRun', 'dateSource', 'recurrence', 'repeatUntil', 'repeatInterval',
+                    'repeatIntervalUnit', 'repeatTimes', 'repeatUntilDate', 'unique', 'priority',
+                    'specificDate', 'dateOffset', 'customDateSource', 'uniqueIdExpression'];
+                if (array_diff(array_keys($value), $allowed) || $value === []) {
+                    $context->fail((string) $name, 'invalid schedule');
+                }
+                foreach ($value as $item) {
+                    if (! is_scalar($item) && ! (is_array($item) && array_keys($item) === ['expression'] && is_string($item['expression']))) {
+                        $context->fail((string) $name, 'invalid schedule value');
+                    }
+                }
             }
             if ($field['type'] === 'choice_list') {
                 if (! array_is_list($value) || array_diff($value, $field['choices'] ?? [])) {

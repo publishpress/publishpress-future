@@ -66,6 +66,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Stick
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserInteraction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UnstickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnSchedule;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostMetaChange;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostRowAction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostWorkflowEnable;
@@ -107,7 +108,7 @@ class WorkflowDecompilerTest extends Unit
             new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnWooCouponApplied(), new OnWooMembershipStatusChanged(), new OnWooOrderStatusChanged(),
             new OnWooProductPriceChanged(), new OnWooProductStockChanged(), new OnWooSubscriptionStatusChanged(),
-            new OnPostMetaChange(), new OnPostRowAction(), new OnPostWorkflowEnable(), new OnTermsAdded(),
+            new OnSchedule(), new OnPostMetaChange(), new OnPostRowAction(), new OnPostWorkflowEnable(), new OnTermsAdded(),
             new OnPostAuthorsChanged(), new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
             new OnInit(), new OnAdminInit(), new OnLegacyActionTrigger(
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
@@ -942,6 +943,18 @@ class WorkflowDecompilerTest extends Unit
             $workflow = $this->compile($blueprint);
             $this->assertSame($workflow, $this->roundTrip($workflow));
         }
+    }
+
+    public function test_should_round_trip_schedule_finished_branch(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['trigger'] = ['type' => 'schedule.trigger', 'with' => ['schedule' => [
+            'whenToRun' => 'now', 'dateSource' => 'calendar', 'recurrence' => 'daily',
+            'repeatUntil' => 'times', 'repeatTimes' => '2',
+        ]], 'branches' => ['output' => [$this->email()], 'finished' => [$this->email('Finished')]]];
+        $blueprint['steps'] = [];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 
 }

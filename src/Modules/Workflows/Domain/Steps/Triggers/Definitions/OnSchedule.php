@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnSchedule implements StepTypeInterface
+class OnSchedule implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.cron-schedule";
@@ -186,4 +190,18 @@ class OnSchedule implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'schedule.trigger',
+            'parameters' => ['schedule' => ['type' => 'schedule', 'setting' => 'schedule', 'required' => true]],
+            'references' => [
+                'event.schedule_date' => ['type' => 'datetime', 'path' => 'schedule_date'],
+                'event.repeat_count' => ['type' => 'integer', 'path' => 'repeat_count'],
+                'event.repeat_limit' => ['type' => 'integer', 'path' => 'repeat_limit'],
+            ],
+            'examples' => [['schedule' => ['whenToRun' => 'now', 'dateSource' => 'calendar', 'recurrence' => 'single']]],
+        ];
+    }
+
 }
