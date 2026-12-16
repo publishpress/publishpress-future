@@ -88,6 +88,18 @@ class FlowChangesTest extends Unit
             $this->node('a', 'sendEmail1', ['recipient' => ['expression' => 'editor@example.com'], 'subject' => ['expression' => 'Hi']]),
         ]], [], ['example.com']);
         $this->assertArrayNotHasKey('recipientChanged', $unchanged[0]);
+
+        $interaction = $this->node('i', 'interaction1', [
+            'responders' => ['expression' => 'administrator, reviewer@other.test'],
+            'emailTo' => ['expression' => 'reviewer@other.test, editor@example.com'],
+        ]);
+        $notes = array_column(
+            (new FlowChanges())->describe($before, ['nodes' => [$interaction]], [], ['example.com']),
+            null,
+            'slug'
+        )['interaction1'];
+        $this->assertTrue($notes['recipientChanged']);
+        $this->assertSame([['address' => 'reviewer@other.test', 'external' => true]], $notes['newRecipients']);
     }
 
     private function edge(string $source, string $target, string $handle = 'output', string $input = 'input'): array

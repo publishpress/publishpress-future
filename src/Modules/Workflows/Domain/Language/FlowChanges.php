@@ -223,15 +223,22 @@ class FlowChanges
      */
     private function recipientNotes(?array $previous, array $settings, array $known, array $siteDomains): array
     {
-        if (! array_key_exists('recipient', $settings)) {
-            return [];
+        $changed = [];
+        foreach (['recipient', 'responders', 'emailTo'] as $field) {
+            if (array_key_exists($field, $settings)
+                && ($previous === null || $this->normalize($previous[$field] ?? null) !== $this->normalize($settings[$field]))) {
+                $changed[] = $settings[$field];
+            }
         }
-        $before = $previous === null ? null : $this->normalize($previous['recipient'] ?? null);
-        if ($before === $this->normalize($settings['recipient'])) {
+        if ($changed === []) {
             return [];
         }
         $notes = ['recipientChanged' => true, 'newRecipients' => []];
-        foreach ($this->addresses($settings['recipient']) as $address) {
+        $addresses = [];
+        foreach ($changed as $value) {
+            $addresses = array_merge($addresses, $this->addresses($value));
+        }
+        foreach (array_unique($addresses) as $address) {
             if (isset($known[$address])) {
                 continue;
             }
@@ -257,8 +264,10 @@ class FlowChanges
     {
         $known = [];
         foreach ($nodes as $node) {
-            foreach ($this->addresses($node['data']['settings']['recipient'] ?? null) as $address) {
-                $known[$address] = true;
+            foreach (['recipient', 'responders', 'emailTo'] as $field) {
+                foreach ($this->addresses($node['data']['settings'][$field] ?? null) as $address) {
+                    $known[$address] = true;
+                }
             }
         }
         return $known;

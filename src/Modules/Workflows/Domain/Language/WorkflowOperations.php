@@ -111,12 +111,13 @@ class WorkflowOperations
                 $index = end($path) + 1;
             }
         } elseif (isset($operation['into'])) {
-            $path = $this->find($blueprint, $operation['into'], $at . '.into');
+            $path = $this->isTrigger($blueprint, $operation['into'])
+                ? ['trigger'] : $this->find($blueprint, $operation['into'], $at . '.into');
             $node = $this->reference($blueprint, $path);
             $branch = $operation['branch'] ?? null;
             if (isset($node['if']) && in_array($branch, ['then', 'else'], true)) {
                 $listPath = array_merge($path, [$branch]);
-            } elseif (isset($node['keep']) && is_string($branch) && $branch !== '') {
+            } elseif ((isset($node['keep']) || isset($node['type'])) && is_string($branch) && $branch !== '') {
                 $listPath = array_merge($path, ['branches', $branch]);
             } else {
                 $this->fail($at . '.branch', 'expected then or else of a condition, or an output of an existing step');
@@ -233,6 +234,16 @@ class WorkflowOperations
     private function find(array $blueprint, mixed $id, string $at): array
     {
         $path = is_string($id) && $id !== '' ? $this->locate($blueprint['steps'] ?? [], $id, ['steps']) : null;
+        if ($path === null && is_string($id) && $id !== '') {
+            foreach ($blueprint['trigger']['branches'] ?? [] as $handle => $steps) {
+                if (is_array($steps)) {
+                    $path = $this->locate($steps, $id, ['trigger', 'branches', $handle]);
+                    if ($path !== null) {
+                        break;
+                    }
+                }
+            }
+        }
         if ($path === null) {
             $this->fail($at, 'unknown step id');
         }

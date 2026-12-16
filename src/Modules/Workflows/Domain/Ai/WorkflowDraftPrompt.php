@@ -35,6 +35,8 @@ Structure:
 - Leave native editor settings, node IDs, slugs, versions, coordinates and handles out: the compiler generates them.
 - At most 32 nodes including the trigger, at most 8 nested branches.
 - An optional step id (lowercase letters, digits, underscores, starts with a letter) exposes the step's typed outputs as steps.id.output.
+- A step with named outputs uses branches: {output_name: [steps]}. Include only connected outputs. An empty list connects that output to the following step. An output omitted from branches stays unconnected. Option-based steps must list their branches.
+- Some outputs can both fire, such as a notification's output and read outputs; a shared continuation runs once for each firing.
 
 References and text:
 - A reference is the exact mapping {ref: name}. Raw editor variables such as {{global.workflow.title}} are not allowed; only declared reference names are.

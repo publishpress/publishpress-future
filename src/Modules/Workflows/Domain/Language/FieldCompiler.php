@@ -30,11 +30,11 @@ class FieldCompiler
                 $context->fail((string) $name, 'unknown parameter');
             }
             $valid = match ($schema[$name]['type']) {
-                'string', 'duration', 'status' => is_string($value),
+                'string', 'duration', 'status', 'choice' => is_string($value),
                 'post_types' => is_array($value),
                 'post' => is_array($value),
                 'expression', 'email' => is_array($value) || is_string($value),
-                'condition' => is_array($value),
+                'condition', 'options' => is_array($value),
                 default => false,
             };
             if (! $valid) {

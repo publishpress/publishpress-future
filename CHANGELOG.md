@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflow edits can build post stick actions and Pro user interaction steps with named branches.
+
 - Fixed: AI workflow edits preserve unchanged native step settings, including omitted filter values.
 
 - Changed: The minimum supported WordPress version is now 7.0.

@@ -56,7 +56,12 @@ class WorkflowCompiler
      * Steps that pause a run. A pending run resumes at the paused step's native id and continues with whatever
      * follows it in the current graph, so a wait keeps its id only when no existing step crossed it.
      */
-    private const WAIT_STEPS = ['advanced/core.schedule', 'advanced/user-interaction'];
+    private const WAIT_STEPS = [
+        'advanced/core.schedule',
+        'advanced/user-interaction',
+        'advanced/core.send-choice-email',
+        'action/core.send-in-site-notification',
+    ];
 
     /**
      * @return list<array<string, mixed>>
@@ -105,7 +110,7 @@ class WorkflowCompiler
         foreach ($identities as $identity) {
             $this->reserved[$identity['id']] = $this->reserved[$identity['slug']] = true;
         }
-        $this->moved = $this->movedSteps($blueprint['steps'] ?? null);
+        $this->moved = $this->movedSteps($blueprint);
         $context = $context->at($context->path);
         $this->keys($blueprint, ['version', 'title', 'description', 'trigger', 'steps'], $context);
         if (($blueprint['version'] ?? null) !== 1) {
@@ -117,7 +122,7 @@ class WorkflowCompiler
         $trigger = $this->mapping($blueprint['trigger'] ?? null, $context->at('trigger'));
         if (array_key_exists('keep', $trigger)) {
             // An existing trigger whose settings the language cannot express is reused unchanged.
-            $this->keys($trigger, ['keep'], $context->at('trigger'));
+            $this->keys($trigger, ['keep', 'branches'], $context->at('trigger'));
             $triggerId = $this->keep($trigger['keep'], $context->at('trigger'), 0, true);
             $entry = $this->keptEntry($trigger['keep'], $catalog);
         } else {
@@ -133,12 +138,35 @@ class WorkflowCompiler
             $this->exports($exported, $entry, $triggerNode, $context, $context->at('trigger'));
         }
         $steps = $blueprint['steps'] ?? null;
-        if (! is_array($steps) || ! array_is_list($steps) || $steps === []) {
+        if (! is_array($steps) || ! array_is_list($steps) || ($steps === [] && ! isset($trigger['branches']))) {
             $context->fail('steps', 'expected a nonempty sequence');
+        }
+        $incoming = [];
+        if (isset($trigger['branches'])) {
+            $branches = $this->mapping($trigger['branches'], $context->at('trigger.branches'));
+            $sources = array_column($this->handles[$triggerId]['source'], 'id');
+            $this->keys($branches, $sources, $context->at('trigger.branches'));
+            $incoming = [];
+            foreach ($branches as $handle => $branchSteps) {
+                if (! is_array($branchSteps)) {
+                    $context->fail('trigger.branches.' . $handle, 'expected a sequence');
+                }
+                $incoming = array_merge($incoming, $this->sequence(
+                    $branchSteps,
+                    [[$triggerId, $handle]],
+                    $catalog,
+                    $context->at('trigger.branches.' . $handle),
+                    'trigger.branches.' . $handle,
+                    1,
+                    (int) array_search($handle, $sources, true)
+                ));
+            }
+        } else {
+            $incoming = [[$triggerId, $this->handle($triggerId, 'source', 'output')]];
         }
         $this->sequence(
             $steps,
-            [[$triggerId, $this->handle($triggerId, 'source', 'output')]],
+            $incoming,
             $catalog,
             $context,
             'steps',
@@ -194,18 +222,15 @@ class WorkflowCompiler
                     $incoming = [];
                     continue;
                 }
-                if (count($sources) === 1) {
-                    if (array_key_exists('branches', $value)) {
-                        $context->fail('branches', 'this existing step has no branches');
-                    }
+                if (count($sources) === 1 && ! array_key_exists('branches', $value)) {
                     $incoming = [[$id, $sources[0]]];
                     continue;
                 }
                 $branches = ! array_key_exists('branches', $value) || $value['branches'] === [] ? [] : $this->mapping($value['branches'], $context->at($nodePath . '.branches'));
                 $this->keys($branches, $sources, $context->at($nodePath . '.branches'));
                 $tails = [];
-                foreach ($sources as $position => $handle) {
-                    $branchSteps = $branches[$handle] ?? [];
+                foreach ($branches as $handle => $branchSteps) {
+                    $position = array_search($handle, $sources, true);
                     if (! is_array($branchSteps)) {
                         $context->fail('branches.' . $handle, 'expected a sequence');
                     }
@@ -262,7 +287,28 @@ class WorkflowCompiler
             $this->connect($incoming, $id);
             $node = $this->nodes[count($this->nodes) - 1];
             $this->exports($value, $catalog[$value['type']], $node, $scope, $context);
-            $incoming = [[$id, $this->handle($id, 'source', 'output')]];
+            if (array_key_exists('branches', $value)) {
+                $branches = $this->mapping($value['branches'], $context->at($nodePath . '.branches'));
+                $sources = array_column($this->handles[$id]['source'], 'id');
+                $this->keys($branches, $sources, $context->at($nodePath . '.branches'));
+                $incoming = [];
+                foreach ($branches as $handle => $branchSteps) {
+                    if (! is_array($branchSteps)) {
+                        $context->fail('branches.' . $handle, 'expected a sequence');
+                    }
+                    $incoming = array_merge($incoming, $this->sequence(
+                        $branchSteps,
+                        [[$id, $handle]],
+                        $catalog,
+                        $scope->at($nodePath . '.branches.' . $handle),
+                        $nodePath . '.branches.' . $handle,
+                        $depth + 1,
+                        $lane + (int) array_search($handle, $sources, true)
+                    ));
+                }
+            } else {
+                $incoming = [[$id, $this->handle($id, 'source', 'output')]];
+            }
         }
         return $incoming;
     }
@@ -344,7 +390,7 @@ class WorkflowCompiler
      * @return array<string, true>
      * @since 4.13.0
      */
-    private function movedSteps(mixed $steps): array
+    private function movedSteps(array $blueprint): array
     {
         $old = [];
         foreach ($this->identities as $label => $identity) {
@@ -356,7 +402,20 @@ class WorkflowCompiler
             return [];
         }
         $new = $newBefore = [];
-        $this->walk($steps, 'steps', 'steps', [], $new, $newBefore);
+        $trigger = $blueprint['trigger'] ?? [];
+        $triggerId = $trigger['id'] ?? $trigger['keep'] ?? 'trigger';
+        $before = [];
+        foreach (is_array($trigger['branches'] ?? null) ? $trigger['branches'] : [] as $handle => $branch) {
+            $before = array_merge($before, $this->walk(
+                $branch,
+                $triggerId . '.' . $handle,
+                'trigger.branches.' . $handle,
+                [],
+                $new,
+                $newBefore
+            ));
+        }
+        $this->walk($blueprint['steps'] ?? null, 'steps', 'steps', array_unique($before), $new, $newBefore);
         $common = array_keys(array_intersect_key($old, $new));
         $isWait = fn(string $label): bool => in_array($this->identities[$label]['name'] ?? '', self::WAIT_STEPS, true);
         $moved = [];
@@ -433,9 +492,10 @@ class WorkflowCompiler
             }
             $inner = $label === null ? $before : array_merge($before, [$label]);
             $branches = [];
-            if ($keep !== null && is_array($value['branches'] ?? null)) {
+            if (is_array($value['branches'] ?? null)) {
+                $owner = $label ?? $nodePath;
                 foreach ($value['branches'] as $handle => $branch) {
-                    $branches[] = [$branch, $keep . '.' . $handle, $nodePath . '.branches.' . $handle];
+                    $branches[] = [$branch, $owner . '.' . $handle, $nodePath . '.branches.' . $handle];
                 }
             } elseif (array_key_exists('if', $value)) {
                 $owner = is_string($value['id'] ?? null) ? $value['id'] : $nodePath;
@@ -562,7 +622,7 @@ class WorkflowCompiler
         int $lane,
         ?CompilationContext $settingsContext = null
     ): string {
-        $this->keys($value, ['type', 'with', 'id'], $context);
+        $this->keys($value, ['type', 'with', 'id', 'branches'], $context);
         $type = $value['type'] ?? null;
         if (! is_string($type) || ! isset($catalog[$type])) {
             $context->fail('type', 'unknown or unavailable step type');
@@ -603,7 +663,7 @@ class WorkflowCompiler
         } else {
             [$id, $slug] = $this->freshIdentity($step->getBaseSlug());
         }
-        $this->handles[$id] = $step->getHandleSchema();
+        $this->handles[$id] = StepHandles::resolve($step, $settings);
         $this->nodes[] = ['id' => $id, 'type' => $step->getReactFlowNodeType(),
             'position' => $position, 'positionAbsolute' => $position, 'width' => 160, 'height' => 68,
             'data' => ['name' => $step::getNodeTypeName(), 'elementaryType' => $step->getElementaryType(),

@@ -23,6 +23,8 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Chang
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Conditional;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\ScheduleDelay;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SendEmail;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\StickPost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserInteraction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnCartOrderCreated;
 
@@ -31,7 +33,7 @@ class WorkflowDecompilerTest extends Unit
     private function catalog(bool $pro = true): array
     {
         return (new StepCatalog())->build([new OnPostPublish(), new ScheduleDelay(), new ChangePostStatus(),
-            new Conditional(), new SendEmail(), new OnCartOrderCreated()], $pro);
+            new Conditional(), new SendEmail(), new OnCartOrderCreated(), new StickPost(), new UserInteraction()], $pro);
     }
 
     private function context(): CompilationContext
@@ -387,7 +389,7 @@ class WorkflowDecompilerTest extends Unit
         $free = (new BlueprintParser())->parse(
             $decompiler->decompile($workflow, $this->catalog(false), $this->context())
         );
-        $this->assertSame(['keep' => 'node_2'], $free['steps'][0]);
+        $this->assertSame(['keep' => 'node_2', 'branches' => ['true' => []]], $free['steps'][0]);
         $this->assertSame(['node_2'], array_keys($decompiler->getPreserved()));
     }
 
@@ -448,5 +450,32 @@ class WorkflowDecompilerTest extends Unit
         $expected['postQuery']['postType'] = ['page'];
         $this->assertSame($expected, $result['flow']['nodes'][0]['data']['settings']);
         $this->assertSame($workflow['flow']['nodes'][1]['data']['settings'], $result['flow']['nodes'][1]['data']['settings']);
+    }
+
+    public function test_should_preserve_connected_interaction_branches_without_creating_other_paths(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [[
+            'type' => 'interaction.ask',
+            'with' => [
+                'responders' => 'administrator', 'subject' => 'Review', 'message' => 'Choose',
+                'notification_type' => 'info',
+                'options' => [['name' => 'yes', 'label' => 'Yes'], ['name' => 'no', 'label' => 'No']],
+            ],
+            'branches' => ['yes' => [['type' => 'post.stick', 'with' => ['post' => ['ref' => 'event.post']]]]],
+        ]];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame(['output', 'yes'], array_column($workflow['flow']['edges'], 'sourceHandle'));
+        [$base, $result] = $this->editRoundTrip($workflow);
+        $this->assertArrayHasKey('yes', $base['steps'][0]['branches']);
+        $this->assertArrayNotHasKey('no', $base['steps'][0]['branches']);
+        $this->assertSameBehavior($workflow['flow'], $result['flow']);
+
+        $blueprint['steps'][0]['branches'] = ['yes' => [], 'no' => []];
+        $blueprint['steps'][] = $this->email('Decision received');
+        $workflow = $this->compile($blueprint);
+        $this->assertSame(['output', 'yes', 'no'], array_column($workflow['flow']['edges'], 'sourceHandle'));
+        [, $result] = $this->editRoundTrip($workflow);
+        $this->assertSameBehavior($workflow['flow'], $result['flow']);
     }
 }

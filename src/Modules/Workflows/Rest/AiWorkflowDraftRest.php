@@ -59,7 +59,7 @@ Reply with exactly one JSON object and nothing else (no Markdown fences, no text
 
 A workflow has exactly one trigger, and a trigger is never a step. To change when the workflow starts, replace the trigger, and update or remove any step that used the old trigger's event references. If the user asks for an additional trigger, explain that in an "answer" and ask whether to replace the current one.
 A good change touches only what was requested: every other step keeps behaving as it does now. It must also compile, because a rejected reply costs the user a retry.
-{"keep": "node_N"} marks an existing step, or the trigger, that this language cannot describe or whose settings it cannot express; the compiler restores it unchanged. Leave it where it is unless the user asks to remove or replace it, and never edit or invent one. A kept step with several outputs lists what follows each output as {"keep": "node_N", "branches": {"output_name": [steps]}}; the steps inside branches may be edited.
+{"keep": "node_N"} marks an existing step, or the trigger, that this language cannot describe or whose settings it cannot express; the compiler restores it unchanged. Leave it where it is unless the user asks to remove or replace it, and never edit or invent one. Steps and triggers can use "branches": {"output_name": [steps]}; only listed outputs are connected. An empty branch connects to the following step. Some outputs both fire, so their shared continuation may run more than once.
 EDIT;
 
     private const BLUEPRINT_INSTRUCTIONS = <<<'BLUEPRINT'
@@ -76,7 +76,7 @@ For a change, add "operations", not the whole blueprint, so untouched steps stay
   {"op": "remove", "id": "node_5"}
 ]}
 - Address steps by their id (node_N) in the current workflow; the trigger is node_1 or "trigger". Operations run in order, and later ones may use the id of a step an earlier one added.
-- add places a step after another step ("after": "trigger" inserts it first), or into a branch: "then" or "else" of a condition (use the condition's id), or a named output of a {keep} step. "at": "start" puts it first; the default is end.
+- add places a step after another step ("after": "trigger" inserts it first), or into a branch: "then" or "else" of a condition (use the condition's id), or a named output of a step. "at": "start" puts it first; the default is end.
 - update merges only the listed parameters into the step's "with" (into the condition for an if step); a null value removes a parameter. {keep} steps cannot be updated.
 - replace swaps a step for a new one, or the trigger ("id": "trigger") for a new trigger. remove deletes a step; removing a condition also removes its branches.
 - These four operations are the only ones: there is no merge, move, combine or delete. To combine two steps, update one and remove the other; to move a step, remove it and add it again where it belongs.
@@ -522,6 +522,9 @@ DATA;
         };
         if (is_array($blueprint['trigger'] ?? null)) {
             $blueprint['trigger'] = $callback($blueprint['trigger']);
+            if (is_array($blueprint['trigger']['branches'] ?? null)) {
+                $blueprint['trigger']['branches'] = array_map($walk, $blueprint['trigger']['branches']);
+            }
         }
         if (array_key_exists('steps', $blueprint)) {
             $blueprint['steps'] = $walk($blueprint['steps']);

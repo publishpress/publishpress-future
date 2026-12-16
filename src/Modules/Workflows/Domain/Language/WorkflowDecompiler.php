@@ -216,11 +216,15 @@ class WorkflowDecompiler
             $targetHandle = $edge['targetHandle'] ?? '';
             $step = $this->entries[$source]['step'] ?? null;
             $targetStep = $this->entries[$target]['step'] ?? null;
-            if (
-                ($step !== null && ! in_array($handle, array_column($step->getHandleSchema()['source'] ?? [], 'id'), true))
-                || ($targetStep !== null && ! in_array($targetHandle, array_column($targetStep->getHandleSchema()['target'] ?? [], 'id'), true))
-                || ! is_string($targetHandle)
-            ) {
+            if ($step !== null && ! in_array($handle, array_column(StepHandles::resolve($step, $this->nodes[$source]['data']['settings'])['source'], 'id'), true)) {
+                $this->culprit = $source;
+                throw new InvalidArgumentException('workflow: undeclared connection handle');
+            }
+            if ($targetStep !== null && ! in_array($targetHandle, array_column(StepHandles::resolve($targetStep, $this->nodes[$target]['data']['settings'])['target'], 'id'), true)) {
+                $this->culprit = $target;
+                throw new InvalidArgumentException('workflow: undeclared connection handle');
+            }
+            if (! is_string($targetHandle)) {
                 throw new InvalidArgumentException('workflow: undeclared connection handle');
             }
             if ($step === null) {
@@ -248,9 +252,29 @@ class WorkflowDecompiler
         $trigger = $triggers[0];
         $this->visited[] = $trigger;
         $this->positions[$this->ids[$trigger]] = ['trigger', 0];
+        $triggerBlueprint = $this->node($trigger, $export);
+        $triggerHandles = array_keys($this->next[$trigger] ?? []);
+        $next = $this->next[$trigger]['output'] ?? null;
+        if (count($triggerHandles) > 1 || (count($triggerHandles) === 1 && $triggerHandles[0] !== 'output')) {
+            $common = null;
+            foreach ($triggerHandles as $handle) {
+                $reach = $this->reachable($this->next[$trigger][$handle]);
+                $common = $common === null ? $reach : array_intersect($common, $reach);
+            }
+            $next = empty($common) ? null : reset($common);
+            foreach ($triggerHandles as $handle) {
+                $triggerBlueprint['branches'][$handle] = $this->sequence(
+                    $this->next[$trigger][$handle],
+                    $next,
+                    $export,
+                    1,
+                    ($triggerBlueprint['keep'] ?? $triggerBlueprint['id']) . '.' . $handle
+                );
+            }
+        }
         $blueprint = ['version' => 1, 'title' => $this->limit((string) ($workflow['title'] ?? ''), 120, 'Untitled workflow'),
-            'trigger' => $this->node($trigger, $export),
-            'steps' => $this->sequence($this->successor($trigger), null, $export, 0, 'steps')];
+            'trigger' => $triggerBlueprint,
+            'steps' => $this->sequence($next, null, $export, 0, 'steps')];
         if (($workflow['description'] ?? '') !== '') {
             $blueprint['description'] = $this->limit((string) $workflow['description'], 300, '');
         }
@@ -412,9 +436,10 @@ class WorkflowDecompiler
             $this->visited[] = $id;
             $this->positions[$this->ids[$id]] = [$parent, count($steps)];
             $node = $this->node($id, $context);
-            if (isset($node['keep']) && count($this->preserved[$node['keep']]['sources']) > 1) {
-                // A kept step with several outputs lists the steps of each one, then rejoins like a condition.
-                $handles = $this->preserved[$node['keep']]['sources'];
+            $handles = array_keys($this->next[$id] ?? []);
+            if (($node['type'] ?? '') !== 'if'
+                && (count($handles) > 1 || (count($handles) === 1 && $handles[0] !== 'output'))) {
+                // Only connected outputs become branches; unlisted outputs remain unconnected.
                 $common = null;
                 foreach ($handles as $handle) {
                     $reach = $this->reachable($this->next[$id][$handle] ?? null);
@@ -428,7 +453,7 @@ class WorkflowDecompiler
                         $join,
                         $context,
                         $depth + 1,
-                        $node['keep'] . '.' . $handle
+                        ($node['keep'] ?? $node['id']) . '.' . $handle
                     );
                 }
                 $steps[] = $node + ['branches' => $branches];

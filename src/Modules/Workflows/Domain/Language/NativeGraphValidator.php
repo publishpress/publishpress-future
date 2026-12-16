@@ -48,7 +48,7 @@ class NativeGraphValidator
                     continue;
                 }
                 $definition = $definitions[$node['data']['name']];
-                $handles = array_column($definition->getHandleSchema()[$end] ?? [], 'id');
+                $handles = array_column(StepHandles::resolve($definition, $node['data']['settings'])[$end], 'id');
                 if (! in_array($edge[$handle], $handles, true)) {
                     throw new InvalidArgumentException('flow: undeclared connection handle');
                 }
