@@ -159,7 +159,7 @@ class WorkflowDecompiler
         foreach ($catalog as $name => $entry) {
             $definitions[$entry['step']::getNodeTypeName()] = $entry + ['name' => $name];
         }
-        $references = ['global.site.admin_email' => 'site.admin_email'];
+        $references = ['global.site.admin_email' => 'site.admin_email', 'global.workflow' => 'workflow.current'];
         $emailReferences = ['site.admin_email'];
         $slugs = $triggers = [];
         foreach ($flow['nodes'] as $index => $node) {

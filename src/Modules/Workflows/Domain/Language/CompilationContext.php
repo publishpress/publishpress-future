@@ -20,6 +20,7 @@ class CompilationContext
     /** @var array<string, array{type: string, variable: string}> */
     private array $references = [
         'site.admin_email' => ['type' => 'email', 'variable' => 'global.site.admin_email'],
+        'workflow.current' => ['type' => 'workflow', 'variable' => 'global.workflow'],
     ];
 
     /**

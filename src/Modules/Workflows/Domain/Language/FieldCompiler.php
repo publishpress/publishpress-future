@@ -34,7 +34,7 @@ class FieldCompiler
                 'integer' => is_int($value),
                 'boolean' => is_bool($value),
                 'post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'roles', 'user_ids' => is_array($value),
-                'post', 'user' => is_array($value),
+                'post', 'user', 'workflow' => is_array($value),
                 'expression', 'email', 'debug_data' => is_array($value) || is_string($value),
                 'condition', 'options', 'terms', 'date_range', 'customer_filter', 'confirmation', 'choice_list', 'schedule', 'args' => is_array($value),
                 default => false,

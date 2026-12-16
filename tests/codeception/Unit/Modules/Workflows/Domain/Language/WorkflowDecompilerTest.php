@@ -27,6 +27,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Delet
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeactivatePostWorkflow;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\QueryPosts;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkChangePostStatus;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkDeletePosts;
@@ -116,7 +117,7 @@ class WorkflowDecompilerTest extends Unit
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
-            new QueryPosts(), new BulkChangePostStatus(), new BulkDeletePosts(), new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
+            new DeactivatePostWorkflow(), new QueryPosts(), new BulkChangePostStatus(), new BulkDeletePosts(), new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
@@ -969,6 +970,16 @@ class WorkflowDecompilerTest extends Unit
                 'args' => [['name' => 'total', 'type' => 'integer', 'expression' => ['ref' => 'event.count']]]]],
             $this->email(['ref' => 'steps.hook.total']),
         ];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_deactivation_of_current_workflow(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['type' => 'post.deactivate_workflow', 'with' => [
+            'post' => ['ref' => 'event.post'], 'workflow' => ['ref' => 'workflow.current'],
+        ]]];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }

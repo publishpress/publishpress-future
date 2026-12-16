@@ -34,6 +34,7 @@ trait ConvertsBlueprintFields
                     return $result;
                 }, $value),
                 'post' => ['variable' => $context->resolve($value, 'post', $name)],
+                'workflow' => ['variable' => $context->resolve($value, 'workflow', $name)],
                 'user' => ['userSource' => 'input', 'userRole' => [], 'userId' => [],
                     'variable' => $context->resolve($value, 'user', $name)],
                 'role' => $context->role($value, $name),
@@ -74,7 +75,7 @@ trait ConvertsBlueprintFields
                     }
                     return $result;
                 }, $value),
-                'post' => $context->reference($value['variable'] ?? null),
+                'post', 'workflow' => $context->reference($value['variable'] ?? null),
                 'user' => $context->userQuery($value),
                 'role' => $value,
                 'status' => $value['status'] ?? null,

@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class DeactivatePostWorkflow implements StepTypeInterface
+class DeactivatePostWorkflow implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.post-deactivate-workflow";
@@ -180,4 +184,16 @@ class DeactivatePostWorkflow implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.deactivate_workflow',
+            'parameters' => [
+                'post' => ['type' => 'post', 'setting' => 'post', 'required' => true],
+                'workflow' => ['type' => 'workflow', 'setting' => 'workflow', 'required' => true],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'workflow' => ['ref' => 'workflow.current']]],
+        ];
+    }
+
 }

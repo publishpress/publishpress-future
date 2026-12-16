@@ -2,6 +2,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Added: AI workflows can deactivate the current manually enabled workflow for a post.
+
 - Added: AI workflows support custom action hooks and their typed arguments, with review warnings.
 
 - Added: AI workflows support scheduled triggers and their finished branch.
