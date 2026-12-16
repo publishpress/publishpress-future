@@ -718,8 +718,8 @@ class WorkflowCompiler
                 unset($original[$key]);
             } elseif ($had && isset($original[$key]) && is_array($original[$key])
                 && is_array($baseline[$key]) && is_array($updated[$key])
-                && ! array_is_list($original[$key]) && ! array_is_list($baseline[$key])
-                && ! array_is_list($updated[$key])) {
+                && ($key === 'postData' || (! array_is_list($original[$key]) && ! array_is_list($baseline[$key])
+                && ! array_is_list($updated[$key])))) {
                 $original[$key] = $this->mergeSettings($original[$key], $baseline[$key], $updated[$key]);
             } else {
                 $original[$key] = $updated[$key];

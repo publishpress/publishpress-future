@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class UpdatePost implements StepTypeInterface
+class UpdatePost implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.post-update";
@@ -211,4 +215,16 @@ class UpdatePost implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.update',
+            'parameters' => [
+                'post' => ['type' => 'post', 'setting' => 'post', 'required' => true],
+                'data' => ['type' => 'post_data', 'setting' => 'postData', 'required' => true],
+            ],
+            'examples' => [['post' => ['ref' => 'event.post'], 'data' => ['title' => 'Updated title']]],
+        ];
+    }
+
 }

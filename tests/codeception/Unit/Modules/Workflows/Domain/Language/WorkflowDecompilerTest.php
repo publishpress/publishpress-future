@@ -27,6 +27,7 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Delet
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UpdatePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeactivatePostWorkflow;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\QueryPosts;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkChangePostStatus;
@@ -117,7 +118,7 @@ class WorkflowDecompilerTest extends Unit
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
-            new DeactivatePostWorkflow(), new QueryPosts(), new BulkChangePostStatus(), new BulkDeletePosts(), new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
+            new UpdatePost(), new DeactivatePostWorkflow(), new QueryPosts(), new BulkChangePostStatus(), new BulkDeletePosts(), new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
@@ -982,6 +983,45 @@ class WorkflowDecompilerTest extends Unit
         ]]];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_post_updates(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['type' => 'post.update', 'with' => [
+            'post' => ['ref' => 'event.post'],
+            'data' => ['title' => 'Updated', 'author' => [2],
+                'discussion' => ['commentStatus' => 'open', 'pingStatus' => 'closed']],
+        ]]];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_keep_post_password_private_and_preserve_dormant_fields(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['type' => 'post.update', 'with' => [
+            'post' => ['ref' => 'event.post'], 'data' => ['title' => 'Original'],
+        ]]];
+        $workflow = $this->compile($blueprint);
+        $workflow['flow']['nodes'][1]['data']['settings']['postData']['password'] = [
+            'update' => false, 'expression' => 'secret-password',
+        ];
+        $decompiler = new WorkflowDecompiler();
+        $json = $decompiler->decompile($workflow, $this->catalog(), $this->context());
+        $this->assertStringNotContainsString('secret-password', $json);
+        $edited = (new BlueprintParser())->parse($json);
+        $edited['steps'][0]['with']['data']['title'] = 'Revised';
+        $result = (new WorkflowCompiler())->compile(
+            $edited, $this->catalog(), $this->context(), false,
+            $decompiler->getPreserved(), $decompiler->getIdentities()
+        );
+        $this->assertSame(['update' => false, 'expression' => 'secret-password'],
+            $result['flow']['nodes'][1]['data']['settings']['postData']['password']);
+        $workflow['flow']['nodes'][1]['data']['settings']['postData']['password']['update'] = true;
+        $json = (new WorkflowDecompiler())->decompile($workflow, $this->catalog(), $this->context());
+        $this->assertStringNotContainsString('secret-password', $json);
+        $this->assertArrayHasKey('keep', (new BlueprintParser())->parse($json)['steps'][0]);
     }
 
 }

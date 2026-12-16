@@ -347,6 +347,13 @@ class WorkflowDecompiler
                     $convertedSettings[$name] = ['json' => $this->normalizeRuleVariables($convertedSettings[$name]['json'] ?? [], $aliases)];
                 }
             }
+            if (($this->nodes[$id]['data']['name'] ?? '') === 'action/core.post-update' && isset($settings['postData'])) {
+                foreach ($settings['postData'] as $field => $value) {
+                    if (! is_array($value) || ($value['update'] ?? false) !== true) {
+                        unset($settings['postData'][$field]);
+                    }
+                }
+            }
             $this->culprit = $id;
             $this->assertSettings($settings, $convertedSettings, 'workflow.' . $id);
         }
