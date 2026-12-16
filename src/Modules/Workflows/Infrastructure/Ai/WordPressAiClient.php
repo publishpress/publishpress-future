@@ -96,12 +96,25 @@ class WordPressAiClient implements LanguageModelClientInterface
             $options = new RequestOptions();
             $options->setTimeout(45);
             $options->setMaxRedirects(0);
-            $builder = $this->promptFactory !== null
-                ? ($this->promptFactory)(trim($user)) : wp_ai_client_prompt(trim($user));
-            $builder = $builder->using_system_instruction(trim($system))
-                ->using_model($this->resolveModel($model, $provider))
-                ->using_max_tokens(self::MAX_COMPLETION_TOKENS)
-                ->using_request_options($options);
+            $resolved = $this->resolveModel($model, $provider);
+            $build = function (bool $json) use ($user, $system, $resolved, $options): array {
+                $builder = $this->promptFactory !== null
+                    ? ($this->promptFactory)(trim($user)) : wp_ai_client_prompt(trim($user));
+                $builder = $builder->using_system_instruction(trim($system))
+                    ->using_model($resolved)
+                    ->using_max_tokens(self::MAX_COMPLETION_TOKENS)
+                    ->using_request_options($options);
+                // Every workflow reply is one JSON object. Ask for the provider's JSON mode where the client has it.
+                if ($json && is_callable([$builder, 'as_json_response'])) {
+                    return [$builder->as_json_response(), true];
+                }
+                return [$builder, false];
+            };
+            [$builder, $json] = $build(true);
+            if ($json && ! $builder->is_supported_for_text_generation()) {
+                // The model does not offer JSON output; the prompt still asks for JSON.
+                [$builder] = $build(false);
+            }
             if (! $builder->is_supported_for_text_generation()) {
                 throw new RuntimeException('The selected model is unavailable on the WordPress AI connection.');
             }

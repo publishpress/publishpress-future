@@ -95,7 +95,7 @@ class WordPressAiClientTest extends TestCase
         try {
             $this->client()->complete([
                 ['role' => 'system', 'content' => str_repeat('a', 10000)],
-                ['role' => 'user', 'content' => str_repeat('b', 6385)],
+                ['role' => 'user', 'content' => str_repeat('b', WordPressAiClient::MAX_PROMPT_BYTES - 9999)],
             ], 'model');
             $this->fail('Oversized prompts must be rejected before generation.');
         } catch (LanguageModelLimitException $error) {
@@ -182,6 +182,58 @@ class WordPressAiClientTest extends TestCase
         } finally {
             remove_filter('wp_ai_client_prevent_prompt', '__return_true');
         }
+    }
+
+    private function jsonBuilder(bool $jsonSupported): object
+    {
+        return new class ($jsonSupported) {
+            public array $options = [];
+            public int $generations = 0;
+            public bool $json = false;
+            public function __construct(private bool $jsonSupported) {}
+            public function using_system_instruction($value): self { $this->options['system'] = $value; return $this; }
+            public function using_model($value): self { $this->options['model'] = $value; return $this; }
+            public function using_max_tokens($value): self { return $this; }
+            public function using_request_options($value): self { return $this; }
+            public function as_json_response(): self { $this->json = true; return $this; }
+            public function is_supported_for_text_generation(): bool { return ! $this->json || $this->jsonSupported; }
+            public function generate_text_result(): object
+            {
+                $this->generations++;
+                return new class {
+                    public function toText(): string { return '{"type": "answer", "message": "Hi"}'; }
+                    public function getCandidates(): array { return []; }
+                };
+            }
+        };
+    }
+
+    public function testShouldRequestJsonOutputWhenTheModelSupportsIt(): void
+    {
+        $builders = [];
+        $models = 0;
+        $jsonSupported = true;
+        $factory = function () use (&$builders, &$jsonSupported) {
+            return $builders[] = $this->jsonBuilder($jsonSupported);
+        };
+        $client = new WordPressAiClient($factory, static function ($model) use (&$models) {
+            $models++;
+            return (object) ['id' => $model];
+        });
+        $this->assertSame('{"type": "answer", "message": "Hi"}', $client->complete($this->messages(), 'model'));
+        $this->assertCount(1, $builders);
+        $this->assertTrue($builders[0]->json);
+        $this->assertSame(1, $builders[0]->generations);
+
+        // Without JSON support the same model is used without JSON mode, and resolved only once.
+        $builders = [];
+        $jsonSupported = false;
+        $client->complete($this->messages(), 'model');
+        $this->assertCount(2, $builders);
+        $this->assertSame(0, $builders[0]->generations);
+        $this->assertFalse($builders[1]->json);
+        $this->assertSame(1, $builders[1]->generations);
+        $this->assertSame(2, $models);
     }
 
     public function testShouldPassTheSelectedProviderWithoutFallingBack(): void

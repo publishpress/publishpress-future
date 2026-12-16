@@ -93,30 +93,116 @@ class WorkflowDecompilerTest extends Unit
         $this->assertCount(4, $result['flow']['nodes']);
     }
 
-    public function test_should_reject_unsupported_settings_instead_of_losing_them(): void
+    /**
+     * Decompile, then compile the unchanged blueprint the way the editor chat does.
+     */
+    private function editRoundTrip(array $workflow, ?WorkflowDecompiler &$decompiler = null): array
     {
-        $workflow = $this->compile($this->blueprint());
-        foreach ([['postQuery', 'postId', [123]], ['postQuery', 'postStatus', ['private']]] as [$group, $key, $value]) {
-            $modified = $workflow;
-            $modified['flow']['nodes'][0]['data']['settings'][$group][$key] = $value;
-            try {
-                $this->roundTrip($modified);
-                $this->fail('Unsupported filter was discarded');
-            } catch (InvalidArgumentException $exception) {
-                $this->assertStringContainsString($key, $exception->getMessage());
-            }
-        }
-        $workflow['flow']['nodes'][1]['data']['settings']['schedule']['recurrence'] = 'repeat';
-        $this->expectException(InvalidArgumentException::class);
-        $this->roundTrip($workflow);
+        $decompiler = new WorkflowDecompiler();
+        $base = (new BlueprintParser())->parse($decompiler->decompile($workflow, $this->catalog(), $this->context()));
+        return [$base, (new WorkflowCompiler())->compile(
+            $base,
+            $this->catalog(),
+            $this->context(),
+            false,
+            $decompiler->getPreserved(),
+            $decompiler->getIdentities()
+        )];
     }
 
-    public function test_should_reject_mixed_expressions_unknown_nodes_cycles_and_disconnected_nodes(): void
+    private function assertSameBehavior(array $expected, array $actual): void
+    {
+        $settings = static fn(array $flow): array => array_map(
+            static fn(array $node): array => [$node['data']['name'], $node['data']['slug'], $node['data']['settings']],
+            array_column($flow['nodes'], null, 'id')
+        );
+        $edges = static function (array $flow): array {
+            $list = array_map(static fn(array $edge): string => implode('|', [$edge['source'], $edge['sourceHandle'],
+                $edge['target'], $edge['targetHandle']]), $flow['edges']);
+            sort($list);
+            return $list;
+        };
+        $this->assertEquals($settings($expected), $settings($actual));
+        $this->assertSame($edges($expected), $edges($actual));
+    }
+
+    public function test_should_keep_steps_with_unsupported_settings_unchanged_instead_of_failing(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        $cases = [
+            // A trigger post-status filter: the trigger is kept and still provides its event references.
+            [0, ['postQuery', 'postStatus'], ['private'], 'node_1'],
+            [0, ['postQuery', 'postId'], [123], 'node_1'],
+            // A repeating wait: kept, and its outputs stay available to later steps.
+            [1, ['schedule', 'recurrence'], 'repeat', 'node_2'],
+            // An email subject mixing text and a reference.
+            [3, ['subject', 'expression'], 'Post {{onPostPublish1.postAfter.title}}', 'node_4'],
+        ];
+        foreach ($cases as [$index, [$group, $key], $value, $label]) {
+            $modified = $workflow;
+            $modified['flow']['nodes'][$index]['data']['settings'][$group][$key] = $value;
+            [$base, $compiled] = $this->editRoundTrip($modified, $decompiler);
+            $this->assertArrayHasKey($label, $decompiler->getDegraded(), $label);
+            $this->assertSame([$label], array_keys($decompiler->getDegraded()));
+            $kept = $label === 'node_1' ? $base['trigger'] : $base['steps'][$index - 1];
+            $this->assertSame(['keep' => $label], $kept);
+            // Every other step stays editable.
+            $this->assertCount(3 - ($index === 0 ? 0 : 1), array_filter($base['steps'], static fn(array $step): bool => isset($step['type'])));
+            $this->assertSameBehavior($modified['flow'], $compiled['flow']);
+        }
+    }
+
+    public function test_should_keep_unknown_steps_and_the_steps_that_depend_on_them(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        $workflow['flow']['nodes'][1]['data']['name'] = 'unknown';
+        [$base, $compiled] = $this->editRoundTrip($workflow, $decompiler);
+        // The email reads the unknown step's output, which the language cannot name, so it is kept too.
+        $this->assertSame(['node_4'], array_keys($decompiler->getDegraded()));
+        $this->assertSame(['keep' => 'node_2'], $base['steps'][0]);
+        $this->assertSame('post.set_status', $base['steps'][1]['type']);
+        $this->assertSame(['keep' => 'node_4'], $base['steps'][2]);
+        $this->assertSameBehavior($workflow['flow'], $compiled['flow']);
+    }
+
+    public function test_should_edit_around_a_kept_trigger_and_refuse_to_update_it(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        $workflow['flow']['nodes'][0]['data']['settings']['postQuery']['postStatus'] = ['private'];
+        [$base] = $this->editRoundTrip($workflow, $decompiler);
+        $edited = (new WorkflowOperations())->apply($base, ['operations' => [
+            ['op' => 'update', 'id' => 'node_4', 'with' => ['subject' => 'Changed']],
+        ]]);
+        $result = (new WorkflowCompiler())->compile($edited, $this->catalog(), $this->context(), false,
+            $decompiler->getPreserved(), $decompiler->getIdentities());
+        $this->assertSame($workflow['flow']['nodes'][0], array_merge($result['flow']['nodes'][0],
+            ['position' => $workflow['flow']['nodes'][0]['position'],
+                'positionAbsolute' => $workflow['flow']['nodes'][0]['positionAbsolute']]));
+        $this->assertSame('Changed', $result['flow']['nodes'][3]['data']['settings']['subject']['expression']);
+        $this->assertSame(
+            ['variable' => $workflow['flow']['nodes'][0]['data']['slug'] . '.postAfter'],
+            $result['flow']['nodes'][2]['data']['settings']['post']
+        );
+        foreach (['node_1', 'trigger'] as $id) {
+            try {
+                (new WorkflowOperations())->apply($base, ['operations' => [
+                    ['op' => 'update', 'id' => $id, 'with' => ['post_types' => ['page']]],
+                ]]);
+                $this->fail('A kept trigger was edited');
+            } catch (InvalidArgumentException $exception) {
+                $this->assertStringContainsString('cannot be edited', $exception->getMessage());
+            }
+        }
+        $replaced = (new WorkflowOperations())->apply($base, ['operations' => [
+            ['op' => 'replace', 'id' => 'node_1', 'step' => ['type' => 'post.published', 'with' => ['post_types' => ['page']]]],
+        ]]);
+        $this->assertSame('post.published', $replaced['trigger']['type']);
+    }
+
+    public function test_should_reject_unsupported_topology(): void
     {
         $base = $this->compile($this->blueprint());
         $cases = [];
-        $case = $base; $case['flow']['nodes'][3]['data']['settings']['subject']['expression'] = 'Post {{custom.title}}'; $cases[] = $case;
-        $case = $base; $case['flow']['nodes'][1]['data']['name'] = 'unknown'; $cases[] = $case;
         $case = $base; $case['flow']['edges'][2]['target'] = $case['flow']['nodes'][1]['id']; $cases[] = $case;
         $case = $base; array_pop($case['flow']['edges']); $cases[] = $case;
         foreach ($cases as $case) {
@@ -129,6 +215,149 @@ class WorkflowDecompilerTest extends Unit
         }
     }
 
+    public function test_should_give_a_moved_step_a_new_identity(): void
+    {
+        $workflow = $this->compile($this->blueprint());
+        $decompiler = new WorkflowDecompiler();
+        $base = (new BlueprintParser())->parse($decompiler->decompile($workflow, $this->catalog(), $this->context()));
+        $ids = array_column($workflow['flow']['nodes'], 'id');
+        $compile = fn(array $blueprint): array => array_column((new WorkflowCompiler())->compile(
+            $blueprint,
+            $this->catalog(),
+            $this->context(),
+            false,
+            $decompiler->getPreserved(),
+            $decompiler->getIdentities()
+        )['flow']['nodes'], 'id');
+
+        // Unchanged positions, and steps added or removed around them, keep identities.
+        $this->assertSame($ids, $compile($base));
+        $added = $base;
+        array_splice($added['steps'], 1, 0, [['type' => 'wait', 'with' => ['for' => '1 day']]]);
+        $this->assertSame([$ids[0], $ids[1], $ids[2], $ids[3]], array_values(array_intersect($compile($added), $ids)));
+
+        // A wait moved after the status change would otherwise resume its scheduled actions at the new place.
+        $moved = $base;
+        $moved['steps'] = [$base['steps'][1], $base['steps'][0], $this->email()];
+        $result = $compile($moved);
+        $this->assertSame($ids[2], $result[1]);
+        $this->assertNotContains($ids[1], $result);
+
+        // Moving a step into a branch also gives it a new identity.
+        $branched = $base;
+        $branched['steps'] = [['id' => 'check', 'if' => ['left' => ['ref' => 'event.post.type'], 'op' => 'eq', 'right' => 'post'],
+            'then' => [$base['steps'][0]], 'else' => []], $base['steps'][1], $this->email()];
+        $this->assertNotContains($ids[1], $compile($branched));
+    }
+
+    /**
+     * A workflow with a step before a wait, and a condition and an email after it, as the editor chat sees it.
+     *
+     * @return array{array<string, mixed>, WorkflowDecompiler, array<string, mixed>}
+     */
+    private function waitWorkflow(bool $keepWait = false): array
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'post.set_status', 'with' => ['post' => ['ref' => 'event.post'], 'status' => 'draft']],
+            ['type' => 'wait', 'with' => ['for' => '7 days']],
+            ['if' => ['left' => ['ref' => 'event.post.type'], 'op' => 'eq', 'right' => 'post'],
+                'then' => [$this->email('Branch')], 'else' => []],
+            $this->email('After'),
+        ];
+        $workflow = $this->compile($blueprint);
+        if ($keepWait) {
+            // Settings the language cannot regenerate: the wait is carried through as a {keep} entry.
+            $workflow['flow']['nodes'][2]['data']['settings']['schedule']['recurrence'] = 'repeat';
+        }
+        $decompiler = new WorkflowDecompiler();
+        $base = (new BlueprintParser())->parse($decompiler->decompile($workflow, $this->catalog(), $this->context()));
+        return [$base, $decompiler, $workflow];
+    }
+
+    /**
+     * Compile an edited blueprint and list the blueprint ids whose native identity survived.
+     *
+     * @return list<string>
+     */
+    private function survivors(array $blueprint, WorkflowDecompiler $decompiler, ?array &$flow = null): array
+    {
+        $identities = $decompiler->getIdentities();
+        $flow = (new WorkflowCompiler())->compile($blueprint, $this->catalog(), $this->context(), false,
+            $decompiler->getPreserved(), $identities)['flow'];
+        $ids = array_column($flow['nodes'], 'id');
+        $oldSlugs = array_column($identities, 'slug');
+        foreach ($flow['nodes'] as $node) {
+            if (! in_array($node['id'], array_column($identities, 'id'), true)) {
+                // A new identity never takes an old id or slug, so nothing scheduled for the old step finds it.
+                $this->assertNotContains($node['data']['slug'], $oldSlugs);
+            }
+        }
+        $survivors = [];
+        foreach ($identities as $label => $identity) {
+            if (in_array($identity['id'], $ids, true)) {
+                $survivors[] = $label;
+            }
+        }
+        sort($survivors);
+        return $survivors;
+    }
+
+    public function test_should_give_a_wait_a_new_identity_when_an_existing_step_crosses_it(): void
+    {
+        foreach ([false, true] as $keepWait) {
+            [$base, $decompiler] = $this->waitWorkflow($keepWait);
+            [$status, $wait, $condition, $after] = $base['steps'];
+            $label = static fn(array $step): string => $step['id'] ?? $step['keep'];
+            $all = array_keys($decompiler->getIdentities());
+            sort($all);
+            $without = static fn(array $step): array => array_values(array_diff($all, [$label($step)]));
+            $this->assertSame($keepWait ? ['keep' => $label($wait)] : 'wait', $keepWait ? $wait : $wait['type']);
+            $blueprint = static fn(array $steps): array => ['steps' => $steps] + $base;
+            $case = $keepWait ? 'kept wait: ' : 'wait: ';
+
+            $this->assertSame($all, $this->survivors($base, $decompiler), $case . 'unchanged');
+            // A → Wait → B becomes Wait → A → B: runs paused at the wait already ran A.
+            $this->assertSame($without($wait), $this->survivors($blueprint([$wait, $status, $condition, $after]), $decompiler), $case . 'earlier');
+            // Moved later, across a condition: runs paused at the wait would run the condition and its branch again.
+            $this->assertSame($without($wait), $this->survivors($blueprint([$status, $condition, $wait, $after]), $decompiler), $case . 'later');
+            // Moved into a branch.
+            $branched = $condition;
+            $branched['then'] = [$wait, ...$condition['then']];
+            $this->assertSame($without($wait), $this->survivors($blueprint([$status, $branched, $after]), $decompiler), $case . 'into a branch');
+            // Unrelated neighbours inserted or removed move nothing.
+            $this->assertSame($all, $this->survivors($blueprint([$status, $this->email('New'), $wait, $condition, $this->email('Also new'), $after]), $decompiler), $case . 'inserted');
+            $this->assertSame($without($status), $this->survivors($blueprint([$wait, $condition, $after]), $decompiler), $case . 'removed');
+
+            // The same move expressed as operations: remove the wait, then add it again earlier under its old id.
+            $moved = (new WorkflowOperations())->apply($base, ['operations' => [
+                ['op' => 'remove', 'id' => $label($wait)],
+                ['op' => 'add', 'after' => 'trigger', 'step' => $wait],
+            ]]);
+            $this->assertSame($without($wait), $this->survivors($moved, $decompiler, $flow), $case . 'operations');
+            if ($keepWait) {
+                // The kept wait still has its unchanged settings, under its new identity.
+                $node = $flow['nodes'][1];
+                $this->assertSame('repeat', $node['data']['settings']['schedule']['recurrence']);
+                $this->assertStringStartsWith('scheduleDelay', $node['data']['slug']);
+            }
+        }
+    }
+
+    public function test_should_keep_identities_of_steps_a_moved_step_did_not_cross(): void
+    {
+        [$base, $decompiler] = $this->waitWorkflow();
+        [$status, $wait, $condition, $after] = $base['steps'];
+        $all = array_keys($decompiler->getIdentities());
+        sort($all);
+        // Swapping the condition and the last email moves one of them, never the wait or the steps before it.
+        $survivors = $this->survivors(['steps' => [$status, $wait, $after, $condition]] + $base, $decompiler);
+        $this->assertCount(count($all) - 1, $survivors);
+        foreach ([$base['trigger']['id'], $status['id'], $wait['id'], $condition['then'][0]['id']] as $label) {
+            $this->assertContains($label, $survivors);
+        }
+    }
+
     public function test_should_preserve_cart_event_references_and_enforce_pro_availability(): void
     {
         $blueprint = $this->blueprint();
@@ -137,8 +366,13 @@ class WorkflowDecompilerTest extends Unit
             'then' => [$this->email()], 'else' => []]];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
-        $this->expectException(InvalidArgumentException::class);
-        (new WorkflowDecompiler())->decompile($workflow, $this->catalog(false), $this->context());
+        // Without Pro the condition cannot be edited, so it is carried through unchanged.
+        $decompiler = new WorkflowDecompiler();
+        $free = (new BlueprintParser())->parse(
+            $decompiler->decompile($workflow, $this->catalog(false), $this->context())
+        );
+        $this->assertSame(['keep' => 'node_2'], $free['steps'][0]);
+        $this->assertSame(['node_2'], array_keys($decompiler->getPreserved()));
     }
 
     public function test_should_keep_native_ids_and_slugs_of_unchanged_steps_after_an_edit(): void

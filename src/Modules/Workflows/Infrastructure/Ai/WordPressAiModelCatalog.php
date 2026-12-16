@@ -90,14 +90,15 @@ class WordPressAiModelCatalog
      * Validate several submitted selections with one catalog lookup, dropping unknown values.
      *
      * @param list<string> $values
+     * @param array<string, mixed>|null $models A getModels() result to reuse, so one save discovers models once.
      * @return list<array{provider: string, model: string, label: string, providerLabel: string}>
      * @since 4.13.0
      */
-    public function findSelections(array $values): array
+    public function findSelections(array $values, ?array $models = null): array
     {
         $wanted = array_flip(array_filter($values, static fn($value): bool => is_string($value) && strlen($value) <= 2048));
         $found = [];
-        foreach ($this->getModels()['providers'] as $provider) {
+        foreach (($models ?? $this->getModels())['providers'] ?? [] as $provider) {
             foreach ($provider['models'] as $model) {
                 if (isset($wanted[$model['value']])) {
                     $found[] = ['provider' => $provider['id'], 'model' => $model['id'], 'label' => $model['label'],
@@ -111,15 +112,16 @@ class WordPressAiModelCatalog
     /**
      * Validate submitted selections against currently available metadata.
      *
+     * @param array<string, mixed>|null $models A getModels() result to reuse, so one save discovers models once.
      * @return array{provider: string, model: string}|null
      * @since 4.13.0
      */
-    public function findSelection(string $value): ?array
+    public function findSelection(string $value, ?array $models = null): ?array
     {
         if (strlen($value) > 2048) {
             return null;
         }
-        foreach ($this->getModels()['providers'] as $provider) {
+        foreach (($models ?? $this->getModels())['providers'] ?? [] as $provider) {
             foreach ($provider['models'] as $model) {
                 if ($model['value'] === $value) {
                     return ['provider' => $provider['id'], 'model' => $model['id']];

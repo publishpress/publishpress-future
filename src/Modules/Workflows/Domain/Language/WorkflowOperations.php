@@ -52,11 +52,12 @@ class WorkflowOperations
         $this->only($document, ['operations', 'title', 'description'], 'operations');
         $operations = $document['operations'] ?? null;
         if (
-            ! is_array($operations) || ! array_is_list($operations) || $operations === []
+            ! is_array($operations) || ! array_is_list($operations)
             || count($operations) > self::MAX_OPERATIONS
         ) {
-            $this->fail('operations', 'expected 1-' . self::MAX_OPERATIONS . ' operations');
+            $this->fail('operations', 'expected 0-' . self::MAX_OPERATIONS . ' operations');
         }
+        $original = $blueprint;
         foreach ($operations as $index => $operation) {
             $at = 'operations[' . $index . ']';
             if (! is_array($operation) || array_is_list($operation)) {
@@ -72,7 +73,7 @@ class WorkflowOperations
         }
         foreach (['title', 'description'] as $field) {
             if (array_key_exists($field, $document)) {
-                // A null description clears it; a title cannot be cleared.
+                // A null description clears it; a title cannot be cleared. The compiler validates the text.
                 if ($document[$field] === null) {
                     if ($field === 'description') {
                         unset($blueprint['description']);
@@ -81,6 +82,11 @@ class WorkflowOperations
                 }
                 $blueprint[$field] = $document[$field];
             }
+        }
+        if ($operations === [] && $blueprint === $original) {
+            // Renaming the workflow or changing its description needs no step operations, but a change must change something.
+            $this->fail('operations', 'expected 1-' . self::MAX_OPERATIONS
+                . ' operations, or a new title or description');
         }
         return $blueprint;
     }
@@ -146,6 +152,9 @@ class WorkflowOperations
             $this->fail($at . '.with', 'expected parameter mapping');
         }
         if ($this->isTrigger($blueprint, $operation['id'] ?? null)) {
+            if (isset($blueprint['trigger']['keep'])) {
+                $this->fail($at . '.id', 'this existing trigger cannot be edited by AI; replace it instead');
+            }
             $node = &$blueprint['trigger'];
             $key = 'with';
         } else {
@@ -303,7 +312,7 @@ class WorkflowOperations
     {
         $id = (string) $id;
         if ($this->isTrigger($blueprint, $id)) {
-            $id = (string) ($blueprint['trigger']['id'] ?? 'trigger');
+            $id = (string) ($blueprint['trigger']['id'] ?? $blueprint['trigger']['keep'] ?? 'trigger');
             return ['kind' => 'trigger', 'label' => $this->labels[$id] ?? $id];
         }
         $node = $this->reference($blueprint, $this->find($blueprint, $id, 'operations'));
@@ -313,7 +322,8 @@ class WorkflowOperations
     /** @param array<string, mixed> $blueprint @since 4.13.0 */
     private function isTrigger(array $blueprint, mixed $id): bool
     {
-        return is_string($id) && ($id === 'trigger' || $id === ($blueprint['trigger']['id'] ?? null));
+        return is_string($id)
+            && ($id === 'trigger' || $id === ($blueprint['trigger']['id'] ?? $blueprint['trigger']['keep'] ?? null));
     }
 
     /** @return array<string, mixed> @since 4.13.0 */

@@ -25,7 +25,6 @@ module.exports = {
         workflowsListCancelAction: "./assets/jsx/workflows-list/cancel-action/index.jsx",
         workflowsListStatusChange: "./assets/jsx/workflows-list/status-change/index.jsx",
         workflowsListCopyWorkflow: "./assets/jsx/workflows-list/copy-workflow/index.jsx",
-        workflowsListCreateWithAi: "./assets/jsx/workflows-list/create-with-ai/index.jsx"
     },
     output: {
         path: path.join(__dirname, "assets", "js"),

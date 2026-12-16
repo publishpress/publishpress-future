@@ -47,6 +47,8 @@ export function AiChatProvider({ children }) {
     const [error, setError] = useState('');
     const [revert, setRevert] = useState(null);
     const [model, setModelState] = useState(initialModel);
+    // The unsent message, kept here for this page only (never stored), so it survives closing the sidebar.
+    const [draft, setDraft] = useState('');
     const controller = useRef(null);
     const nextId = useRef(1);
     const generation = useRef(0);
@@ -110,6 +112,7 @@ export function AiChatProvider({ children }) {
                 summary: typeof response.summary === 'string' ? response.summary : '',
                 proposal: { workflow: response, base: content(base), status: 'pending' },
             });
+            return true;
         } catch (failure) {
             if (requestGeneration !== generation.current) {
                 // The conversation was reset while this request was running.
@@ -121,7 +124,8 @@ export function AiChatProvider({ children }) {
         } finally {
             setBusy(false);
         }
-        return true;
+        // The request failed or was cancelled, so the caller keeps the user's text.
+        return false;
     };
 
     const apply = (id) => {
@@ -174,10 +178,11 @@ export function AiChatProvider({ children }) {
     };
 
     const value = useMemo(() => ({
-        messages, busy, error, workflow, model, setModel, models: modelOptions(), canUndo: !!revert && content(workflow) === revert.applied,
+        messages, busy, error, workflow, model, setModel, draft, setDraft,
+        models: modelOptions(), canUndo: !!revert && content(workflow) === revert.applied,
         send, apply, discard, undo, reset, cancel: () => controller.current?.abort(),
         dismissError: () => setError(''),
-    }), [messages, busy, error, workflow, revert, model]);
+    }), [messages, busy, error, workflow, revert, model, draft]);
 
     return <AiChatContext.Provider value={value}>{children}</AiChatContext.Provider>;
 }

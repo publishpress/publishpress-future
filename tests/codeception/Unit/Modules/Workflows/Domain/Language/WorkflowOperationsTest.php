@@ -68,6 +68,33 @@ class WorkflowOperationsTest extends Unit
         }
     }
 
+    public function test_should_accept_metadata_only_changes_and_reject_empty_ones(): void
+    {
+        $blueprint = $this->blueprint() + ['description' => 'Old'];
+        $renamed = (new WorkflowOperations())->apply($blueprint, ['operations' => [], 'title' => 'Big orders']);
+        $this->assertSame('Big orders', $renamed['title']);
+        $this->assertSame($blueprint['steps'], $renamed['steps']);
+        $this->assertSame($blueprint['trigger'], $renamed['trigger']);
+        $this->assertSame('Old', $renamed['description']);
+
+        $cleared = (new WorkflowOperations())->apply($blueprint, ['operations' => [], 'description' => null]);
+        $this->assertArrayNotHasKey('description', $cleared);
+        $this->assertSame($blueprint['steps'], $cleared['steps']);
+
+        foreach ([['operations' => []], ['operations' => [], 'title' => 'Orders'], ['operations' => [], 'title' => null],
+            ['operations' => [], 'description' => 'Old'], ['title' => 'New']] as $document) {
+            try {
+                (new WorkflowOperations())->apply($blueprint, $document);
+                $this->fail('An empty change was accepted: ' . json_encode($document));
+            } catch (InvalidArgumentException $exception) {
+                $this->assertStringStartsWith('operations:', $exception->getMessage());
+            }
+        }
+        // Clearing an absent description changes nothing either.
+        $this->expectException(InvalidArgumentException::class);
+        (new WorkflowOperations())->apply($this->blueprint(), ['operations' => [], 'description' => null]);
+    }
+
     public function test_should_replace_the_trigger_and_report_the_change(): void
     {
         $operations = new WorkflowOperations();

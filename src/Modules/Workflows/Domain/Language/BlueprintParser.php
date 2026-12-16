@@ -22,13 +22,23 @@ class BlueprintParser
 {
     public const MAX_BYTES = 32768;
 
+    /** Input that starts with "{" is strict JSON; anything else is YAML. */
+    public const FORMAT_AUTO = 'auto';
+
+    /** Strict JSON only, for text a model was asked to write as JSON or that was serialized with json_encode(). */
+    public const FORMAT_JSON = 'json';
+
+    /** YAML only, which includes a top-level YAML flow mapping such as "{title: One}". */
+    public const FORMAT_YAML = 'yaml';
+
     /**
-     * Models write JSON. YAML blueprints are still accepted for existing fixtures and saved prompts.
+     * Models write JSON. YAML blueprints are still accepted for existing fixtures and saved prompts. JSON is never
+     * repaired by the more lenient YAML parser: a JSON reply with a trailing comma is an error, not a workflow.
      *
      * @return array<string, mixed>
      * @since 4.13.0
      */
-    public function parse(string $yaml): array
+    public function parse(string $yaml, string $format = self::FORMAT_AUTO): array
     {
         if (strlen($yaml) > self::MAX_BYTES) {
             throw new InvalidArgumentException('blueprint: maximum size is 32768 bytes');
@@ -37,33 +47,30 @@ class BlueprintParser
         if (str_starts_with($yaml, "\xEF\xBB\xBF")) {
             $yaml = substr($yaml, 3);
         }
-        if (str_starts_with(ltrim($yaml), '{')) {
+        if (
+            $format === self::FORMAT_JSON
+            || ($format === self::FORMAT_AUTO && str_starts_with(ltrim($yaml), '{'))
+        ) {
             try {
                 $value = json_decode($yaml, true, 32, JSON_THROW_ON_ERROR);
             } catch (\JsonException $exception) {
-                $jsonError = $exception->getMessage();
+                throw new InvalidArgumentException('blueprint: invalid JSON: ' . $exception->getMessage(), 0, $exception);
             }
-            if (isset($value)) {
-                if (! is_array($value) || array_is_list($value)) {
-                    throw new InvalidArgumentException('blueprint: expected a mapping');
-                }
-                return $value;
+            if (! is_array($value) || array_is_list($value)) {
+                throw new InvalidArgumentException('blueprint: expected a mapping');
             }
+            return $value;
         }
-        try {
-            $this->rejectYamlConstructs($yaml);
-        } catch (InvalidArgumentException $exception) {
-            throw isset($jsonError) ? new InvalidArgumentException('blueprint: invalid JSON: ' . $jsonError) : $exception;
+        if ($format !== self::FORMAT_YAML && $format !== self::FORMAT_AUTO) {
+            throw new InvalidArgumentException('blueprint: unknown format ' . $format);
         }
+
+        $this->rejectYamlConstructs($yaml);
 
         try {
             $value = (new Parser(32, 0))->parse($yaml, Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE);
         } catch (ParseException $exception) {
-            throw new InvalidArgumentException(
-                'blueprint: ' . (isset($jsonError) ? 'invalid JSON: ' . $jsonError : $exception->getMessage()),
-                0,
-                $exception
-            );
+            throw new InvalidArgumentException('blueprint: ' . $exception->getMessage(), 0, $exception);
         }
 
         if (! is_array($value) || array_is_list($value)) {

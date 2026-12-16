@@ -95,6 +95,15 @@
 .future-ai-proposal ol {
     margin: 8px 0 4px 20px;
 }
+.future-ai-proposal__fields {
+    margin: 4px 0 4px 16px;
+    color: #50575e;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+.future-ai-proposal .components-notice {
+    margin: 4px 0;
+}
 .future-ai-proposal.is-discarded,
 .future-ai-proposal.is-superseded,
 .future-ai-proposal.is-reverted {

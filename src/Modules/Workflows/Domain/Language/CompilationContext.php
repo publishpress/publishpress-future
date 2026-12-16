@@ -101,10 +101,20 @@ class CompilationContext
         return array_values(array_unique($values));
     }
 
+    /**
+     * WordPress bookkeeping statuses are never workflow targets, even when a caller lists them.
+     *
+     * @since 4.13.0
+     */
+    public static function isInternalStatus(string $status): bool
+    {
+        return in_array($status, ['auto-draft', 'inherit'], true) || str_starts_with($status, 'request-');
+    }
+
     /** @since 4.13.0 */
     public function status(mixed $value): string
     {
-        if (! is_string($value) || ! in_array($value, $this->postStatuses, true)) {
+        if (! is_string($value) || ! in_array($value, $this->postStatuses, true) || self::isInternalStatus($value)) {
             $this->fail('status', 'unknown post status');
         }
         return $value;

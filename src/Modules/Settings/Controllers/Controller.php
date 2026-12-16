@@ -353,15 +353,20 @@ class Controller implements InitializableInterface
      */
     private function saveAiWorkflowSettings(): void
     {
-        $this->saveAiWorkflowModel();
-        $this->saveAiWorkflowAllowedModels();
+        // Model discovery may query every connected provider, so one save looks the catalog up at most once.
+        $models = null;
+        $catalog = function () use (&$models): array {
+            return $models ??= $this->aiModels->getModels();
+        };
+        $this->saveAiWorkflowModel($catalog);
+        $this->saveAiWorkflowAllowedModels($catalog);
     }
 
 
     /**
      * @since 4.13.0
      */
-    private function saveAiWorkflowModel(): void
+    private function saveAiWorkflowModel(\Closure $catalog): void
     {
         // Nonce is checked in processFormSubmission(); findSelection() validates the exact catalog value.
         // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -371,13 +376,14 @@ class Controller implements InitializableInterface
         if ($selection === '') {
             return;
         }
-        $model = $this->aiModels->findSelection($selection);
+        $models = $catalog();
+        $model = $this->aiModels->findSelection($selection, $models);
         if ($model === null) {
             return;
         }
         $this->settings->setAiWorkflowModel($model['model']);
         $this->settings->setAiWorkflowProvider($model['provider']);
-        $details = $this->aiModels->findSelections([$selection])[0] ?? null;
+        $details = $this->aiModels->findSelections([$selection], $models)[0] ?? null;
         if ($details !== null) {
             $this->settings->setAiWorkflowModelMeta($details);
         }
@@ -388,7 +394,7 @@ class Controller implements InitializableInterface
      *
      * @since 4.13.0
      */
-    private function saveAiWorkflowAllowedModels(): void
+    private function saveAiWorkflowAllowedModels(\Closure $catalog): void
     {
         // Nonce is checked in processFormSubmission(); every value is validated against the catalog.
         // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -396,10 +402,62 @@ class Controller implements InitializableInterface
         if (! isset($_POST['future-ai-workflow-allowed-models-loaded'])) {
             return;
         }
-        $values = isset($_POST['future-ai-workflow-allowed-models']) && is_array($_POST['future-ai-workflow-allowed-models'])
-            ? array_values(array_filter(wp_unslash($_POST['future-ai-workflow-allowed-models']), 'is_string')) : [];
+        $list = static fn(string $field): array => isset($_POST[$field]) && is_array($_POST[$field])
+            ? array_values(array_filter(wp_unslash($_POST[$field]), 'is_string')) : [];
+        $values = $list('future-ai-workflow-allowed-models');
+        // Providers the browser listed, and providers whose models it could not load and so did not show.
+        $shown = isset($_POST['future-ai-workflow-allowed-models-providers'])
+            ? $list('future-ai-workflow-allowed-models-providers') : null;
+        $hidden = $list('future-ai-workflow-allowed-models-failed');
         // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-        $this->settings->setAiWorkflowAllowedModels($values === [] ? [] : $this->aiModels->findSelections($values));
+        $this->settings->setAiWorkflowAllowedModels(
+            $this->mergeAllowedModels($catalog(), $values, $shown, $hidden)
+        );
+    }
+
+    /**
+     * New choices must exist in the catalog now. Saved choices of a provider that could not be checked, in the
+     * browser or during this save, are kept: a model list that failed to load cannot express a removal. A saved
+     * model of a provider the browser listed but this save cannot reach is kept only while it is still checked.
+     *
+     * @param array<string, mixed> $catalog A getModels() result.
+     * @param list<string> $values Submitted selection values.
+     * @param list<string>|null $shown Providers the browser listed; null for a form that does not say.
+     * @param list<string> $hidden Providers the browser could not load.
+     * @return list<array{provider: string, model: string, label: string, providerLabel: string}>
+     * @since 4.13.0
+     */
+    private function mergeAllowedModels(array $catalog, array $values, ?array $shown, array $hidden): array
+    {
+        $unreachable = array_flip(array_filter((array) ($catalog['failedProviders'] ?? []), 'is_string'));
+        $listed = $shown ?? array_column((array) ($catalog['providers'] ?? []), 'id');
+        // Only models of providers the browser showed can have been chosen there.
+        $allowed = array_values(array_filter(
+            $values === [] ? [] : $this->aiModels->findSelections($values, $catalog),
+            static fn(array $item): bool => in_array($item['provider'], $listed, true)
+        ));
+        $checked = array_flip($values);
+        $hiddenStill = [];
+        foreach ($this->settings->getAiWorkflowAllowedModels() as $item) {
+            $provider = $item['provider'];
+            $value = WordPressAiModelCatalog::selectionValue($provider, $item['model']);
+            if (isset($unreachable[$provider])) {
+                if (! in_array($provider, $listed, true) || isset($checked[$value])) {
+                    $allowed[] = $item;
+                }
+            } elseif (in_array($provider, $hidden, true) && ! in_array($provider, $listed, true)) {
+                $hiddenStill[] = $value;
+            }
+        }
+        if ($hiddenStill !== []) {
+            // The provider answers now, so its saved models are kept only if they still exist.
+            array_push($allowed, ...$this->aiModels->findSelections($hiddenStill, $catalog));
+        }
+        $unique = [];
+        foreach ($allowed as $item) {
+            $unique[$item['provider'] . "\n" . $item['model']] ??= $item;
+        }
+        return array_values($unique);
     }
 
 

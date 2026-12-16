@@ -58,6 +58,47 @@ function CopyButton({ text, label, disabled = false, className = 'future-ai-mess
 
 const stepName = ({ name, slug }) => (slug ? `${name} (${slug})` : name);
 
+// Readable names for native settings; other settings show their key.
+const FIELD_LABELS = {
+    recipient: () => __('Recipient', 'post-expirator'),
+    subject: () => __('Subject', 'post-expirator'),
+    message: () => __('Message', 'post-expirator'),
+    newStatus: () => __('New status', 'post-expirator'),
+    post: () => __('Post', 'post-expirator'),
+    postQuery: () => __('Posts', 'post-expirator'),
+    schedule: () => __('Wait', 'post-expirator'),
+    conditions: () => __('Condition', 'post-expirator'),
+    follows: () => __('Runs after', 'post-expirator'),
+    title: () => __('Title', 'post-expirator'),
+    description: () => __('Description', 'post-expirator'),
+};
+const fieldLabel = (name) => (FIELD_LABELS[name] ? FIELD_LABELS[name]() : name);
+const text = (value) => (typeof value === 'string' ? value : '');
+const fieldsOf = (change) => (Array.isArray(change.fields) ? change.fields : [])
+    .filter((field) => field && typeof field.name === 'string');
+const newRecipients = (change) => (Array.isArray(change.newRecipients) ? change.newRecipients : [])
+    .filter((recipient) => recipient && typeof recipient.address === 'string');
+
+// Before and after values come from the compiled workflows on the server, not from the model's summary.
+function describeField(field) {
+    const empty = __('(empty)', 'post-expirator');
+    if (field.before === undefined) {
+        /* translators: 1: setting name, 2: new value. */
+        return sprintf(__('%1$s: %2$s', 'post-expirator'), fieldLabel(field.name), text(field.after) || empty);
+    }
+    /* translators: 1: setting name, 2: current value, 3: proposed value. */
+    return sprintf(__('%1$s: %2$s → %3$s', 'post-expirator'), fieldLabel(field.name),
+        text(field.before) || empty, text(field.after) || empty);
+}
+
+function describeRecipient(recipient) {
+    return recipient.external
+        /* translators: %s: email address. */
+        ? sprintf(__('New recipient outside this site: %s', 'post-expirator'), recipient.address)
+        /* translators: %s: email address. */
+        : sprintf(__('New recipient: %s', 'post-expirator'), recipient.address);
+}
+
 function describeChange(change) {
     switch (change.op) {
         case 'add':
@@ -69,6 +110,11 @@ function describeChange(change) {
         case 'remove':
             /* translators: %s: step name and editor name. */
             return sprintf(__('Remove %s', 'post-expirator'), stepName(change));
+        case 'connect':
+            /* translators: %s: step name and editor name. */
+            return sprintf(__('Reconnect %s', 'post-expirator'), stepName(change));
+        case 'workflow':
+            return __('Change the workflow title or description', 'post-expirator');
         default:
             return __('Change how the steps are connected', 'post-expirator');
     }
@@ -81,7 +127,11 @@ function transcript(messages) {
         const changes = message.proposal?.workflow?.changes;
         const lines = [message.summary || message.content];
         if (Array.isArray(changes)) {
-            changes.forEach((change) => lines.push(`- ${describeChange(change)}`));
+            changes.forEach((change) => {
+                lines.push(`- ${describeChange(change)}`);
+                fieldsOf(change).forEach((field) => lines.push(`  ${describeField(field)}`));
+                newRecipients(change).forEach((recipient) => lines.push(`  ! ${describeRecipient(recipient)}`));
+            });
         }
         if (message.proposal) {
             lines.push(`(${message.proposal.status})`);
@@ -103,7 +153,16 @@ function Proposal({ message, chat }) {
         <strong>{proposal.workflow.title}</strong>
         {changes
             ? (changes.length
-                ? <ul>{changes.map((change, index) => <li key={index}>{describeChange(change)}</li>)}</ul>
+                ? <ul>{changes.map((change, index) => <li key={index}>
+                    {describeChange(change)}
+                    {fieldsOf(change).length > 0 && <ul className="future-ai-proposal__fields">
+                        {fieldsOf(change).map((field) => <li key={field.name}>{describeField(field)}</li>)}
+                    </ul>}
+                    {newRecipients(change).map((recipient) => <Notice key={recipient.address}
+                        status={recipient.external ? 'warning' : 'info'} isDismissible={false}>
+                        {describeRecipient(recipient)}
+                    </Notice>)}
+                </li>)}</ul>
                 : <p>{__('This proposal does not change the workflow.', 'post-expirator')}</p>)
             : <ol>{nodes.map((node) => <li key={node.id}>{node.data.label || node.data.name}</li>)}</ol>}
         <p className="future-ai-proposal__meta">{sprintf(
@@ -153,7 +212,8 @@ function ChatSettings({ chat }) {
 
 export function AiAssistantSidebar() {
     const chat = useAiChat();
-    const [prompt, setPrompt] = useState('');
+    // The draft lives in the chat provider, so closing and reopening the sidebar keeps it.
+    const { draft: prompt, setDraft: setPrompt } = chat;
     const log = useRef(null);
     const input = useRef(null);
     const { disableFeature } = useDispatch(editorStore);
@@ -164,8 +224,9 @@ export function AiAssistantSidebar() {
         if (log.current) log.current.scrollTop = log.current.scrollHeight;
     }, [chat.messages, chat.busy, chat.error]);
 
-    const submit = async (text) => {
-        if (await chat.send(text)) setPrompt('');
+    // Only a sent draft is cleared; a failed or cancelled request keeps it, and suggestions leave it alone.
+    const submit = async (text, fromComposer = true) => {
+        if (await chat.send(text) && fromComposer) setPrompt('');
     };
     const onKeyDown = (event) => {
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -195,7 +256,7 @@ export function AiAssistantSidebar() {
                     ? __('Describe the workflow you want and I will build it on the canvas.', 'post-expirator')
                     : __('Ask me to change, explain or fix this workflow.', 'post-expirator')}</p>
                 {suggestions.map((text) => <Button key={text} variant="secondary" disabled={chat.busy}
-                    onClick={() => submit(text)}>{text}</Button>)}
+                    onClick={() => submit(text, false)}>{text}</Button>)}
             </div>}
             {chat.messages.map((message) => <div key={message.id} className={`future-ai-message is-${message.role}`}>
                 <div className="future-ai-message__bubble">{message.proposal

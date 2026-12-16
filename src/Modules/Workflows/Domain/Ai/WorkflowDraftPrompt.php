@@ -17,17 +17,16 @@ use PublishPress\Future\Modules\Workflows\Domain\Language\StepCatalog;
 
 class WorkflowDraftPrompt
 {
-    /**
-     * @param array<string, array<string, mixed>> $catalog
-     * @param array<string, list<string>> $siteValues
-     * @return list<array{role: string, content: string}>
-     * @since 4.13.0
-     */
-    public function messages(string $description, array $catalog, array $siteValues = []): array
-    {
-        $specification = <<<'SPEC'
+    private const CREATE_INTRO = <<<'INTRO'
 Convert the user's description into one workflow blueprint for the PublishPress Future workflow editor. A strict compiler checks the blueprint against the contracts below and rejects anything outside them, so an invalid blueprint reaches the user as an error, not a workflow.
 Output: exactly one JSON workflow blueprint object, without Markdown fences or commentary. It must be valid JSON: double-quoted keys and strings, no comments, no trailing commas.
+INTRO;
+
+    private const EDIT_INTRO = <<<'INTRO'
+You help users build and edit workflows in the PublishPress Future workflow editor. Workflows are written as JSON blueprints in the language below. A strict compiler checks every blueprint and operation against the contracts listed at the end and rejects anything outside them.
+INTRO;
+
+    private const LANGUAGE = <<<'LANGUAGE'
 
 Structure:
 - Root keys: version: 1, title (1-120 bytes), trigger, steps (nonempty sequence). Optional description (1-300 bytes).
@@ -43,13 +42,23 @@ References and text:
 - A reference must come from the trigger or from an earlier step in the same sequence or an enclosing one. Outputs created in a branch are not available in sibling branches or after the if.
 - A text field (such as an email subject or message) takes either plain text or exactly one {ref: name}. Text cannot embed references, so do not mix text and references, use lists or placeholders in one field.
 - If the request needs an integration trigger that is not listed, do not substitute a post trigger: it would run at the wrong time.
+LANGUAGE;
+
+    private const CONDITIONS = <<<'CONDITIONS'
 
 Conditions (only when an "if" contract is available):
 - Syntax: {if: {left: {ref: scalar}, op: eq, right: value}, then: [...], else: [...]}.
 - The if mapping contains exactly left, op, right; do not wrap it in condition, conditions or with. then and else are siblings of if.
 - Operators: eq, neq, gt, gte, lt, lte. Right must match the type of the left reference, or be a reference of that type.
 - Either branch may be empty or omitted. Steps after an if are the shared continuation and run once after the chosen branch.
+CONDITIONS;
+
+    private const RULES = <<<'RULES'
+
 - A wait needs a subsequent step. A condition needs at least one branch step or a shared continuation; an empty branch may end the workflow.
+RULES;
+
+    private const EXAMPLES = <<<'EXAMPLES'
 
 Sequence example:
 {"version": 1, "title": "Review old posts",
@@ -70,9 +79,9 @@ Conditional example (only when if is available):
      "then": [{"type": "email.send", "with": {"to": {"ref": "site.admin_email"}, "subject": "Page published", "message": "Please review."}}],
      "else": []}]},
   {"type": "email.send", "with": {"to": {"ref": "site.admin_email"}, "subject": "Review complete", "message": "Review finished."}}]}
-SPEC;
-        if (isset($catalog['cart.order_created'], $catalog['if'])) {
-            $specification .= <<<'CART'
+EXAMPLES;
+
+    private const CART_EXAMPLE = <<<'CART'
 
 PublishPress Cart order amount example (decimal strings must be quoted):
 {"version": 1, "title": "Notify admin of large Cart orders",
@@ -82,6 +91,21 @@ PublishPress Cart order amount example (decimal strings must be quoted):
    "then": [{"type": "email.send", "with": {"to": {"ref": "site.admin_email"}, "subject": "Large order", "message": "A Cart order over 100 was created."}}],
    "else": []}]}
 CART;
+
+    /**
+     * Messages for creating one workflow from a description.
+     *
+     * @param array<string, array<string, mixed>> $catalog
+     * @param array<string, list<string>> $siteValues
+     * @return list<array{role: string, content: string}>
+     * @since 4.13.0
+     */
+    public function messages(string $description, array $catalog, array $siteValues = []): array
+    {
+        $specification = self::CREATE_INTRO . "\n" . self::LANGUAGE . "\n" . self::CONDITIONS . self::RULES . "\n"
+            . self::EXAMPLES;
+        if (isset($catalog['cart.order_created'], $catalog['if'])) {
+            $specification .= self::CART_EXAMPLE;
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
         $contracts = json_encode([
@@ -91,12 +115,42 @@ CART;
         if (! isset($catalog['if'])) {
             $specification = explode('Conditional example', $specification, 2)[0];
         }
-        // phpcs:ignore WordPressVIPMinimum.Functions.StripTags.StripTagsOneParameter -- Pure prompt builder.
-        $description = strip_tags(str_replace("\0", '', $description));
-        $description = preg_replace('/\A(.{0,2000}).*\z/us', '$1', $description) ?? '';
         return [
             ['role' => 'system', 'content' => $specification . "\nAvailable contracts:\n" . $contracts],
-            ['role' => 'user', 'content' => $description],
+            ['role' => 'user', 'content' => $this->clean($description)],
         ];
+    }
+
+    /**
+     * The blueprint language for the editor chat: no single-blueprint output rule, no worked examples, and
+     * contracts without their examples, since the current workflow and the reply shapes show real usage.
+     * Depends only on the catalog and site values, so it stays byte-identical across requests.
+     *
+     * @param array<string, array<string, mixed>> $catalog
+     * @param array<string, list<string>> $siteValues
+     * @since 4.13.0
+     */
+    public function editSpecification(array $catalog, array $siteValues = []): string
+    {
+        $contracts = array_map(static function (array $contract): array {
+            unset($contract['examples']);
+            return $contract;
+        }, (new StepCatalog())->describe($catalog));
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
+        $json = json_encode(['steps' => $contracts, 'registered_values' => $siteValues], JSON_THROW_ON_ERROR);
+        return self::EDIT_INTRO . "\n" . self::LANGUAGE . "\n" . (isset($catalog['if']) ? self::CONDITIONS : '')
+            . self::RULES . "\nAvailable contracts:\n" . $json;
+    }
+
+    /**
+     * User text without tags or NUL bytes, at most 2000 characters.
+     *
+     * @since 4.13.0
+     */
+    public function clean(string $description): string
+    {
+        // phpcs:ignore WordPressVIPMinimum.Functions.StripTags.StripTagsOneParameter -- Pure prompt builder.
+        $description = strip_tags(str_replace("\0", '', $description));
+        return preg_replace('/\A(.{0,2000}).*\z/us', '$1', $description) ?? '';
     }
 }

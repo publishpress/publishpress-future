@@ -135,6 +135,122 @@ class AiWorkflowSettingsTest extends TestCase
         }
     }
 
+    public function testShouldDiscoverModelsOnlyOncePerSave(): void
+    {
+        $models = ['providers' => [['id' => 'openai', 'label' => 'OpenAI', 'models' => [['id' => 'gpt-4.1-mini',
+            'label' => 'GPT', 'value' => WordPressAiModelCatalog::selectionValue('openai', 'gpt-4.1-mini')]]]],
+            'failedProviders' => []];
+        $catalog = $this->getMockBuilder(WordPressAiModelCatalog::class)->onlyMethods(['getModels'])->getMock();
+        $catalog->expects($this->once())->method('getModels')->willReturn($models);
+        $hooks = $this->createMock(HookableInterface::class);
+        $emptyFactory = static fn() => null;
+        $this->controller = new Controller($hooks, $this->settings, $emptyFactory, $emptyFactory, null, $emptyFactory,
+            $this->createMock(LoggerInterface::class), $catalog);
+        $value = WordPressAiModelCatalog::selectionValue('openai', 'gpt-4.1-mini');
+        $this->save([
+            'future-ai-workflow-model' => $value,
+            'future-ai-workflow-allowed-models-loaded' => '1',
+            'future-ai-workflow-allowed-models' => [$value, 'unknown'],
+        ]);
+        $this->assertSame('gpt-4.1-mini', $this->settings->getAiWorkflowModel());
+        $this->assertSame('openai', $this->settings->getAiWorkflowProvider());
+        $this->assertSame(['gpt-4.1-mini'], array_column($this->settings->getAiWorkflowAllowedModels(), 'model'));
+    }
+
+    /**
+     * Use a catalog whose discovery returns these providers, by id, with their model ids.
+     *
+     * @param array<string, list<string>> $providers
+     * @param list<string> $failed
+     */
+    private function useCatalog(array $providers, array $failed = []): void
+    {
+        $models = ['providers' => [], 'failedProviders' => $failed];
+        foreach ($providers as $id => $ids) {
+            $models['providers'][] = ['id' => $id, 'label' => ucfirst($id), 'models' => array_map(
+                static fn(string $model): array => ['id' => $model, 'label' => $model,
+                    'value' => WordPressAiModelCatalog::selectionValue($id, $model)],
+                $ids
+            )];
+        }
+        $catalog = $this->getMockBuilder(WordPressAiModelCatalog::class)->onlyMethods(['getModels'])->getMock();
+        $catalog->method('getModels')->willReturn($models);
+        $hooks = $this->createMock(HookableInterface::class);
+        $emptyFactory = static fn() => null;
+        $this->controller = new Controller($hooks, $this->settings, $emptyFactory, $emptyFactory, null, $emptyFactory,
+            $this->createMock(LoggerInterface::class), $catalog);
+    }
+
+    private function allow(string ...$values): void
+    {
+        $this->settings->setAiWorkflowAllowedModels(array_map(static function (string $value): array {
+            [$provider, $model] = explode(':', $value);
+            return ['provider' => $provider, 'model' => $model, 'label' => $model, 'providerLabel' => ucfirst($provider)];
+        }, $values));
+    }
+
+    /** @return list<string> */
+    private function allowed(): array
+    {
+        $values = array_map(static fn(array $item): string => $item['provider'] . ':' . $item['model'],
+            $this->settings->getAiWorkflowAllowedModels());
+        sort($values);
+        return $values;
+    }
+
+    private function saveAllowed(array $checked, array $listed, array $failed = []): void
+    {
+        $this->save([
+            'future-ai-workflow-allowed-models-loaded' => '1',
+            'future-ai-workflow-allowed-models' => array_map(static function (string $value): string {
+                [$provider, $model] = explode(':', $value);
+                return WordPressAiModelCatalog::selectionValue($provider, $model);
+            }, $checked),
+            'future-ai-workflow-allowed-models-providers' => $listed,
+            'future-ai-workflow-allowed-models-failed' => $failed,
+        ]);
+    }
+
+    public function testShouldKeepAllowedModelsOfProvidersThatFailedToLoad(): void
+    {
+        $this->allow('openai:gpt-4.1-mini', 'anthropic:claude');
+        $this->useCatalog(['openai' => ['gpt-4.1-mini', 'gpt-4o']], ['anthropic']);
+        // Anthropic was not shown, so it could not be unchecked; a new OpenAI model is validated and added.
+        $this->saveAllowed(['openai:gpt-4.1-mini', 'openai:gpt-4o', 'openai:invented', 'other:model'], ['openai'], ['anthropic']);
+        $this->assertSame(['anthropic:claude', 'openai:gpt-4.1-mini', 'openai:gpt-4o'], $this->allowed());
+
+        // The provider loads again at save time: saved models are kept only while they still exist.
+        $this->allow('openai:gpt-4.1-mini', 'anthropic:claude', 'anthropic:retired');
+        $this->useCatalog(['openai' => ['gpt-4.1-mini'], 'anthropic' => ['claude']]);
+        $this->saveAllowed(['openai:gpt-4.1-mini'], ['openai'], ['anthropic']);
+        $this->assertSame(['anthropic:claude', 'openai:gpt-4.1-mini'], $this->allowed());
+    }
+
+    public function testShouldKeepCheckedModelsOfAProviderThatFailsBetweenLoadAndSave(): void
+    {
+        $this->allow('openai:gpt-4.1-mini', 'openai:gpt-4o');
+        $this->useCatalog([], ['openai']);
+        // Nothing changed in the browser: both stay, although they cannot be verified now.
+        $this->saveAllowed(['openai:gpt-4.1-mini', 'openai:gpt-4o'], ['openai']);
+        $this->assertSame(['openai:gpt-4.1-mini', 'openai:gpt-4o'], $this->allowed());
+        // A model unchecked in the browser is removed; a newly checked one cannot be verified and is not added.
+        $this->saveAllowed(['openai:gpt-4.1-mini', 'openai:o3'], ['openai']);
+        $this->assertSame(['openai:gpt-4.1-mini'], $this->allowed());
+        // A form that does not list providers still keeps the unverifiable ones.
+        $this->save(['future-ai-workflow-allowed-models-loaded' => '1']);
+        $this->assertSame(['openai:gpt-4.1-mini'], $this->allowed());
+    }
+
+    public function testShouldRemoveModelsAndClearTheListAfterACompleteLoad(): void
+    {
+        $this->allow('openai:gpt-4.1-mini', 'openai:gpt-4o');
+        $this->useCatalog(['openai' => ['gpt-4.1-mini', 'gpt-4o']]);
+        $this->saveAllowed(['openai:gpt-4o'], ['openai']);
+        $this->assertSame(['openai:gpt-4o'], $this->allowed());
+        $this->saveAllowed([], ['openai']);
+        $this->assertSame([], $this->allowed());
+    }
+
     private function save(array $post): void
     {
         $_POST = $post;

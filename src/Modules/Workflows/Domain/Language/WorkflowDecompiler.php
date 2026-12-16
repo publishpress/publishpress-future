@@ -32,11 +32,19 @@ class WorkflowDecompiler
     private array $edgeHandles = [];
     /** @var array<string, array<string, mixed>> */
     private array $preserved = [];
+    /** @var array<string, array<string, mixed>|null> Language entry of each node whose type is known, kept or not. */
+    private array $typed = [];
+    /** @var array<string, array{string, int}> Enclosing sequence and index of each blueprint step. */
+    private array $positions = [];
+    /** @var array<string, string> Why a supported step is kept unchanged, by native id. */
+    private array $degraded = [];
+    /** Native id of the node that caused the last conversion error, when one node is to blame. */
+    private ?string $culprit = null;
 
     /**
-     * Native id, slug and step name of each blueprint id.
+     * Native id, slug and step name of each blueprint id, and where the step was: its enclosing sequence and index.
      *
-     * @return array<string, array<string, string>>
+     * @return array<string, array<string, string|int>>
      * @since 4.13.0
      */
     public function getIdentities(): array
@@ -45,6 +53,10 @@ class WorkflowDecompiler
         foreach ($this->ids as $id => $label) {
             $identities[$label] = ['id' => (string) $id, 'slug' => (string) $this->nodes[$id]['data']['slug'],
                 'name' => (string) ($this->nodes[$id]['data']['name'] ?? '')];
+            if (isset($this->positions[$label])) {
+                // A step keeps its identity only where it was, so scheduled actions never resume somewhere else.
+                [$identities[$label]['parent'], $identities[$label]['index']] = $this->positions[$label];
+            }
         }
         return $identities;
     }
@@ -76,7 +88,25 @@ class WorkflowDecompiler
     }
 
     /**
-     * Reject unsupported nodes, settings and topology instead of silently changing behavior.
+     * Supported steps whose current settings the language cannot express, by `keep` label, with the reason.
+     *
+     * @return array<string, string>
+     * @since 4.13.0
+     */
+    public function getDegraded(): array
+    {
+        $degraded = [];
+        foreach ($this->degraded as $id => $reason) {
+            if (isset($this->ids[$id])) {
+                $degraded[$this->ids[$id]] = $reason;
+            }
+        }
+        return $degraded;
+    }
+
+    /**
+     * Never silently change behavior. A step whose settings the language cannot express is carried through
+     * unchanged as a `keep` entry, like a step type without language support; unsupported topology is rejected.
      * Recompilation also checks reference types and branch scopes.
      *
      * @param array<string, mixed> $workflow
@@ -85,8 +115,33 @@ class WorkflowDecompiler
      */
     public function decompile(array $workflow, array $catalog, CompilationContext $context): string
     {
+        $degraded = [];
+        while (true) {
+            $this->culprit = null;
+            try {
+                return $this->convert($workflow, $catalog, $context, $degraded);
+            } catch (InvalidArgumentException $exception) {
+                $culprit = $this->culprit;
+                // Each pass keeps one more node, so this ends after at most one pass per node.
+                if ($culprit === null || isset($degraded[$culprit])) {
+                    throw $exception;
+                }
+                $degraded[$culprit] = $exception->getMessage();
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $workflow
+     * @param array<string, array<string, mixed>> $catalog
+     * @param array<string, string> $degraded Native ids of supported nodes to keep unchanged.
+     * @since 4.13.0
+     */
+    private function convert(array $workflow, array $catalog, CompilationContext $context, array $degraded): string
+    {
         $this->nodes = $this->next = $this->entries = $this->visited = $this->ids = [];
-        $this->edgeHandles = $this->preserved = [];
+        $this->edgeHandles = $this->preserved = $this->typed = $this->positions = [];
+        $this->degraded = $degraded;
         $flow = $workflow['flow'] ?? [];
         if (! is_array($flow['nodes'] ?? null) || ! array_is_list($flow['nodes'])
             || count($flow['nodes']) < 1 || count($flow['nodes']) > 32
@@ -108,22 +163,26 @@ class WorkflowDecompiler
                 || ! is_array($node['data']['settings'] ?? null)) {
                 throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported node or duplicate identity');
             }
-            if ($entry === null || ! $entry['step'] instanceof WorkflowLanguageExportInterface) {
-                // Steps without blueprint support are carried through unchanged.
-                if (($node['data']['elementaryType'] ?? '') === 'trigger') {
-                    throw new InvalidArgumentException('workflow.nodes[' . $index . ']: unsupported trigger ' . ($node['data']['name'] ?? '?'));
-                }
+            if ($entry !== null && ! $entry['step'] instanceof WorkflowLanguageExportInterface) {
                 $entry = null;
             }
             $slugs[$slug] = true;
             $this->nodes[$id] = $node;
-            $this->entries[$id] = $entry;
+            $this->typed[$id] = $entry;
+            // Steps without blueprint support, or with settings it cannot express, are carried through unchanged.
+            $this->entries[$id] = isset($degraded[$id]) ? null : $entry;
             $this->ids[$id] = 'node_' . ($index + 1);
+            $isTrigger = $entry !== null
+                ? $entry['step']->getElementaryType() === 'trigger'
+                : ($node['data']['elementaryType'] ?? '') === 'trigger';
+            if ($isTrigger) {
+                $triggers[] = $id;
+            }
             if ($entry === null) {
                 continue;
             }
-            if ($entry['step']->getElementaryType() === 'trigger') {
-                $triggers[] = $id;
+            // A kept step of a known type still provides its references; its native slug does not change.
+            if ($isTrigger) {
                 foreach ($entry['contract']['references'] ?? [] as $name => $reference) {
                     $references[$slug . '.' . $reference['path']] = $name;
                 }
@@ -171,14 +230,16 @@ class WorkflowDecompiler
                 throw new InvalidArgumentException('workflow: unsupported step ' . ($this->nodes[$id]['data']['name'] ?? '?') . ' has several inputs and cannot be kept');
             }
             $this->preserved[$this->ids[$id]] = ['node' => $this->nodes[$id],
-                'sources' => $sources, 'target' => $targets[0] ?? 'input'];
+                'sources' => $sources, 'target' => $targets[0] ?? 'input']
+                + ($this->typed[$id] !== null ? ['type' => $this->typed[$id]['name']] : []);
         }
         $export = new DecompilationContext($references);
         $trigger = $triggers[0];
         $this->visited[] = $trigger;
+        $this->positions[$this->ids[$trigger]] = ['trigger', 0];
         $blueprint = ['version' => 1, 'title' => $this->limit((string) ($workflow['title'] ?? ''), 120, 'Untitled workflow'),
             'trigger' => $this->node($trigger, $export),
-            'steps' => $this->sequence($this->successor($trigger), null, $export, 0)];
+            'steps' => $this->sequence($this->successor($trigger), null, $export, 0, 'steps')];
         if (($workflow['description'] ?? '') !== '') {
             $blueprint['description'] = $this->limit((string) $workflow['description'], 300, '');
         }
@@ -189,16 +250,29 @@ class WorkflowDecompiler
             // A lone trigger has no steps to verify; the blueprint is only the starting point for edits.
             return $this->serialize($blueprint);
         }
-        $compiled = (new WorkflowCompiler())->compile($blueprint, $catalog, $context, false, $this->preserved);
+        $compiler = new WorkflowCompiler();
+        try {
+            // Reusing identities keeps native slugs, so kept steps' references still match.
+            $compiled = $compiler->compile($blueprint, $catalog, $context, true, $this->preserved, $this->getIdentities());
+        } catch (InvalidArgumentException $exception) {
+            $this->culprit = $this->failedNode($compiler->getTrace(), $exception->getMessage());
+            throw $exception;
+        }
         // Native IDs and layout may differ. Compare behavior using traversal order and remapped slugs.
         $variables = [];
         foreach ($this->visited as $index => $id) {
             $variables[$this->nodes[$id]['data']['slug'] . '.'] = $compiled['flow']['nodes'][$index]['data']['slug'] . '.';
         }
         foreach ($this->visited as $index => $id) {
+            if ($this->entries[$id] === null) {
+                // Kept steps are copied verbatim.
+                continue;
+            }
             $settings = $this->remap($this->nodes[$id]['data']['settings'], $variables);
+            $this->culprit = $id;
             $this->assertSettings($settings, $compiled['flow']['nodes'][$index]['data']['settings'], 'workflow.' . $id);
         }
+        $this->culprit = null;
         $oldEdges = [];
         foreach ($flow['edges'] as $edge) {
             $oldEdges[] = [array_search($edge['source'], $this->visited, true), $edge['sourceHandle'],
@@ -219,6 +293,28 @@ class WorkflowDecompiler
     }
 
     /**
+     * The node a failed verification compile is about: the step being compiled, or the node a graph error names.
+     *
+     * @param list<array<string, mixed>> $trace
+     * @since 4.13.0
+     */
+    private function failedNode(array $trace, string $message): ?string
+    {
+        $last = $trace === [] ? null : $trace[array_key_last($trace)];
+        if ($last !== null && ($last['status'] ?? '') === 'compiling') {
+            // The compiler visits steps in the same order as the blueprint, skipping kept ones.
+            $compiled = array_values(array_filter($this->visited, fn(string $id): bool => $this->entries[$id] !== null));
+            return $compiled[count($trace) - 1] ?? null;
+        }
+        foreach (array_keys($this->nodes) as $id) {
+            if (str_starts_with($message, 'flow.' . $id . '.') || str_starts_with($message, 'flow.' . $id . ':')) {
+                return $this->entries[$id] !== null ? (string) $id : null;
+            }
+        }
+        return null;
+    }
+
+    /**
      * @param array<string, mixed> $blueprint
      * @since 4.13.0
      */
@@ -229,7 +325,7 @@ class WorkflowDecompiler
         if ($json === false) {
             throw new InvalidArgumentException('workflow: blueprint cannot be serialized');
         }
-        (new BlueprintParser())->parse($json);
+        (new BlueprintParser())->parse($json, BlueprintParser::FORMAT_JSON);
         return $json;
     }
 
@@ -253,8 +349,13 @@ class WorkflowDecompiler
         if ($this->entries[$id] === null) {
             return ['keep' => $this->ids[$id]];
         }
-        return ['id' => $this->ids[$id], 'type' => $this->entries[$id]['name'],
-            'with' => $this->entries[$id]['step']->decompileLanguageSettings($this->nodes[$id]['data']['settings'], $context)];
+        try {
+            $with = $this->entries[$id]['step']->decompileLanguageSettings($this->nodes[$id]['data']['settings'], $context);
+        } catch (InvalidArgumentException $exception) {
+            $this->culprit = $id;
+            throw $exception;
+        }
+        return ['id' => $this->ids[$id], 'type' => $this->entries[$id]['name'], 'with' => $with];
     }
 
     /** @since 4.13.0 */
@@ -267,8 +368,12 @@ class WorkflowDecompiler
         return $next[0] ?? null;
     }
 
-    /** @return list<array<string, mixed>> @since 4.13.0 */
-    private function sequence(?string $id, ?string $stop, DecompilationContext $context, int $depth): array
+    /**
+     * @param string $parent Enclosing sequence: "steps", or a branching step's label and branch name.
+     * @return list<array<string, mixed>>
+     * @since 4.13.0
+     */
+    private function sequence(?string $id, ?string $stop, DecompilationContext $context, int $depth, string $parent): array
     {
         if ($depth > 8) {
             throw new InvalidArgumentException('workflow: too many nested branches');
@@ -279,6 +384,7 @@ class WorkflowDecompiler
                 throw new InvalidArgumentException('workflow: cyclic or overlapping branches');
             }
             $this->visited[] = $id;
+            $this->positions[$this->ids[$id]] = [$parent, count($steps)];
             $node = $this->node($id, $context);
             if (isset($node['keep']) && count($this->preserved[$node['keep']]['sources']) > 1) {
                 // A kept step with several outputs lists the steps of each one, then rejoins like a condition.
@@ -291,7 +397,13 @@ class WorkflowDecompiler
                 $join = $common === [] || $common === null ? $stop : reset($common);
                 $branches = [];
                 foreach ($handles as $handle) {
-                    $branches[$handle] = $this->sequence($this->next[$id][$handle] ?? null, $join, $context, $depth + 1);
+                    $branches[$handle] = $this->sequence(
+                        $this->next[$id][$handle] ?? null,
+                        $join,
+                        $context,
+                        $depth + 1,
+                        $node['keep'] . '.' . $handle
+                    );
                 }
                 $steps[] = $node + ['branches' => $branches];
                 $id = $join;
@@ -307,8 +419,8 @@ class WorkflowDecompiler
             $common = array_intersect($this->reachable($then), $this->reachable($else));
             $join = $common === [] ? $stop : reset($common);
             $steps[] = ['id' => $node['id'], 'if' => $node['with']['condition'],
-                'then' => $this->sequence($then, $join, $context, $depth + 1),
-                'else' => $this->sequence($else, $join, $context, $depth + 1)];
+                'then' => $this->sequence($then, $join, $context, $depth + 1, $node['id'] . '.then'),
+                'else' => $this->sequence($else, $join, $context, $depth + 1, $node['id'] . '.else')];
             $id = $join;
         }
         return $steps;

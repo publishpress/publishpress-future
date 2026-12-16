@@ -40,7 +40,7 @@ class WorkflowCompiler
     /** @var array<string, string> */
     private array $kept = [];
 
-    /** @var array<string, array<string, string>> */
+    /** @var array<string, array<string, string|int>> */
     private array $identities = [];
 
     /** @var array<string, true> Native IDs and slugs that new steps must not take. */
@@ -48,6 +48,15 @@ class WorkflowCompiler
 
     /** @var array<string, true> */
     private array $reused = [];
+
+    /** @var array<string, true> Blueprint ids of existing steps that moved, so they must not keep their identity. */
+    private array $moved = [];
+
+    /**
+     * Steps that pause a run. A pending run resumes at the paused step's native id and continues with whatever
+     * follows it in the current graph, so a wait keeps its id only when no existing step crossed it.
+     */
+    private const WAIT_STEPS = ['advanced/core.schedule', 'advanced/user-interaction'];
 
     /**
      * @return list<array<string, mixed>>
@@ -69,8 +78,10 @@ class WorkflowCompiler
      * @param array<string, mixed> $blueprint
      * @param array<string, array<string, mixed>> $catalog
      * @param array<string, array<string, mixed>> $preserved Existing native steps a `keep` entry may reuse.
-     * @param array<string, array<string, string>> $identities Native id, slug and step name by blueprint id, so
-     *        unchanged steps keep the identity that scheduled actions and references already use.
+     * @param array<string, array<string, string|int>> $identities Native id, slug and step name by blueprint id,
+     *        and optionally the original parent sequence and index, so unchanged steps keep the identity that
+     *        scheduled actions and references already use. Moved steps, and waits that existing steps crossed,
+     *        get a new identity: see movedSteps().
      * @return array{title: string, description: string, flow: array<string, mixed>}
      *
      * @since 4.13.0
@@ -94,6 +105,7 @@ class WorkflowCompiler
         foreach ($identities as $identity) {
             $this->reserved[$identity['id']] = $this->reserved[$identity['slug']] = true;
         }
+        $this->moved = $this->movedSteps($blueprint['steps'] ?? null);
         $context = $context->at($context->path);
         $this->keys($blueprint, ['version', 'title', 'description', 'trigger', 'steps'], $context);
         if (($blueprint['version'] ?? null) !== 1) {
@@ -103,13 +115,23 @@ class WorkflowCompiler
         $description = array_key_exists('description', $blueprint)
             ? $this->text($blueprint['description'], 300, $context, 'description') : '';
         $trigger = $this->mapping($blueprint['trigger'] ?? null, $context->at('trigger'));
-        $triggerId = $this->node($trigger, $catalog, $context->at('trigger'), true, 0);
+        if (array_key_exists('keep', $trigger)) {
+            // An existing trigger whose settings the language cannot express is reused unchanged.
+            $this->keys($trigger, ['keep'], $context->at('trigger'));
+            $triggerId = $this->keep($trigger['keep'], $context->at('trigger'), 0, true);
+            $entry = $this->keptEntry($trigger['keep'], $catalog);
+        } else {
+            $triggerId = $this->node($trigger, $catalog, $context->at('trigger'), true, 0);
+            $entry = $catalog[$trigger['type']];
+        }
         $triggerNode = $this->nodes[0];
-        $contract = $catalog[$trigger['type']]['contract'];
-        foreach ($contract['references'] ?? [] as $name => $reference) {
+        foreach ($entry['contract']['references'] ?? [] as $name => $reference) {
             $context->register($name, $reference['type'], $triggerNode['data']['slug'] . '.' . $reference['path']);
         }
-        $this->exports($trigger, $catalog[$trigger['type']], $triggerNode, $context, $context->at('trigger'));
+        if ($entry !== null) {
+            $exported = array_key_exists('keep', $trigger) ? ['id' => $trigger['keep']] : $trigger;
+            $this->exports($exported, $entry, $triggerNode, $context, $context->at('trigger'));
+        }
         $steps = $blueprint['steps'] ?? null;
         if (! is_array($steps) || ! array_is_list($steps) || $steps === []) {
             $context->fail('steps', 'expected a nonempty sequence');
@@ -157,8 +179,13 @@ class WorkflowCompiler
             $value = $this->mapping($value, $context);
             if (array_key_exists('keep', $value)) {
                 $this->keys($value, ['keep', 'branches'], $context);
-                $id = $this->keep($value['keep'], $context, $lane);
+                $id = $this->keep($value['keep'], $context, $lane, false, $catalog);
                 $this->connect($incoming, $id);
+                $entry = $this->keptEntry($value['keep'], $catalog);
+                if ($entry !== null) {
+                    // A kept step of a known type still exposes its outputs under its label.
+                    $this->exports(['id' => $value['keep']], $entry, $this->nodes[count($this->nodes) - 1], $scope, $context);
+                }
                 $sources = array_column($this->handles[$id]['source'], 'id');
                 if ($sources === []) {
                     if (array_key_exists('branches', $value)) {
@@ -243,12 +270,22 @@ class WorkflowCompiler
     /**
      * Reuse an existing native step that blueprints cannot describe, unchanged.
      *
+     * @param array<string, array<string, mixed>> $catalog
      * @since 4.13.0
      */
-    private function keep(mixed $label, CompilationContext $context, int $lane): string
+    private function keep(
+        mixed $label,
+        CompilationContext $context,
+        int $lane,
+        bool $trigger = false,
+        array $catalog = []
+    ): string
     {
         if (! is_string($label) || ! isset($this->preserved[$label])) {
             $context->fail('keep', 'unknown existing step');
+        }
+        if ((($this->preserved[$label]['node']['data']['elementaryType'] ?? '') === 'trigger') !== $trigger) {
+            $context->fail('keep', $trigger ? 'expected the existing trigger' : 'an existing trigger cannot be a step');
         }
         if (isset($this->kept[$label])) {
             $context->fail('keep', 'an existing step can be used only once');
@@ -257,6 +294,14 @@ class WorkflowCompiler
             $context->fail('', 'maximum workflow size is 32 nodes');
         }
         $native = $this->preserved[$label]['node'];
+        if (isset($this->moved[$label]) && in_array($native['data']['name'] ?? '', self::WAIT_STEPS, true)) {
+            // A moved wait whose settings are copied unchanged still gets a new identity, so runs paused at the
+            // old place never resume here.
+            $entry = $this->keptEntry($label, $catalog);
+            $base = $entry !== null ? $entry['step']->getBaseSlug()
+                : (preg_replace('/\d+$/', '', (string) ($native['data']['slug'] ?? '')) ?: 'step');
+            [$native['id'], $native['data']['slug']] = $this->freshIdentity($base);
+        }
         $id = $native['id'];
         if (in_array($id, array_column($this->nodes, 'id'), true)) {
             $context->fail('keep', 'existing step identity conflicts with a new step');
@@ -271,6 +316,237 @@ class WorkflowCompiler
         ),
             'target' => [['id' => $this->preserved[$label]['target']]]];
         return $id;
+    }
+
+    /**
+     * Language entry of a kept step whose type is known and available.
+     *
+     * @param array<string, array<string, mixed>> $catalog
+     * @return array<string, mixed>|null
+     * @since 4.13.0
+     */
+    private function keptEntry(string $label, array $catalog): ?array
+    {
+        $type = $this->preserved[$label]['type'] ?? null;
+        $entry = is_string($type) ? ($catalog[$type] ?? null) : null;
+        if ($entry === null || $entry['step']::getNodeTypeName() !== ($this->preserved[$label]['node']['data']['name'] ?? null)) {
+            return null;
+        }
+        return $entry;
+    }
+
+    /**
+     * Existing steps that moved, by blueprint id. A step that left its enclosing sequence moved. Within a
+     * sequence, the longest run of other steps still in their old relative order stays put, so inserting or
+     * removing a neighbour moves nothing. A wait moved when any existing step changed sides of it: one that ran
+     * before it now runs after it, or the reverse. Runs paused there would repeat or skip that step.
+     *
+     * @return array<string, true>
+     * @since 4.13.0
+     */
+    private function movedSteps(mixed $steps): array
+    {
+        $old = [];
+        foreach ($this->identities as $label => $identity) {
+            if (isset($identity['parent'], $identity['index']) && $identity['parent'] !== 'trigger') {
+                $old[(string) $label] = [(string) $identity['parent'], (int) $identity['index']];
+            }
+        }
+        if ($old === []) {
+            return [];
+        }
+        $new = $newBefore = [];
+        $this->walk($steps, 'steps', 'steps', [], $new, $newBefore);
+        $common = array_keys(array_intersect_key($old, $new));
+        $isWait = fn(string $label): bool => in_array($this->identities[$label]['name'] ?? '', self::WAIT_STEPS, true);
+        $moved = [];
+        $sequences = [];
+        foreach ($common as $label) {
+            if ($old[$label][0] !== $new[$label][0]) {
+                $moved[$label] = true;
+            } elseif (! $isWait($label)) {
+                $sequences[$old[$label][0]][] = $label;
+            }
+        }
+        foreach ($sequences as $labels) {
+            $byOld = $byNew = $labels;
+            usort($byOld, static fn(string $a, string $b): int => $old[$a][1] <=> $old[$b][1]);
+            usort($byNew, static fn(string $a, string $b): int => $new[$a][1] <=> $new[$b][1]);
+            foreach (array_diff($labels, $this->longestCommonOrder($byOld, $byNew)) as $label) {
+                $moved[$label] = true;
+            }
+        }
+        $oldBefore = [];
+        foreach (array_keys($old) as $label) {
+            $oldBefore[$label] = $this->ancestors($label, $old);
+        }
+        foreach ($common as $wait) {
+            if (isset($moved[$wait]) || ! $isWait($wait)) {
+                continue;
+            }
+            foreach ($common as $other) {
+                if (
+                    $other !== $wait && (
+                        in_array($other, $oldBefore[$wait], true) !== in_array($other, $newBefore[$wait], true)
+                        || in_array($wait, $oldBefore[$other], true) !== in_array($wait, $newBefore[$other], true)
+                    )
+                ) {
+                    $moved[$wait] = true;
+                    break;
+                }
+            }
+        }
+        return $moved;
+    }
+
+    /**
+     * Record where each labelled step of a blueprint sequence is, and every labelled step that may run before it,
+     * using the same enclosing sequence names as sequence(). Malformed input is skipped: compilation rejects it.
+     *
+     * @param list<string> $before
+     * @param array<string, array{string, int}> $positions
+     * @param array<string, list<string>> $ancestors
+     * @return list<string> Steps that may have run once the sequence ends.
+     * @since 4.13.0
+     */
+    private function walk(
+        mixed $steps,
+        string $parent,
+        string $path,
+        array $before,
+        array &$positions,
+        array &$ancestors
+    ): array {
+        if (! is_array($steps) || ! array_is_list($steps)) {
+            return $before;
+        }
+        foreach ($steps as $index => $value) {
+            if (! is_array($value)) {
+                continue;
+            }
+            $nodePath = $path . '[' . $index . ']';
+            $keep = is_string($value['keep'] ?? null) ? $value['keep'] : null;
+            $label = $keep ?? (is_string($value['id'] ?? null) ? $value['id'] : null);
+            if ($label !== null && ! isset($positions[$label])) {
+                $positions[$label] = [$parent, $index];
+                $ancestors[$label] = $before;
+            }
+            $inner = $label === null ? $before : array_merge($before, [$label]);
+            $branches = [];
+            if ($keep !== null && is_array($value['branches'] ?? null)) {
+                foreach ($value['branches'] as $handle => $branch) {
+                    $branches[] = [$branch, $keep . '.' . $handle, $nodePath . '.branches.' . $handle];
+                }
+            } elseif (array_key_exists('if', $value)) {
+                $owner = is_string($value['id'] ?? null) ? $value['id'] : $nodePath;
+                foreach (['then', 'else'] as $branch) {
+                    $branches[] = [$value[$branch] ?? [], $owner . '.' . $branch, $nodePath . '.' . $branch];
+                }
+            }
+            $after = $inner;
+            foreach ($branches as [$branch, $branchParent, $branchPath]) {
+                $after = array_merge($after, $this->walk($branch, $branchParent, $branchPath, $inner, $positions, $ancestors));
+            }
+            $before = array_values(array_unique($after));
+        }
+        return $before;
+    }
+
+    /**
+     * Steps that may run before a step of the original blueprint: earlier steps of its sequence with everything
+     * inside their branches, then the step that owns the sequence and what runs before that.
+     *
+     * @param array<string, array{string, int}> $positions
+     * @return list<string>
+     * @since 4.13.0
+     */
+    private function ancestors(string $label, array $positions): array
+    {
+        [$parent, $index] = $positions[$label];
+        $earlier = [];
+        foreach ($positions as $other => [$otherParent, $otherIndex]) {
+            if ($otherParent === $parent && $otherIndex < $index) {
+                $earlier[] = (string) $other;
+            }
+        }
+        $result = $earlier;
+        foreach (array_keys($positions) as $other) {
+            $owner = $positions[$other][0];
+            $seen = 0;
+            while ($owner !== 'steps' && $seen++ < 32) {
+                $owner = strstr($owner, '.', true);
+                if ($owner === false || ! isset($positions[$owner])) {
+                    break;
+                }
+                if (in_array($owner, $earlier, true)) {
+                    $result[] = (string) $other;
+                    break;
+                }
+                $owner = $positions[$owner][0];
+            }
+        }
+        $owner = $parent === 'steps' ? false : strstr($parent, '.', true);
+        if ($owner !== false && isset($positions[$owner])) {
+            $result = array_merge($result, [$owner], $this->ancestors($owner, $positions));
+        }
+        return array_values(array_unique($result));
+    }
+
+    /**
+     * Longest subsequence of steps in the same order in both lists.
+     *
+     * @param list<string> $old
+     * @param list<string> $new
+     * @return list<string>
+     * @since 4.13.0
+     */
+    private function longestCommonOrder(array $old, array $new): array
+    {
+        $rows = count($old);
+        $columns = count($new);
+        $length = array_fill(0, $rows + 1, array_fill(0, $columns + 1, 0));
+        for ($row = $rows - 1; $row >= 0; $row--) {
+            for ($column = $columns - 1; $column >= 0; $column--) {
+                $length[$row][$column] = $old[$row] === $new[$column]
+                    ? $length[$row + 1][$column + 1] + 1
+                    : max($length[$row + 1][$column], $length[$row][$column + 1]);
+            }
+        }
+        $result = [];
+        for ($row = 0, $column = 0; $row < $rows && $column < $columns;) {
+            if ($old[$row] === $new[$column]) {
+                $result[] = $old[$row];
+                $row++;
+                $column++;
+            } elseif ($length[$row + 1][$column] >= $length[$row][$column + 1]) {
+                $row++;
+            } else {
+                $column++;
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * A native id and slug no step of the current or the original workflow uses.
+     *
+     * @return array{string, string}
+     * @since 4.13.0
+     */
+    private function freshIdentity(string $base): array
+    {
+        $slugs = array_column(array_column($this->nodes, 'data'), 'slug');
+        $ids = array_column($this->nodes, 'id');
+        $number = count($this->nodes) + 1;
+        do {
+            $slug = $base . $number;
+            $id = $base . '_' . $number;
+            $number++;
+        } while (
+            isset($this->reserved[$slug]) || isset($this->reserved[$id])
+            || in_array($slug, $slugs, true) || in_array($id, $ids, true)
+        );
+        return [$id, $slug];
     }
 
     /**
@@ -313,16 +589,14 @@ class WorkflowCompiler
         $position = ['x' => $lane * 240, 'y' => ($number - 1) * 140];
         $label = is_string($value['id'] ?? null) ? $value['id'] : null;
         $native = $label !== null ? ($this->identities[$label] ?? null) : null;
-        if ($native !== null && ! isset($this->reused[$label]) && $native['name'] === $step::getNodeTypeName()) {
+        if (
+            $native !== null && ! isset($this->reused[$label]) && $native['name'] === $step::getNodeTypeName()
+            && ! isset($this->moved[$label])
+        ) {
             $this->reused[$label] = true;
             [$id, $slug] = [$native['id'], $native['slug']];
         } else {
-            $taken = array_column(array_column($this->nodes, 'data'), 'slug');
-            do {
-                $slug = $step->getBaseSlug() . $number;
-                $id = $step->getBaseSlug() . '_' . $number;
-                $number++;
-            } while (isset($this->reserved[$slug]) || isset($this->reserved[$id]) || in_array($slug, $taken, true));
+            [$id, $slug] = $this->freshIdentity($step->getBaseSlug());
         }
         $this->handles[$id] = $step->getHandleSchema();
         $this->nodes[] = ['id' => $id, 'type' => $step->getReactFlowNodeType(),

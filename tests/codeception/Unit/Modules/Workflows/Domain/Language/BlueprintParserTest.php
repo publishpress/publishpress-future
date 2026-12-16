@@ -97,4 +97,30 @@ YAML);
             $this->assertStringContainsString('invalid JSON', $exception->getMessage());
         }
     }
+
+    public function test_should_never_let_yaml_accept_malformed_json(): void
+    {
+        foreach (['{"version": 1, "title": "Review",}', "{\"version\": 1, 'title': 'Review'}", '{version: 1}', '{"version": 1'] as $json) {
+            foreach ([BlueprintParser::FORMAT_AUTO, BlueprintParser::FORMAT_JSON] as $format) {
+                try {
+                    (new BlueprintParser())->parse($json, $format);
+                    $this->fail('Malformed JSON was accepted: ' . $json);
+                } catch (InvalidArgumentException $exception) {
+                    $this->assertStringStartsWith('blueprint: invalid JSON', $exception->getMessage());
+                }
+            }
+        }
+        // Requested JSON is strict even when it does not look like an object.
+        $this->expectExceptionMessage('blueprint: invalid JSON');
+        (new BlueprintParser())->parse("title: Review\nversion: 1", BlueprintParser::FORMAT_JSON);
+    }
+
+    public function test_should_parse_yaml_flow_mappings_only_when_yaml_is_requested(): void
+    {
+        $this->assertSame(['version' => 1, 'title' => 'Review'],
+            (new BlueprintParser())->parse('{version: 1, title: Review}', BlueprintParser::FORMAT_YAML));
+        $this->assertSame(['version' => 1, 'title' => 'Review'],
+            (new BlueprintParser())->parse("version: 1\ntitle: Review"));
+        $this->assertSame(['version' => 1], (new BlueprintParser())->parse(' {"version": 1}', BlueprintParser::FORMAT_JSON));
+    }
 }

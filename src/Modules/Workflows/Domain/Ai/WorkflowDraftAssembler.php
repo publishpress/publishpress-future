@@ -30,7 +30,8 @@ class WorkflowDraftAssembler
     /**
      * @param array<string, array<string, mixed>> $catalog
      * @param array<string, array<string, mixed>> $preserved
-     * @param array<string, array<string, string>> $identities
+     * @param array<string, array<string, string|int>> $identities
+     * @param string $format A BlueprintParser format: JSON when the text was requested or serialized as JSON.
      * @return array<string, mixed>
      * @since 4.13.0
      */
@@ -40,12 +41,13 @@ class WorkflowDraftAssembler
         CompilationContext $context,
         bool $debug = false,
         array $preserved = [],
-        array $identities = []
+        array $identities = [],
+        string $format = BlueprintParser::FORMAT_AUTO
     ): array
     {
         $parsed = null;
         try {
-            $parsed = $this->parser->parse($yaml);
+            $parsed = $this->parser->parse($yaml, $format);
             $compiled = $this->compiler->compile($parsed, $catalog, $context, $debug, $preserved, $identities);
             $result = ['ok' => true, 'error' => ''] + $compiled;
         } catch (InvalidArgumentException $exception) {

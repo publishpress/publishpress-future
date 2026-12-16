@@ -257,6 +257,25 @@ YAML);
         $this->assertStringNotContainsString('Conditional example', $free[0]['content']);
     }
 
+    public function test_should_build_a_compact_edit_specification_without_the_creation_output_rule(): void
+    {
+        $prompt = new WorkflowDraftPrompt();
+        $create = $prompt->messages('Review posts.', $this->catalog(), ['post_statuses' => ['draft']])[0]['content'];
+        $edit = $prompt->editSpecification($this->catalog(), ['post_statuses' => ['draft']]);
+        $this->assertStringContainsString('exactly one JSON workflow blueprint', $create);
+        $this->assertStringNotContainsString('exactly one JSON workflow blueprint', $edit);
+        $this->assertStringNotContainsString('Sequence example', $edit);
+        $this->assertStringNotContainsString('"examples"', $edit);
+        $this->assertStringContainsString('"examples"', $create);
+        $this->assertStringContainsString('References and text:', $edit);
+        $this->assertStringContainsString('Conditions (only when', $edit);
+        $this->assertStringContainsString('"post_statuses":["draft"]', $edit);
+        $this->assertLessThan(strlen($create), strlen($edit));
+        // The stable prefix of every chat request depends only on the catalog and site values.
+        $this->assertSame($edit, $prompt->editSpecification($this->catalog(), ['post_statuses' => ['draft']]));
+        $this->assertStringNotContainsString('Conditions (only when', $prompt->editSpecification($this->catalog(false)));
+    }
+
     public function test_should_publish_a_conditional_example_that_compiles_without_internal_wrappers(): void
     {
         $contracts = (new StepCatalog())->describe($this->catalog());
