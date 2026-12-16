@@ -25,6 +25,8 @@ class CompilationContextTest extends Unit
         $this->assertSame('editor', $nested->role('editor', 'role'));
         $this->assertSame('category', $nested->taxonomy('category', 'taxonomy'));
         $this->assertSame(7, $nested->term('news', 'category', 'terms'));
+        $nested->register('steps.query.posts', 'posts', 'queryPosts1.posts');
+        $this->assertSame('queryPosts1.posts', $nested->resolve(['ref' => 'steps.query.posts'], 'post', 'post'));
         $this->expectException(InvalidArgumentException::class);
         $nested->role('administrator', 'role');
     }

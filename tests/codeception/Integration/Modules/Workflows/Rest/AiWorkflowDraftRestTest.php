@@ -279,6 +279,18 @@ YAML);
         $this->assertSame(WorkflowModel::STATUS_DISABLED, get_post_status($data['id']));
     }
 
+    public function testShouldWarnForChangingAndRemovingUserRoles(): void
+    {
+        foreach (['user.set_role', 'user.remove_role'] as $type) {
+            $response = $this->draft("version: 1\ntitle: New user\ntrigger: {type: user.created, with: {}}\nsteps:\n"
+                . "  - {type: $type, with: {user: {ref: event.user}, role: editor}}\n");
+            $this->assertInstanceOf(WP_REST_Response::class, $response);
+            $warning = $response->get_data()['warnings'][0];
+            $this->assertNotEmpty($warning['risk']);
+            $this->assertStringContainsString('editor', json_encode($warning['fields']));
+        }
+    }
+
     public function testShouldShowProseRepliesAsAnswersEvenWhenTheyMentionBraces(): void
     {
         $text = 'Use {"ref": "event.post.title"} in the subject field.';

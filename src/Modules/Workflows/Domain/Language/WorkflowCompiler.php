@@ -735,10 +735,15 @@ class WorkflowCompiler
         }
         $this->ids[$id] = true;
         foreach ($entry['step']->getOutputSchema() as $output) {
-            if (in_array($output['type'], ['string', 'integer', 'boolean', 'email', 'datetime', 'post'], true)) {
+            $type = $output['type'];
+            if ($type === 'array' && ($output['itemsType'] ?? '') === 'integer'
+                && in_array($entry['step']::getNodeTypeName(), ['advanced/core.query-post', 'action/core.duplicate-post'], true)) {
+                $type = 'posts';
+            }
+            if (in_array($type, ['string', 'integer', 'boolean', 'email', 'datetime', 'post', 'user', 'posts'], true)) {
                 $scope->register(
                     'steps.' . $id . '.' . $output['name'],
-                    $output['type'],
+                    $type,
                     $node['data']['slug'] . '.' . $output['name']
                 );
             }

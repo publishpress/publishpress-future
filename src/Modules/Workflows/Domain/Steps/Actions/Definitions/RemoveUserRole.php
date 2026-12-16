@@ -2,14 +2,18 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 use PublishPress\Future\Modules\Workflows\Models\UserRolesModel;
 
 \defined('ABSPATH') || exit;
 
-class RemoveUserRole implements StepTypeInterface
+class RemoveUserRole implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.user-remove-role";
@@ -178,5 +182,18 @@ class RemoveUserRole implements StepTypeInterface
     public function isProFeature(): bool
     {
         return false;
+    }
+    /** @since 4.14.0 */
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'user.remove_role',
+            'risk' => __('This step removes a role from the selected user. Review the user and role before applying.', 'post-expirator'),
+            'parameters' => [
+                'user' => ['type' => 'user', 'required' => true, 'setting' => 'userQuery'],
+                'role' => ['type' => 'role', 'required' => true, 'setting' => 'role'],
+            ],
+            'examples' => [['user' => ['ref' => 'event.user'], 'role' => 'editor']],
+        ];
     }
 }
