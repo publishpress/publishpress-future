@@ -569,7 +569,7 @@ YAML, $catalog, new CompilationContext(['post', 'page'], ['draft', 'publish']));
         $steps = '';
         for ($index = 0; $index < 7; $index++) {
             $steps .= "  - {type: email.send, with: {to: {ref: site.admin_email}, subject: S$index, message: "
-                . str_repeat('m', 3900) . "}}\n";
+                . str_repeat('m', 2800) . "}}\n";
         }
         $workflow = $this->editorWorkflow("version: 1\ntitle: Long\ntrigger: {type: post.published, with: {post_types: [post]}}\nsteps:\n" . $steps);
         $history = [];

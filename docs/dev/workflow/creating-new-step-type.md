@@ -45,3 +45,7 @@ Step types must implement the interface `PublishPress\Future\Modules\Workflows\I
 
 The schemas for settings, validation, output, and handles will be described in more detail in the next sections.
 
+### AI workflow blueprints
+
+Built-in step types also implement `BlueprintStepInterface`. Define a unique language name and its parameters in `getBlueprintDefinition()`, and implement both conversions between blueprint parameters and native settings. `ConvertsBlueprintFields` handles common declarative field mappings; custom conversions must reject settings they cannot represent so the decompiler can preserve the step as an opaque `keep` entry. Never expose sensitive fields such as post passwords. Declare outputs and only references supported by the runtime resolver, add an example and round-trip tests, and include a `risk` note when the action needs review. Pro definitions belong in the shared editor; their real runners remain in Pro. Regenerate the [blueprint reference](workflow-blueprint-language.md) after changing a contract.
+
