@@ -18,7 +18,10 @@ trait ConvertsPostTriggerFilter
     /** @since 4.14.0 */
     public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
-        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
+        $schema = array_intersect_key($this->getBlueprintDefinition()['parameters'], array_flip(
+            ['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'where']
+        ));
+        FieldCompiler::validate($parameters, $schema, $context);
         if (isset($parameters['where'])) {
             if (array_intersect(['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms'], array_keys($parameters))) {
                 $context->fail('where', 'use either filter lists or where');

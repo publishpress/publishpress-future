@@ -27,6 +27,9 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Delet
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DeletePost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostTerm;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\DuplicatePost;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\QueryPosts;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkChangePostStatus;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\BulkDeletePosts;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\AddPostAuthor;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\RemovePostAuthor;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\SetPostAuthors;
@@ -98,7 +101,7 @@ class WorkflowDecompilerTest extends Unit
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
             ),
             new AddPostMeta(), new UpdatePostMeta(), new DeletePostMeta(), new DeletePost(),
-            new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
+            new QueryPosts(), new BulkChangePostStatus(), new BulkDeletePosts(), new DuplicatePost(), new AddPostAuthor(), new RemovePostAuthor(), new SetPostAuthors(),
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
@@ -879,6 +882,20 @@ class WorkflowDecompilerTest extends Unit
         $blueprint['steps'] = [['type' => 'woo.create_product', 'with' => [
             'name' => 'Example', 'regular_price' => '12.00', 'sku' => 'EXAMPLE', 'status' => 'draft',
         ]]];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_query_and_bulk_post_actions(): void
+    {
+        $blueprint = $this->blueprint();
+        $filter = ['post_types' => ['post'], 'post_statuses' => ['draft']];
+        $blueprint['steps'] = [
+            ['id' => 'matches', 'type' => 'post.query', 'with' => $filter],
+            ['type' => 'post.add_author', 'with' => ['post' => ['ref' => 'steps.matches.posts'], 'authors' => 'editor']],
+            ['type' => 'post.bulk_set_status', 'with' => $filter + ['status' => 'publish']],
+            ['type' => 'post.bulk_delete', 'with' => $filter + ['mode' => 'trash']],
+        ];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
