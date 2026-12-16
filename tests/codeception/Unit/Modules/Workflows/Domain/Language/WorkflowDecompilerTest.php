@@ -40,6 +40,10 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCar
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartDuplicateProduct;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartPauseResumeSubscription;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooExpireCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartCreateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\PpCartGenerateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCreateCoupon;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooGenerateCoupon;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooAddMembership;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooRemoveMembership;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\WooCancelSubscription;
@@ -97,6 +101,7 @@ class WorkflowDecompilerTest extends Unit
             new AddPostTerm(), new RemovePostTerm(), new SetPostTerm(), new AppendDebugLog(), new SendRay(),
             new PpCartAddOrderNote(), new PpCartChangeOrderStatus(), new PpCartRefundOrder(), new PpCartCancelSubscription(),
             new PpCartExpireCoupon(), new PpCartDuplicateProduct(), new PpCartPauseResumeSubscription(),
+            new PpCartCreateCoupon(), new PpCartGenerateCoupon(), new WooCreateCoupon(), new WooGenerateCoupon(),
             new WooAddMembership(), new WooRemoveMembership(), new WooCancelSubscription(), new WooChangeSubscriptionStatus(),
             new WooExpireCoupon(), new WooAddOrderNote(), new WooSetProductStock(), new WooSetProductSalePrice(),
             new class extends AddUserRole {
@@ -836,6 +841,19 @@ class WorkflowDecompilerTest extends Unit
             ['type' => 'post.add_author', 'with' => [
                 'post' => ['ref' => 'steps.copies.newPostIds'], 'authors' => 'editor',
             ]],
+        ];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_cart_and_woocommerce_coupon_creation(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [
+            ['type' => 'cart.create_coupon', 'with' => ['code' => 'SAVE', 'discount_type' => 'percent', 'amount' => '10']],
+            ['type' => 'cart.generate_coupon', 'with' => ['discount_type' => 'fixed', 'amount' => '5', 'email_to' => 'admin@example.com']],
+            ['type' => 'woo.create_coupon', 'with' => ['code' => 'SAVE', 'discount_type' => 'fixed_cart', 'amount' => '5']],
+            ['type' => 'woo.generate_coupon', 'with' => ['discount_type' => 'percent', 'amount' => '10']],
         ];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));

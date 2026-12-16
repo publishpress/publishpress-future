@@ -11,13 +11,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class PpCartGenerateCoupon implements StepTypeInterface
+class PpCartGenerateCoupon implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.ppcart-coupon-generate";
@@ -181,4 +185,19 @@ class PpCartGenerateCoupon implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'cart.generate_coupon',
+            'parameters' => [
+                'prefix' => ['type' => 'expression', 'setting' => 'codePrefix', 'allow_empty' => true],
+                'discount_type' => ['type' => 'choice', 'setting' => 'discountType', 'choices' => ['percent', 'fixed'], 'required' => true],
+                'amount' => ['type' => 'expression', 'setting' => 'amount', 'required' => true],
+                'expiry_date' => ['type' => 'expression', 'setting' => 'expiryDate', 'allow_empty' => true],
+                'email_to' => ['type' => 'email', 'setting' => 'emailTo'],
+            ],
+            'examples' => [['discount_type' => 'percent', 'amount' => '10']],
+        ];
+    }
+
 }

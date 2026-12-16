@@ -2,13 +2,17 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsBlueprintFields;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class WooGenerateCoupon implements StepTypeInterface
+class WooGenerateCoupon implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsBlueprintFields;
+
     public static function getNodeTypeName(): string
     {
         return "action/core.woo-coupon-generate";
@@ -171,4 +175,20 @@ class WooGenerateCoupon implements StepTypeInterface
     {
         return false;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'woo.generate_coupon',
+            'parameters' => [
+                'prefix' => ['type' => 'expression', 'setting' => 'codePrefix', 'allow_empty' => true],
+                'discount_type' => ['type' => 'choice', 'setting' => 'discountType', 'choices' => ['percent', 'fixed_cart', 'fixed_product'], 'required' => true],
+                'amount' => ['type' => 'expression', 'setting' => 'amount', 'required' => true],
+                'expiry_date' => ['type' => 'expression', 'setting' => 'expiryDate', 'allow_empty' => true],
+                'usage_limit' => ['type' => 'expression', 'setting' => 'usageLimit', 'allow_empty' => true],
+                'email_to' => ['type' => 'email', 'setting' => 'emailTo'],
+            ],
+            'examples' => [['discount_type' => 'percent', 'amount' => '10']],
+        ];
+    }
+
 }
