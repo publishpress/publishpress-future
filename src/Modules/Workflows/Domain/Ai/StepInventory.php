@@ -45,6 +45,9 @@ class StepInventory
                 continue;
             }
             $language = $languageNames[$step::getNodeTypeName()] ?? null;
+            if ($language !== null) {
+                continue;
+            }
             $flags = array_filter([$language === null ? 'manual only' : null, $step->isProFeature() ? 'Pro' : null]);
             $entry = $step->getLabel() . ($language !== null ? ' [' . $language . ']' : '')
                 . ($flags !== [] ? ' (' . implode(', ', $flags) . ')' : '');

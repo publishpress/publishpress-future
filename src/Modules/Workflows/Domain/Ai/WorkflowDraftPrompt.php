@@ -111,10 +111,8 @@ CART;
             $specification .= self::CART_EXAMPLE;
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
-        $contracts = json_encode([
-            'steps' => (new StepCatalog())->describe($catalog),
-            'registered_values' => $siteValues,
-        ], JSON_THROW_ON_ERROR);
+        $contracts = (new StepCatalog())->signatures($catalog) . "\nregistered_values: "
+            . json_encode($siteValues, JSON_THROW_ON_ERROR);
         if (! isset($catalog['if'])) {
             $specification = explode('Conditional example', $specification, 2)[0];
         }
@@ -135,12 +133,8 @@ CART;
      */
     public function editSpecification(array $catalog, array $siteValues = []): string
     {
-        $contracts = array_map(static function (array $contract): array {
-            unset($contract['examples']);
-            return $contract;
-        }, (new StepCatalog())->describe($catalog));
         // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Pure prompt builder.
-        $json = json_encode(['steps' => $contracts, 'registered_values' => $siteValues], JSON_THROW_ON_ERROR);
+        $json = (new StepCatalog())->signatures($catalog) . "\nregistered_values: " . json_encode($siteValues, JSON_THROW_ON_ERROR);
         return self::EDIT_INTRO . "\n" . self::LANGUAGE . "\n" . (isset($catalog['if']) ? self::CONDITIONS : '')
             . self::RULES . "\nAvailable contracts:\n" . $json;
     }

@@ -522,7 +522,7 @@ YAML, $catalog, new CompilationContext(['post', 'page'], ['draft', 'publish']));
     {
         $rest = $this->chatWith(['{"type": "answer", "message": "OK"}'], $calls);
         $rest->chat($this->chatRequest($this->editorWorkflow(), 'Which statuses?'));
-        preg_match('/"registered_values":(\{.*?\})\}/', $calls[0][0]['content'], $match);
+        preg_match('/registered_values: (\{[^\n]*\})/', $calls[0][0]['content'], $match);
         $values = json_decode($match[1], true);
         $this->assertContains('post', $values['post_types']);
         $this->assertContains('page', $values['post_types']);

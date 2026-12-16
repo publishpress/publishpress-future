@@ -151,6 +151,7 @@ class OnCartOrderCreated implements StepTypeInterface, BlueprintStepInterface
         return [
             'name' => 'cart.order_created',
             'description' => 'When a PublishPress Cart order is created. Use this for Cart orders, not post.published.',
+            'note' => 'Order amount is a decimal string; compare it with a quoted decimal string.',
             'parameters' => [],
             'references' => [
                 'event.order' => ['type' => 'post', 'path' => 'post'],

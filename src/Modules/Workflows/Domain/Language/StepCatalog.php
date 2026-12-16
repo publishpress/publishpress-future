@@ -76,4 +76,70 @@ class StepCatalog
         }
         return $contracts;
     }
+
+    /**
+     * Compact prompt descriptions, generated from the same contracts as compilation.
+     *
+     * @param array<string, array<string, mixed>> $catalog
+     * @since 4.14.0
+     */
+    public function signatures(array $catalog): string
+    {
+        $lines = [];
+        $sets = [];
+        foreach ($catalog as $name => $entry) {
+            $contract = $entry['contract'];
+            $parameters = [];
+            foreach ($contract['parameters'] ?? [] as $parameter => $field) {
+                $parameters[] = $parameter . (($field['required'] ?? false) ? '' : '?') . ': ' . $field['type']
+                    . (isset($field['choices']) ? '[' . implode('|', $field['choices']) . ']' : '');
+            }
+            $line = $name . '(' . implode(', ', $parameters) . ') — ' . $entry['step']->getLabel();
+            if ($entry['step']->isProFeature()) {
+                $line .= ' [Pro]';
+            }
+            $references = [];
+            foreach ($contract['references'] ?? [] as $reference => $definition) {
+                $references[] = $reference . ':' . $definition['type'];
+            }
+            if ($references !== []) {
+                $key = implode(', ', $references);
+                if (! isset($sets[$key])) {
+                    $base = explode('.', $references[0], 3)[1] ?? 'event';
+                    $label = '@' . preg_replace('/[^a-z0-9_]/', '', strtolower($base));
+                    $candidate = $label;
+                    $number = 2;
+                    while (in_array($candidate, $sets, true)) {
+                        $candidate = $label . $number++;
+                    }
+                    $sets[$key] = $candidate;
+                }
+                $line .= ' refs ' . $sets[$key];
+            }
+            $outputs = [];
+            foreach ($entry['step']->getOutputSchema() as $output) {
+                if (($output['type'] ?? '') !== 'input') {
+                    $outputs[] = $output['name'] . ':' . $output['type'];
+                }
+            }
+            if ($outputs !== []) {
+                $line .= ' -> ' . implode(', ', $outputs);
+            }
+            if (isset($contract['note'])) {
+                $line .= ' — ' . $contract['note'];
+            }
+            $lines[] = $line;
+        }
+        $legend = [
+            '? means optional; refs names event references; -> names step outputs.',
+            'post: post reference; post_types: registered post type slugs; status: registered status slug.',
+            'expression: text, {ref: name}, or text containing {{name}}; email: comma-separated addresses or email references.',
+            'duration: positive number and unit (minutes, hours, days, weeks, months); condition: comparison or all/any group.',
+            'roles: registered role slugs; choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
+        ];
+        foreach ($sets as $references => $label) {
+            $legend[] = $label . ' = ' . $references;
+        }
+        return implode("\n", array_merge($legend, $lines));
+    }
 }

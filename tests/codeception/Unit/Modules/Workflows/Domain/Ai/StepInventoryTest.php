@@ -28,9 +28,8 @@ class StepInventoryTest extends Unit
             [['name' => 'post', 'label' => 'Post']],
             $catalog
         );
-        $this->assertStringContainsString('Triggers:', $text);
-        $this->assertStringContainsString('[post.published]', $text);
-        $this->assertStringContainsString('[email.send]', $text);
+        $this->assertStringNotContainsString('Post published', $text);
+        $this->assertStringNotContainsString('[email.send]', $text);
         $this->assertStringContainsString('manual only', $text);
         $this->assertStringNotContainsString('[wait]', $text);
     }

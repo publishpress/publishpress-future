@@ -85,7 +85,7 @@ For a change, add "operations", not the whole blueprint, so untouched steps stay
 OPS;
 
     private const INVENTORY_INSTRUCTIONS = <<<'INVENTORY'
-All step types in the editor's inserter. [name] is the type to use in blueprints. "manual only" steps cannot be added or edited by you yet: if asked, say so, tell the user to add it with the editor's + button, and offer to build the rest around it. Pro steps only run with PublishPress Pro. Answer questions about available steps from this whole list.
+Additional editor steps marked "manual only" cannot be added or edited by you yet: if asked, say so, tell the user to add it with the editor's + button, and offer to build the rest around it. Pro steps only run with PublishPress Pro. Supported steps are listed in the signatures above.
 INVENTORY;
 
     private const READ_ONLY_INSTRUCTIONS = <<<'READONLY'

@@ -306,8 +306,8 @@ YAML);
     {
         $messages = (new WorkflowDraftPrompt())->messages('Review posts.', $this->catalog());
         $this->assertStringContainsString('JSON workflow blueprint', $messages[0]['content']);
-        foreach ((new StepCatalog())->describe($this->catalog()) as $contract) {
-            $this->assertStringContainsString(json_encode($contract), $messages[0]['content']);
+        foreach (array_keys($this->catalog()) as $name) {
+            $this->assertStringContainsString($name . '(', $messages[0]['content']);
         }
         $this->assertSame('Review posts.', $messages[1]['content']);
         $free = (new WorkflowDraftPrompt())->messages(str_repeat('é', 2000), $this->catalog(false));
@@ -324,7 +324,7 @@ YAML);
         $this->assertStringNotContainsString('exactly one JSON workflow blueprint', $edit);
         $this->assertStringNotContainsString('Sequence example', $edit);
         $this->assertStringNotContainsString('"examples"', $edit);
-        $this->assertStringContainsString('"examples"', $create);
+        $this->assertStringContainsString('Sequence example', $create);
         $this->assertStringContainsString('References and text:', $edit);
         $this->assertStringContainsString('Conditions (only when', $edit);
         $this->assertStringContainsString('"post_statuses":["draft"]', $edit);

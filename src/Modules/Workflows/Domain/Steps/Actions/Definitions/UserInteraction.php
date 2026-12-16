@@ -279,7 +279,8 @@ class UserInteraction implements StepTypeInterface, BlueprintStepInterface
                 'responders' => ['type' => 'expression', 'required' => true],
                 'subject' => ['type' => 'expression', 'required' => true],
                 'message' => ['type' => 'expression', 'required' => true],
-                'notification_type' => ['type' => 'choice', 'required' => true],
+                'notification_type' => ['type' => 'choice', 'required' => true,
+                    'choices' => ['info', 'success', 'warning', 'error']],
                 'options' => ['type' => 'options', 'required' => true],
             ],
             'examples' => [[
