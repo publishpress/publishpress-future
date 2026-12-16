@@ -36,7 +36,7 @@ class FieldCompiler
                 'post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'roles', 'user_ids' => is_array($value),
                 'post', 'user' => is_array($value),
                 'expression', 'email', 'debug_data' => is_array($value) || is_string($value),
-                'condition', 'options', 'terms' => is_array($value),
+                'condition', 'options', 'terms', 'date_range', 'customer_filter' => is_array($value),
                 default => false,
             };
             if (! $valid) {
@@ -48,6 +48,29 @@ class FieldCompiler
             }
             if ($field['type'] === 'integer' && (($value < ($field['min'] ?? PHP_INT_MIN)) || ($value > ($field['max'] ?? PHP_INT_MAX)))) {
                 $context->fail((string) $name, 'value is outside the allowed range');
+            }
+            if ($field['type'] === 'date_range') {
+                if (array_diff(array_keys($value), ['start', 'end']) ||
+                    (isset($value['start']) && ! is_string($value['start'])) ||
+                    (isset($value['end']) && ! is_string($value['end']))) {
+                    $context->fail((string) $name, 'expected start and end dates');
+                }
+            }
+            if ($field['type'] === 'customer_filter') {
+                if (array_diff(array_keys($value), ['mode', 'userIds', 'roles']) ||
+                    ! in_array($value['mode'] ?? null, ['any', 'guest', 'user', 'role'], true) ||
+                    (isset($value['userIds']) && ! is_array($value['userIds'])) ||
+                    (isset($value['roles']) && ! is_array($value['roles']))) {
+                    $context->fail((string) $name, 'invalid customer filter');
+                }
+                foreach ($value['userIds'] ?? [] as $id) {
+                    if (! is_int($id) || $id < 1) {
+                        $context->fail((string) $name, 'expected positive user IDs');
+                    }
+                }
+                foreach ($value['roles'] ?? [] as $role) {
+                    $context->role($role, (string) $name);
+                }
             }
             if ($field['type'] === 'options') {
                 self::options($value, $context, (string) $name);

@@ -859,4 +859,17 @@ class WorkflowDecompilerTest extends Unit
         $this->assertSame($workflow, $this->roundTrip($workflow));
     }
 
+    public function test_should_round_trip_cart_order_filters(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['trigger'] = ['type' => 'cart.order_created', 'with' => [
+            'product_ids' => [12, 34], 'customer' => ['mode' => 'role', 'roles' => ['editor']],
+            'date_range' => ['start' => '2026-01-01', 'end' => '2026-12-31'],
+            'where' => ['left' => ['ref' => 'event.order.amount'], 'op' => 'gt', 'right' => '100'],
+        ]];
+        $blueprint['steps'] = [$this->email()];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
 }

@@ -16,12 +16,18 @@ use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
 use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsPostTriggerFilter;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
 class OnCartOrderCreated implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsPostTriggerFilter {
+        convertBlueprintToSettings as private convertPostFilterToSettings;
+        convertSettingsToBlueprint as private convertPostFilterToBlueprint;
+    }
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.ppcart-order-created";
@@ -152,7 +158,17 @@ class OnCartOrderCreated implements StepTypeInterface, BlueprintStepInterface
             'name' => 'cart.order_created',
             'description' => 'When a PublishPress Cart order is created. Use this for Cart orders, not post.published.',
             'note' => 'Order amount is a decimal string; compare it with a quoted decimal string.',
-            'parameters' => [],
+            'parameters' => [
+                'product_ids' => ['type' => 'post_ids'],
+                'customer' => ['type' => 'customer_filter'],
+                'date_range' => ['type' => 'date_range'],
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+            ],
             'references' => [
                 'event.order' => ['type' => 'post', 'path' => 'post'],
                 'event.order.id' => ['type' => 'integer', 'path' => 'orderId'],
@@ -164,19 +180,42 @@ class OnCartOrderCreated implements StepTypeInterface, BlueprintStepInterface
         ];
     }
 
-    /** @since 4.13.0 */
+    /** @since 4.14.0 */
     public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
         FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
-        return [];
+        $settings = [];
+        foreach (['product_ids' => 'productIds', 'customer' => 'customerFilter', 'date_range' => 'eventDateRange'] as $name => $key) {
+            if (array_key_exists($name, $parameters)) {
+                if ($name === 'product_ids') {
+                    foreach ($parameters[$name] as $id) {
+                        if (! is_int($id) || $id < 1) {
+                            $context->fail($name, 'expected positive product IDs');
+                        }
+                    }
+                }
+                $settings[$key] = $parameters[$name];
+            }
+        }
+        $filter = array_intersect_key($parameters, array_flip(['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'where']));
+        if ($filter !== []) {
+            $settings += $this->convertPostFilterToSettings($filter, $context);
+        }
+        return $settings;
     }
-    /**
-     * @param array<string, mixed> $settings
-     * @return array<string, mixed>
-     * @since 4.13.0
-     */
+
+    /** @since 4.14.0 */
     public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
     {
-        return [];
+        $parameters = [];
+        foreach (['product_ids' => 'productIds', 'customer' => 'customerFilter', 'date_range' => 'eventDateRange'] as $name => $key) {
+            if (array_key_exists($key, $settings)) {
+                $parameters[$name] = $settings[$key];
+            }
+        }
+        if (array_key_exists('postQuery', $settings)) {
+            $parameters += $this->convertPostFilterToBlueprint($settings, $context);
+        }
+        return $parameters;
     }
 }
