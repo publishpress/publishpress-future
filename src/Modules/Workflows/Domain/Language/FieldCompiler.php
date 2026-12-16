@@ -36,7 +36,7 @@ class FieldCompiler
                 'post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'roles', 'user_ids' => is_array($value),
                 'post', 'user' => is_array($value),
                 'expression', 'email', 'debug_data' => is_array($value) || is_string($value),
-                'condition', 'options', 'terms', 'date_range', 'customer_filter' => is_array($value),
+                'condition', 'options', 'terms', 'date_range', 'customer_filter', 'confirmation' => is_array($value),
                 default => false,
             };
             if (! $valid) {
@@ -48,6 +48,12 @@ class FieldCompiler
             }
             if ($field['type'] === 'integer' && (($value < ($field['min'] ?? PHP_INT_MIN)) || ($value > ($field['max'] ?? PHP_INT_MAX)))) {
                 $context->fail((string) $name, 'value is outside the allowed range');
+            }
+            if ($field['type'] === 'confirmation' && (
+                array_diff(array_keys($value), ['enabled', 'message']) ||
+                ! is_bool($value['enabled'] ?? null) || ! is_string($value['message'] ?? null)
+            )) {
+                $context->fail((string) $name, 'expected enabled and message');
             }
             if ($field['type'] === 'date_range') {
                 if (array_diff(array_keys($value), ['start', 'end']) ||

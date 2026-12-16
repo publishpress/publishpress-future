@@ -2,13 +2,24 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsPostTriggerFilter;
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnPostRowAction implements StepTypeInterface
+class OnPostRowAction implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsPostTriggerFilter {
+        convertBlueprintToSettings as private compileFilter;
+        convertSettingsToBlueprint as private decompileFilter;
+    }
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.post-row-action";
@@ -184,4 +195,49 @@ class OnPostRowAction implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.row_action',
+            'parameters' => [
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+                'label' => ['type' => 'text'],
+                'confirmation' => ['type' => 'confirmation'],
+            ],
+            'references' => ReferenceSets::post('post'),
+            'examples' => [['post_types' => ['post'], 'label' => 'Review']],
+        ];
+    }
+
+    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
+        $filter = array_intersect_key($parameters, array_flip(['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'where']));
+        $settings = $this->compileFilter($filter, $context);
+        if (array_key_exists('label', $parameters)) {
+            $settings['actionLabel'] = $parameters['label'];
+        }
+        if (array_key_exists('confirmation', $parameters)) {
+            $settings['askForConfirmation'] = $parameters['confirmation'];
+        }
+        return $settings;
+    }
+
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
+    {
+        $parameters = $this->decompileFilter($settings, $context);
+        if (array_key_exists('actionLabel', $settings)) {
+            $parameters['label'] = $settings['actionLabel'];
+        }
+        if (array_key_exists('askForConfirmation', $settings)) {
+            $parameters['confirmation'] = $settings['askForConfirmation'];
+        }
+        return $parameters;
+    }
+
 }

@@ -66,6 +66,10 @@ use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\Stick
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UserInteraction;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Actions\Definitions\UnstickPost;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostPublish;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostMetaChange;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostRowAction;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnPostWorkflowEnable;
+use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnTermsAdded;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooCouponApplied;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooMembershipStatusChanged;
 use PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions\OnWooOrderStatusChanged;
@@ -96,6 +100,7 @@ class WorkflowDecompilerTest extends Unit
             new OnUserCreate(), new OnUserDelete(), new OnUserRoleChange(),
             new OnWooCouponApplied(), new OnWooMembershipStatusChanged(), new OnWooOrderStatusChanged(),
             new OnWooProductPriceChanged(), new OnWooProductStockChanged(), new OnWooSubscriptionStatusChanged(),
+            new OnPostMetaChange(), new OnPostRowAction(), new OnPostWorkflowEnable(), new OnTermsAdded(),
             new OnPostAuthorsChanged(), new OnPostSave(), new OnPostCreate(), new OnPostStatusChange(), new OnPostSchedule(), new OnPostAuthorChange(),
             new OnInit(), new OnAdminInit(), new OnLegacyActionTrigger(
                 $this->createMock(\PublishPress\Future\Core\HookableInterface::class)
@@ -898,6 +903,21 @@ class WorkflowDecompilerTest extends Unit
         ];
         $workflow = $this->compile($blueprint);
         $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
+    public function test_should_round_trip_post_metadata_and_editor_triggers(): void
+    {
+        foreach ([
+            ['post.meta_changed', ['meta_keys' => 'review']],
+            ['post.row_action', ['label' => 'Review', 'confirmation' => ['enabled' => true, 'message' => 'Continue?']]],
+            ['post.workflow_enabled', ['label' => 'Review']],
+        ] as [$type, $extra]) {
+            $blueprint = $this->blueprint();
+            $blueprint['trigger'] = ['type' => $type, 'with' => ['post_types' => ['post']] + $extra];
+            $blueprint['steps'] = [$this->email()];
+            $workflow = $this->compile($blueprint);
+            $this->assertSame($workflow, $this->roundTrip($workflow));
+        }
     }
 
 }

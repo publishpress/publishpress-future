@@ -2,13 +2,24 @@
 
 namespace PublishPress\Future\Modules\Workflows\Domain\Steps\Triggers\Definitions;
 
+use PublishPress\Future\Modules\Workflows\Domain\Language\ConvertsPostTriggerFilter;
+use PublishPress\Future\Modules\Workflows\Domain\Language\CompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\DecompilationContext;
+use PublishPress\Future\Modules\Workflows\Domain\Language\FieldCompiler;
+use PublishPress\Future\Modules\Workflows\Domain\Language\ReferenceSets;
+use PublishPress\Future\Modules\Workflows\Interfaces\BlueprintStepInterface;
 use PublishPress\Future\Modules\Workflows\Interfaces\StepTypeInterface;
 use PublishPress\Future\Modules\Workflows\Models\StepTypesModel;
 
 \defined('ABSPATH') || exit;
 
-class OnPostMetaChange implements StepTypeInterface
+class OnPostMetaChange implements StepTypeInterface, BlueprintStepInterface
 {
+    use ConvertsPostTriggerFilter {
+        convertBlueprintToSettings as private compileFilter;
+        convertSettingsToBlueprint as private decompileFilter;
+    }
+
     public static function getNodeTypeName(): string
     {
         return "trigger/core.post-meta-changeds";
@@ -204,4 +215,42 @@ class OnPostMetaChange implements StepTypeInterface
     {
         return true;
     }
+    public function getBlueprintDefinition(): array
+    {
+        return [
+            'name' => 'post.meta_changed',
+            'parameters' => [
+                'post_types' => ['type' => 'post_types'],
+                'post_statuses' => ['type' => 'post_statuses'],
+                'post_ids' => ['type' => 'post_ids'],
+                'post_authors' => ['type' => 'post_authors'],
+                'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
+                'meta_keys' => ['type' => 'text'],
+            ],
+            'references' => ReferenceSets::post('post'),
+            'examples' => [['post_types' => ['post'], 'meta_keys' => 'review']],
+        ];
+    }
+
+    public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
+    {
+        FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
+        $filter = array_intersect_key($parameters, array_flip(['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms', 'where']));
+        $settings = $this->compileFilter($filter, $context);
+        if (array_key_exists('meta_keys', $parameters)) {
+            $settings['metaKeys'] = $parameters['meta_keys'];
+        }
+        return $settings;
+    }
+
+    public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
+    {
+        $parameters = $this->decompileFilter($settings, $context);
+        if (array_key_exists('metaKeys', $settings)) {
+            $parameters['meta_keys'] = $settings['metaKeys'];
+        }
+        return $parameters;
+    }
+
 }
