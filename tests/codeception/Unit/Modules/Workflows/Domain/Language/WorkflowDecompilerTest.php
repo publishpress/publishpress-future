@@ -1024,4 +1024,17 @@ class WorkflowDecompilerTest extends Unit
         $this->assertArrayHasKey('keep', (new BlueprintParser())->parse($json)['steps'][0]);
     }
 
+    public function test_should_round_trip_query_rules_against_post_fields(): void
+    {
+        $blueprint = $this->blueprint();
+        $blueprint['steps'] = [['type' => 'post.query', 'with' => ['where' => [
+            'all' => [
+                ['left' => ['ref' => 'query.type'], 'op' => 'eq', 'right' => 'post'],
+                ['left' => ['ref' => 'query.status'], 'op' => 'eq', 'right' => 'draft'],
+            ],
+        ]]], $this->email()];
+        $workflow = $this->compile($blueprint);
+        $this->assertSame($workflow, $this->roundTrip($workflow));
+    }
+
 }

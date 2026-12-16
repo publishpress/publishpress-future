@@ -177,11 +177,12 @@ class QueryPosts implements StepTypeInterface, BlueprintStepInterface
         return [
             'name' => 'post.query',
             'parameters' => [
-                'post_types' => ['type' => 'post_types', 'required' => true],
+                'post_types' => ['type' => 'post_types'],
                 'post_statuses' => ['type' => 'post_statuses'],
                 'post_ids' => ['type' => 'post_ids'],
                 'post_authors' => ['type' => 'post_authors'],
                 'post_terms' => ['type' => 'post_terms'],
+                'where' => ['type' => 'condition'],
             ],
             'examples' => [['post_types' => ['post'], 'post_statuses' => ['draft']]],
         ];
@@ -190,6 +191,16 @@ class QueryPosts implements StepTypeInterface, BlueprintStepInterface
     public function convertBlueprintToSettings(array $parameters, CompilationContext $context): array
     {
         FieldCompiler::validate($parameters, $this->getBlueprintDefinition()['parameters'], $context);
+        if (isset($parameters['where'])) {
+            if (array_intersect(array_keys($parameters), ['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms'])) {
+                $context->fail('where', 'use either filter lists or where');
+            }
+            $scope = $context->at($context->path);
+            foreach (self::queryFields() as $name => $field) {
+                $scope->register('query.' . $name, $field['type'], $field['path']);
+            }
+            return ['postQuery' => FieldCompiler::condition($parameters['where'], $scope)];
+        }
         $filter = array_intersect_key($parameters, array_flip(['post_types', 'post_statuses', 'post_ids', 'post_authors', 'post_terms']));
         $settings = $this->compileFilter($filter, $context);
         return $settings;
@@ -197,8 +208,31 @@ class QueryPosts implements StepTypeInterface, BlueprintStepInterface
 
     public function convertSettingsToBlueprint(array $settings, DecompilationContext $context): array
     {
+        if (isset($settings['postQuery']['json'])) {
+            $references = [];
+            foreach (self::queryFields() as $name => $field) {
+                $references[$field['path']] = 'query.' . $name;
+                $references['p.' . $field['path']] = 'query.' . $name;
+            }
+            return ['where' => $context->withReferences($references)->condition($settings['postQuery']['json'])];
+        }
         $parameters = $this->decompileFilter($settings, $context);
         return $parameters;
+    }
+
+    private static function queryFields(): array
+    {
+        return [
+            'id' => ['type' => 'integer', 'path' => 'ID'],
+            'author' => ['type' => 'integer', 'path' => 'post_author'],
+            'type' => ['type' => 'string', 'path' => 'post_type'],
+            'status' => ['type' => 'string', 'path' => 'post_status'],
+            'title' => ['type' => 'string', 'path' => 'post_title'],
+            'content' => ['type' => 'string', 'path' => 'post_content'],
+            'name' => ['type' => 'string', 'path' => 'post_name'],
+            'parent' => ['type' => 'integer', 'path' => 'post_parent'],
+            'date' => ['type' => 'string', 'path' => 'post_date'],
+        ];
     }
 
 }

@@ -143,6 +143,11 @@ class StepCatalog
             'choice: one listed value; options: 1-5 unique {name,label,hint?} objects.',
             'terms: {taxonomy, terms: [term IDs or slugs], selectAll?: boolean}; selectAll is only for removal.',
             'debug_data: {input: true} for all input, or text or a declared reference.',
+            'workflow: workflow reference, including workflow.current; args: [{name,type,expression?}] where type is integer, string, boolean, object, array, post or user.',
+            'post_data: object of updated fields title, content, excerpt, name, author (user ID list), discussion (commentStatus and pingStatus), or date; passwords are private.',
+            'confirmation: {enabled: boolean, message: text}; date_range: {start: text, end: text}; customer_filter: {mode: any|guest|user|role, userIds?: [IDs], roles?: [role slugs]}.',
+            'choice_list: list of listed values; schedule: editor schedule object with whenToRun, dateSource, recurrence, repeatUntil and related timing fields.',
+            'For post.query where, use query.id, query.author, query.type, query.status, query.title, query.content, query.name, query.parent or query.date as left-side references.',
         ];
         foreach ($sets as $references => $label) {
             $legend[] = $label . ' = ' . $references;

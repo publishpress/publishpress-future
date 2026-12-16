@@ -26,6 +26,12 @@ class DecompilationContext
     {
     }
 
+    /** @since 4.14.0 */
+    public function withReferences(array $references): self
+    {
+        return new self($references + $this->references, $this->emailReferences);
+    }
+
     /** @return array{ref: string} @since 4.13.0 */
     public function reference(mixed $variable): array
     {
