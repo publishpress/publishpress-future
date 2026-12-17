@@ -72,6 +72,18 @@ function formatActionArgEntry(argument) {
 function formatObjectSettingValue(value, field) {
     const fieldType = field?.type;
 
+    if (fieldType === 'postFilter' && value.json == null) {
+        const terms = globalThis.futureWorkflowEditor?.postTerms ?? [];
+        const termNames = (value.postTerms ?? []).map((term) => terms.find((option) => option.value === term)?.label ?? term);
+        return [
+            ['Post type', value.postType],
+            ['Post status', value.postStatus],
+            ['Post ID', value.postId],
+            ['Post author', value.postAuthor],
+            ['Post terms', termNames],
+        ].filter(([, values]) => values?.length).map(([label, values]) => `${label}: ${values.join(', ')}`).join('; ');
+    }
+
     if (NATURAL_LANGUAGE_FIELD_TYPES.has(fieldType) || (typeof value.natural === 'string' && 'json' in value)) {
         return value.natural || '';
     }

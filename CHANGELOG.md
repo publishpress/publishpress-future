@@ -2,6 +2,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 [Unreleased]
 
+- Fixed: Workflow Post Filters and copied summaries now show category, tag, and author filters created by the AI assistant.
+
+- Fixed: The AI assistant handles incomplete workflow conditions without a critical error. Text comparisons now appear in the rule editor, and proposals warn when a Conditional step is skipped on Free.
+
 - Added: Workflow reviews warn when removing a step that may have pending runs or links.
 
 - Added: AI workflows can update post fields while keeping passwords private and preserving dormant settings.

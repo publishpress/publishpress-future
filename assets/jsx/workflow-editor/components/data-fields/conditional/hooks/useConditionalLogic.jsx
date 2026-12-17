@@ -1,6 +1,22 @@
-import { useState, useCallback } from '@wordpress/element';
+import { useState, useCallback, useEffect } from '@wordpress/element';
 import { parseJsonLogic } from 'react-querybuilder/parseJsonLogic';
 import { formatQuery, defaultOperators, defaultRuleProcessorJsonLogic, defaultRuleProcessorNL } from 'react-querybuilder';
+
+const TEXT_COMPARISON_OPERATORS = ['contains', 'doesNotContain'];
+
+const parseTextComparison = (operator) => (operands) => {
+    if (!Array.isArray(operands) || operands.length !== 2 || typeof operands[0]?.var !== 'string') {
+        return;
+    }
+    const [field, value] = operands;
+    return {
+        field: field.var,
+        operator,
+        value: value?.var ?? value,
+        valueSource: value?.var ? 'field' : 'value',
+        textComparison: true,
+    };
+};
 
 export const useConditionalLogic = ({ defaultValue, name, onChange, variables }) => {
 
@@ -45,6 +61,9 @@ export const useConditionalLogic = ({ defaultValue, name, onChange, variables })
      * into our custom operators and the data won't be included in the flow json.
      */
     const jsonLogicOperations = {
+        // Future's text comparison operators are distinct from list membership (in).
+        contains: parseTextComparison('contains'),
+        doesNotContain: parseTextComparison('doesNotContain'),
         // Handle "has" => { in: [value, { var: field }] }
         in: ([value, field]) => ({
             field: field.var,
@@ -101,9 +120,12 @@ export const useConditionalLogic = ({ defaultValue, name, onChange, variables })
 
 
     // Initialize query state from JSONLogic, using our custom operation mapping
-    const [query, setQuery] = useState(
-        parseJsonLogic(defaultValue?.json || '', { jsonLogicOperations })
-    );
+    const savedRules = defaultValue?.json;
+    const [query, setQuery] = useState(() => parseJsonLogic(savedRules || '', { jsonLogicOperations }));
+
+    useEffect(() => {
+        setQuery(parseJsonLogic(savedRules || '', { jsonLogicOperations }));
+    }, [savedRules]);
 
     /**
      * Format condition for saving/export.
@@ -118,6 +140,10 @@ export const useConditionalLogic = ({ defaultValue, name, onChange, variables })
          * @returns
          */
         const customRuleProcessor = (rule, options) => {
+            if (rule.textComparison && TEXT_COMPARISON_OPERATORS.includes(rule.operator)) {
+                const value = rule.valueSource === 'field' ? { var: rule.value } : rule.value;
+                return { [rule.operator]: [{ var: rule.field }, value] };
+            }
             const op = customOperators.find(o => o.name === rule.operator);
             if (op?.jsonLogic) {
                 return op.jsonLogic(rule.field, rule.value);

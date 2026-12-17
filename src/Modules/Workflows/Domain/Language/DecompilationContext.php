@@ -118,9 +118,12 @@ class DecompilationContext
         return $result;
     }
 
-    /** @param array<string, mixed> $value @return array<string, mixed> @since 4.13.0 */
-    public function condition(array $value): array
+    /** @return array<string, mixed> @since 4.13.0 */
+    public function condition(mixed $value): array
     {
+        if (! is_array($value)) {
+            throw new InvalidArgumentException('workflow: condition does not contain a rule');
+        }
         if (count($value) === 1 && (isset($value['and']) || isset($value['or']))) {
             $key = isset($value['and']) ? 'and' : 'or';
             if (! is_array($value[$key]) || ! array_is_list($value[$key]) || $value[$key] === []) {

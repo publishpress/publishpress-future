@@ -38,6 +38,7 @@ Structure:
 - A step with named outputs uses branches: {output_name: [steps]}. Include only connected outputs. An empty list connects that output to the following step. An output omitted from branches stays unconnected. Option-based steps must list their branches.
 - Some outputs can both fire, such as a notification's output and read outputs; a shared continuation runs once for each firing.
 - Post triggers that offer post_types and where require exactly one of them. Use where for nested filter rules.
+- For exact category or tag membership that applies to the whole workflow, use the trigger's post_terms filter with post_types when supported, for example {post_types: [post], post_terms: [{taxonomy: category, term: news}]}. Submit the requested term slug or numeric ID so the compiler can look it up. Only report a missing term after the compiler rejects the lookup. Use post_tag for tags.
 
 References and text:
 - A reference is the exact mapping {ref: name}. Raw editor variables such as {{global.workflow.title}} are not allowed; only declared reference names are.

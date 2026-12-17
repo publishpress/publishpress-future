@@ -1,100 +1,73 @@
+import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { withConditional } from '../../conditional';
+import PostQuery from '../../post-query';
 import { PostFieldSelector } from './post-field-selector';
 import { PostValueSelector } from './post-value-selector';
 
-import { parseJsonLogic } from 'react-querybuilder/parseJsonLogic';
-import { formatQuery, defaultOperators } from 'react-querybuilder';
+const PostFilterRules = withConditional({
+    FieldComponent: PostFieldSelector,
+    ValueComponent: PostValueSelector,
+    modalTitle: __('Post Filter', 'post-expirator'),
+    modalDescription: __('Create filters to query specific posts based on rules.', 'post-expirator'),
+    buttonText: __('Edit rules', 'post-expirator'),
+    defaultField: '',
+});
 
-const convertLegacySettingsIntoJson = (defaultValue, firstPostVariable) => {
-    const { postType, postStatus, postId } = defaultValue;
-
-    // Helper function to create clauses for each field type
-    const createClauses = (values, fieldPath) => {
-        if (!values || values.length === 0) return null;
-
-        const clauses = values.map(value => ({
-            "==": [
-                { "var": `{{${firstPostVariable}.${fieldPath}}}` },
-                value
-            ]
-        }));
-
-        return { "or": clauses };
+const convertLegacyRules = (settings, firstPost, currentPost) => {
+    const groups = [];
+    const addGroup = (rules) => {
+        if (rules.length > 0) {
+            groups.push({ or: rules });
+        }
     };
 
-    let clauses = [];
-    let json = {};
-
-    // Add post type conditions
-    const typeClause = createClauses(postType, 'type');
-    if (typeClause) {
-        clauses.push(typeClause)
-    };
-
-    // Add post status conditions
-    const statusClause = createClauses(postStatus, 'status');
-    if (statusClause) {
-        clauses.push(statusClause)
-    };
-
-    // Add post ID conditions
-    const idClause = createClauses(postId, 'id');
-    if (idClause) {
-        clauses.push(idClause)
-    };
-
-    if (clauses.length > 1) {
-        json = { "and": clauses };
-    } else {
-        json = clauses[0];
+    for (const [setting, property] of [
+        ['postType', 'type'],
+        ['postStatus', 'status'],
+        ['postId', 'id'],
+        ['postAuthor', 'author.id'],
+    ]) {
+        const post = setting === 'postType' ? firstPost : currentPost;
+        addGroup((settings[setting] ?? []).map((value) => ({
+            '==': [{ var: `{{${post}.${property}}}` }, value],
+        })));
     }
 
-    return json;
+    // Match any selected term across the configured taxonomies, just like the legacy filter.
+    const termRules = [];
+    for (const term of settings.postTerms ?? []) {
+        const match = /^([a-z0-9_-]+):([1-9][0-9]*)$/.exec(term);
+        if (!match) {
+            return null;
+        }
+        const [, taxonomy, termId] = match;
+        termRules.push({ in: [termId, { var: `{{${currentPost}.terms.${taxonomy}.term_id}}` }] });
+    }
+    addGroup(termRules);
+
+    return groups.length === 0 ? undefined : { and: groups };
 };
 
-/**
- * Post Filter component for creating query filters
- */
 const PostFilter = (props) => {
-    if (! props.defaultValue.json) {
-        // Look for the first post variable in the step scoped variables
-        const firstPostVariable = props.stepScopedVariables.find(variable => variable.type === 'post');
-        if (! firstPostVariable) {
-            return withConditional({
-                FieldComponent: PostFieldSelector,
-                ValueComponent: PostValueSelector,
-                modalTitle: __('Post Filter', 'post-expirator'),
-                modalDescription: __('Create filters to query specific posts based on rules.', 'post-expirator'),
-                buttonText: __('Edit rules', 'post-expirator'),
-                defaultField: '',
-            })(props);
+    const { defaultValue, stepScopedVariables } = props;
+    const posts = stepScopedVariables?.filter((variable) => variable.type === 'post') ?? [];
+    const firstPost = posts[0]?.name;
+    const currentPost = posts.find(({ name }) => name.endsWith('.postAfter'))?.name ?? firstPost;
+    const value = useMemo(() => {
+        if (defaultValue?.json != null || !firstPost || !defaultValue) {
+            return defaultValue;
         }
-        const jsonValue = convertLegacySettingsIntoJson(props.defaultValue, firstPostVariable.name);
+        const json = convertLegacyRules(defaultValue, firstPost, currentPost);
+        // Returning null keeps a legacy filter editable when its term expression cannot be converted.
+        return json === null ? null : { ...defaultValue, json };
+    }, [defaultValue, firstPost, currentPost]);
 
-        const query = parseJsonLogic(jsonValue);
-
-        props.defaultValue.json = formatQuery(query, {
-            format: 'jsonlogic',
-            parseNumbers: true,
-        });
-
-        props.defaultValue.natural = formatQuery(query, {
-            format: 'natural_language',
-            parseNumbers: true,
-            fields: props.variables,
-            getOperators: () => defaultOperators,
-        });
+    if (value === null || (!firstPost && defaultValue?.json == null && defaultValue?.postType)) {
+        return <PostQuery {...props} />;
     }
 
-    return withConditional({
-        FieldComponent: PostFieldSelector,
-        ValueComponent: PostValueSelector,
-        modalTitle: __('Post Filter', 'post-expirator'),
-        modalDescription: __('Create filters to query specific posts based on rules.', 'post-expirator'),
-        buttonText: __('Edit rules', 'post-expirator'),
-        defaultField: '',
-    })(props);
+    return <PostFilterRules {...props} defaultValue={value} />;
 };
 
 export default PostFilter;

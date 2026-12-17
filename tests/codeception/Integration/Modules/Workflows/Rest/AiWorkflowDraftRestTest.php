@@ -514,6 +514,89 @@ YAML, $catalog, new CompilationContext(['post', 'page'], ['draft', 'publish']));
         return ['id' => $id, 'title' => 'Route branches', 'description' => 'Sends one email', 'flow' => $result['flow']];
     }
 
+    public function testShouldKeepAnIncompleteConditionWhenEditingAnotherStep(): void
+    {
+        $workflow = $this->branchingWorkflow();
+        $conditions = ['json' => false, 'natural' => '1 is 1'];
+        $workflow['flow']['nodes'][1]['data']['settings']['conditions'] = $conditions;
+        $reply = $this->change([['op' => 'update', 'id' => 'node_3', 'with' => ['subject' => 'New subject']]]);
+
+        $response = $this->chatWith([$reply])->chat($this->chatRequest($workflow, 'Change the email subject.'));
+
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $nodes = $response->get_data()['flow']['nodes'];
+        $this->assertSame($conditions, $nodes[1]['data']['settings']['conditions']);
+        $this->assertSame('New subject', $nodes[2]['data']['settings']['subject']['expression']);
+    }
+
+    public function testShouldReturnAChatErrorWhenAnUnexpectedFailureOccurs(): void
+    {
+        $workflow = $this->branchingWorkflow();
+        $response = $this->chatWith([new \TypeError('Internal details')])->chat(
+            $this->chatRequest($workflow, 'Explain the workflow.')
+        );
+
+        $this->assertInstanceOf(WP_Error::class, $response);
+        $this->assertSame('publishpressfuture_ai_chat_failed', $response->get_error_code());
+        $this->assertStringNotContainsString('Internal details', $response->get_error_message());
+    }
+
+    public function testShouldWarnWhenAProConditionIsProposedOnFree(): void
+    {
+        $workflow = $this->branchingWorkflow();
+        $reply = $this->change([['op' => 'update', 'id' => 'node_2', 'with' => [
+            'left' => ['ref' => 'event.post.categories'], 'op' => 'contains', 'right' => 'news',
+        ]]]);
+
+        $response = $this->chatWith([$reply], $calls)->chat($this->chatRequest($workflow, 'Filter posts by category.'));
+
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $this->assertStringContainsString('post_terms filter', $calls[0][0]['content']);
+        $this->assertStringContainsString('the True branch runs every time', $response->get_data()['changes'][0]['risk']);
+    }
+
+    public function testShouldKeepExactCategoryMatchingWhenTheTriggerFilterIsSavedAsRules(): void
+    {
+        $news = self::factory()->term->create(['taxonomy' => 'category', 'name' => 'News', 'slug' => 'news']);
+        $newsroom = self::factory()->term->create(['taxonomy' => 'category', 'name' => 'Newsroom', 'slug' => 'newsroom']);
+        $workflow = $this->branchingWorkflow();
+        $reply = $this->change([['op' => 'update', 'id' => 'node_1', 'with' => [
+            'post_terms' => [['taxonomy' => 'category', 'term' => 'news']],
+        ]]]);
+        $response = $this->chatWith([$reply])->chat($this->chatRequest($workflow, 'Require the News category.'));
+        $this->assertInstanceOf(WP_REST_Response::class, $response);
+        $trigger = $response->get_data()['flow']['nodes'][0];
+        $this->assertSame(['category:' . $news], $trigger['data']['settings']['postQuery']['postTerms']);
+
+        $editingTrigger = $trigger;
+        $editingTrigger['data']['settings']['postQuery']['json'] = ['and' => [
+            ['==' => [['var' => '{{onPostPublish1.postBefore.type}}'], 'post']],
+            ['in' => [(string) $news, ['var' => '{{onPostPublish1.postAfter.terms.category.term_id}}']]],
+        ]];
+
+        $container = Container::getInstance();
+        $registry = $container->get(ServicesAbstract::EXECUTION_CONTEXT_REGISTRY);
+        $executionId = 'blueprint_category_' . wp_generate_uuid4();
+        $context = $registry->getExecutionContext($executionId);
+        $validate = $container->get(ServicesAbstract::INPUT_VALIDATOR_POST_QUERY_FACTORY)($executionId);
+        $hooks = $container->get(ServicesAbstract::HOOKS);
+        try {
+            // The post's categories can change during publication.
+            $before = get_post(self::factory()->post->create(['post_category' => [$newsroom]]));
+            foreach ([[[$news], true], [[$news, $newsroom], true], [[$newsroom], false]] as [$terms, $expected]) {
+                $after = get_post(self::factory()->post->create(['post_category' => $terms]));
+                $context->setVariable('onPostPublish1', [
+                    'postBefore' => new PostResolver($before, $hooks),
+                    'postAfter' => new PostResolver($after, $hooks),
+                ]);
+                $this->assertSame($expected, $validate->validate(['post' => $after, 'node' => $trigger]));
+                $this->assertSame($expected, $validate->validate(['post' => $after, 'node' => $editingTrigger]));
+            }
+        } finally {
+            $registry->removeExecutionContext($executionId);
+        }
+    }
+
     public function testShouldShowABranchMoveNextToASubjectEditInTheReview(): void
     {
         $workflow = $this->branchingWorkflow();

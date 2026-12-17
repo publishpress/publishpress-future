@@ -313,15 +313,6 @@ module.exports = wp.url;
 /******/ 		return module;
 /******/ 	};
 /******/ 	
-/******/ 	/* webpack/runtime/set anonymous default export name */
-/******/ 	// set .name for anonymous default exports per ES spec
-/******/ 	// skipped when the property is non-configurable (pre-ES2015 engines),
-/******/ 	// where Object.defineProperty would throw
-/******/ 	__webpack_require__.dn = (x) => {
-/******/ 		var descriptor = Object.getOwnPropertyDescriptor(x, "name");
-/******/ 		if (!descriptor || (!descriptor.writable && descriptor.configurable)) Object.defineProperty(x, "name", { value: "default", configurable: true });
-/******/ 	};
-/******/ 	
 /******/ 	/* webpack/runtime/publicPath */
 /******/ 	(() => {
 /******/ 		let scriptUrl;
@@ -450,7 +441,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var container = document.getElementById(_constants__WEBPACK_IMPORTED_MODULE_0__.HTML_ELEMENT_ID);
 var WorkflowEditorApp = /*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_2__.lazy)(function () {
-  return Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_wordpress_a11y_build-module_index_js-node_modules_wordpress_compose_buil-14d7c1"), __webpack_require__.e("node_modules_react-querybuilder_dnd_dist_lazy_recursive_react-dnd_-assets_jsx_workflow-editor-8f4ce5")]).then(() => (__webpack_require__(/*! ./components/app */ "./assets/jsx/workflow-editor/components/app.jsx")));
+  return Promise.all(/*! import() */[__webpack_require__.e("vendors-node_modules_pnpm_wordpress_a11y_3_58_0_node_modules_wordpress_a11y_build-module_inde-e18e6c"), __webpack_require__.e("node_modules_pnpm_react-querybuilder_dnd_8_29_1_react-dnd-html5-backend_16_0_1_react-dnd_16_0-efd91d")]).then(() => (__webpack_require__(/*! ./components/app */ "./assets/jsx/workflow-editor/components/app.jsx")));
 });
 if (container) {
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.createRoot)(container).render(/*#__PURE__*/React.createElement(react__WEBPACK_IMPORTED_MODULE_2__.Suspense, {
