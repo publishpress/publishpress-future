@@ -65,7 +65,7 @@
     "@myrotvorets/po2json": "^1.0",
     "@playwright/test": "1.61.1",
     "@types/node": "26.0.1",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "babel-loader": "^10.1.1",
     "babel-plugin-transform-object-assign": "^6.22.0",
     "braces": "^3.0.3",
