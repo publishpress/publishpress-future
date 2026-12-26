@@ -68,7 +68,7 @@ class ScheduledActionModel implements ScheduledActionModelInterface
         $value = sanitize_text_field($value);
 
         $where = '';
-        if (! empty($validStatuse)) {
+        if (! empty($validStatuses)) {
             $statuses = implode(',', $validStatuses);
             $statuses = preg_replace('/[^a-zA-Z0-9_\-,]/', '', $statuses);
             $where = ' AND status IN (' . $statuses . ')';
