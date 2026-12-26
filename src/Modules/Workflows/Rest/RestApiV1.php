@@ -359,8 +359,7 @@ class RestApiV1 implements RestApiManagerInterface
             && $requestedStatus !== 'publish';
 
         if (
-            $statusWasSent
-            && ($requestedStatus === 'publish' || $currentStatus === 'publish')
+            ($requestedStatus === 'publish' || $currentStatus === 'publish')
             && ! current_user_can(CapabilitiesAbstract::PUBLISH_WORKFLOWS)
         ) {
             return new WP_Error(
