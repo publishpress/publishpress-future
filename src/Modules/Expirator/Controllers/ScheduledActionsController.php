@@ -302,7 +302,7 @@ class ScheduledActionsController implements InitializableInterface
             if (isset($args['postId']) && isset($args['workflow']) && 'expire' === $args['workflow']) {
                 $postId = (int) $args['postId'];
                 $post = get_post($postId);
-                $postTitle = $post ? html_entity_decode(get_the_title($post)) : __('Unknown post', 'post-expirator');
+                $postTitle = $post ? esc_html(get_the_title($post)) : __('Unknown post', 'post-expirator');
 
                 $html = sprintf(
                     /* translators: 1: post title, 2: post ID. */
