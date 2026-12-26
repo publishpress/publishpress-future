@@ -576,7 +576,7 @@ class ScheduledActionsTable extends \ActionScheduler_ListTable
             $columnHtml .= sprintf(
                 // translators: %s is the list of terms
                 '<br />' . esc_html__('Terms: %s', 'post-expirator'),
-                implode(', ', $argsModel->getTaxonomyTermsNames())
+                esc_html(implode(', ', $argsModel->getTaxonomyTermsNames()))
             );
         }
 

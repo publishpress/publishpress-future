@@ -450,7 +450,7 @@ class BackupRestApi implements InitializableInterface
 
         if (isset($settings['postTypesDefaults']) && is_array($settings['postTypesDefaults'])) {
             foreach ($settings['postTypesDefaults'] as $postType => $default) {
-                if (is_string($postType) && is_array($default)) {
+                if (is_string($postType) && post_type_exists($postType) && is_array($default)) {
                     $this->settingsFacade->setPostTypeDefaults($postType, $default);
                 }
             }
