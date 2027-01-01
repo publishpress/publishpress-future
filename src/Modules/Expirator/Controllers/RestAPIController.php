@@ -376,10 +376,14 @@ class RestAPIController implements InitializableInterface
                                     return $this->scheduleActionForbiddenError();
                                 }
 
+                                $terms = isset($value['terms']) && is_array($value['terms'])
+                                    ? array_map('sanitize_text_field', $value['terms'])
+                                    : [];
+
                                 $opts = [
                                     'expireType' => $expireType,
                                     'newStatus' => $newStatus,
-                                    'category' => array_map('sanitize_text_field', $value['terms']),
+                                    'category' => $terms,
                                     'categoryTaxonomy' => $taxonomy,
                                 ];
 
