@@ -345,7 +345,7 @@ class RestAPIController implements InitializableInterface
                                 ! $currentUserModel->userCanExpirePosts()
                                 || ! $currentUserModel->userCanEditPost($post->ID)
                             ) {
-                                return false;
+                                return $this->scheduleActionForbiddenError();
                             }
 
                             if (isset($value['enabled']) && (bool) $value['enabled']) {
@@ -409,7 +409,11 @@ class RestAPIController implements InitializableInterface
                             return true;
                         } catch (Exception $e) {
                             $this->logger->error('Error saving future action data: ' . $e->getMessage());
-                            return false;
+                            return new WP_Error(
+                                'rest_future_action_save_failed',
+                                __('Error saving future action data.', 'post-expirator'),
+                                ['status' => 500]
+                            );
                         }
                     },
                     'schema' => [
